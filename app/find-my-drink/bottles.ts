@@ -1,8 +1,8 @@
-import type { Bottle } from '../catalogue/normalise'
+import type { Bottle } from '../catalogue/bottle'
 import type { SpiritMatch, Spirit } from './spirit'
 
 // Find a Drink's main result (tools redesign, TR2): the stocked bottles of the picked spirit within a budget band.
-// Pure: no I/O, so scripts/spirit-check.cjs runs it directly. Bottles come from normaliseCatalogue().
+// Pure: no I/O, so scripts/spirit-check.cjs runs it directly. Bottles come from toBottles().
 
 export const BANDS = ['u1', 'b2', 'b4', 'o4', 'any'] as const
 export type Band = typeof BANDS[number]

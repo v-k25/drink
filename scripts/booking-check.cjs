@@ -49,7 +49,7 @@ expectError(base, null, 0, 'offer_unavailable')
 for (const message of Object.values(BOOKING_MESSAGES)) assert.ok(!/!/.test(message) && message.length < 80, 'plain, short, no exclamation marks: ' + message)
 
 // --- migration SQL, static
-const sql = fs.readFileSync('supabase/migrations/20261030_booking_phase1.sql', 'utf8')
+const sql = fs.readFileSync('supabase/planned/booking_phase1.sql', 'utf8')
 const tables = ['venues', 'venue_members', 'venue_offers', 'booking_requests', 'booking_status_history']
 for (const table of tables) {
   assert.match(sql, new RegExp(`alter table public\\.${table} enable row level security`), table + ' has RLS')

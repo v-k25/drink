@@ -1,5 +1,7 @@
 # Socifer: evidence-based product, design and platform plan (v2)
 
+> **Data, since 2026-12-25:** `planner_products`, `normalise.ts`, `queries.ts` and `catalogue-server.ts` are gone. See `docs/architecture.md`.
+
 > **Research and planning only. Nothing has been implemented.** The database was inspected read-only with the public anon key; no secrets were printed.
 > **[V]** = verified, **[A]** = assumption, **[R]** = recommendation.
 

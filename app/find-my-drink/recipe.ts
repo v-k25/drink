@@ -1,7 +1,38 @@
 // app/find-my-drink/recipe.ts
-// Shared pure helpers for recipe presentation. No 'server-only' import: these
-// plain functions run in server components and the making client component
-// alike, always over validated data.
+// What a recipe is, and shared pure helpers for showing one. No 'server-only' import: this runs in server components
+// and the making client component alike, always over rows validated by server/recipes.ts.
+
+export type IngredientDetail = { raw: string; name: string | null; amount: string | null; unit: string | null }
+export type PreparationMethod = 'shake' | 'stir' | 'blend' | 'build' | 'batch' | 'hot'
+
+export type RecipeRow = {
+  id: string
+  name: string
+  description: string | null
+  category: string | null
+  baseSpirit: string | null
+  alcoholType: 'cocktail' | 'mocktail'
+  ingredients: string[]
+  preparation: string[]
+  ingredientDetails: IngredientDetail[] | null
+  recipeYield: string | null
+  servings: number | null
+  preparationMethod: PreparationMethod | null
+  prepTimeMin: number | null
+  iceType: string | null
+  allergens: string[] | null
+  hasCaffeine: boolean | null
+  glassware: string | null
+  garnish: string | null
+  abv: number | null
+  featured: boolean
+  sourceName: string
+  sourceUrl: string
+  sourceRetrievedAt: string
+  contentOrigin: string
+  imageUrl: string | null
+  imageAlt: string | null
+}
 
 // One on-brand placeholder (public/images/recipe-placeholder.svg) for every
 // recipe without a stored photo. It replaced the per-spirit bottle drawings,

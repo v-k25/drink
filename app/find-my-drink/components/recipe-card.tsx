@@ -1,8 +1,7 @@
 import Link from 'next/link'
-import { capitalize, safeResultsHref } from '../recipe'
+import { capitalize, safeResultsHref, type RecipeRow } from '../recipe'
 import RecipeImage from './recipe-image'
 import { DetailPending } from './pending-overlay'
-import type { RecipeRow } from '../queries'
 import styles from '../finder.module.css'
 
 // Recipe card for the listing and the related rail: one link per card, facts

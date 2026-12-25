@@ -1,5 +1,5 @@
 // Booking Phase 1 (request-to-book, no payment): the rules in plain TypeScript.
-// The database functions in supabase/migrations/20261030_booking_phase1.sql are the source of truth and enforce
+// The database functions in supabase/planned/booking_phase1.sql are the source of truth and enforce
 // every rule below; this module lets a form check the same rules before it calls them and show plain messages.
 // It has no I/O, so scripts/booking-check.cjs can run it directly.
 

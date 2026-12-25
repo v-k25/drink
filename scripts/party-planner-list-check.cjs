@@ -23,8 +23,8 @@ function load(file) {
 }
 const l = load('app/party-planner/list.ts')
 const m = load('app/party-planner/model.ts')
-const catalogue = require('../app/party-planner/catalogue.json')
-const bottles = load('app/catalogue/normalise.ts').normaliseCatalogue(catalogue)
+const catalogue = require('./fixtures/catalogue.json')
+const bottles = load('app/catalogue/bottle.ts').toBottles(catalogue)
 const categoryOf = id => catalogue.find(p => p.id === id)?.category
 const rupees = n => n * 100
 
@@ -50,11 +50,13 @@ for (const a of [null, ...tastes]) for (const b of [null, ...tastes]) for (const
 // Options: up to three real bottles per chip, cheaper to premium, at the standard size when there are three.
 for (const chip of l.CHIPS) {
   const options = l.optionsFor(bottles, chip)
-  assert.ok(options.length >= 2 && options.length <= 3, chip + ' options')
+  // Tequila is the one category with a single bottle in the catalogue.
+  assert.equal(options.length, chip === 'tequila' ? 1 : 3, chip + ' options')
   assert.ok(options.every(bottle => bottle.kind === chip && bottles.includes(bottle)))
   for (let i = 1; i < options.length; i++) assert.ok(options[i - 1].pricePaise <= options[i].pricePaise, chip + ' cheaper first')
 }
 assert.ok(l.optionsFor(bottles, 'rum').every(bottle => bottle.sizeMl === 750))
+assert.ok(l.optionsFor(bottles, 'vodka').every(bottle => !/infused|flavou?r/i.test(bottle.name)), 'plain vodkas for a party')
 assert.ok(l.optionsFor(bottles, 'beer').every(bottle => bottle.sizeMl === 650))
 assert.deepEqual(l.optionsFor([], 'gin'), [])
 

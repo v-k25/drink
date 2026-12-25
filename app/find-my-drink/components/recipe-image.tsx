@@ -1,8 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { imageFor } from '../recipe'
-import type { RecipeRow } from '../queries'
+import { imageFor, type RecipeRow } from '../recipe'
 
 export default function RecipeImage({ row, className, width, height }: {
   row: Pick<RecipeRow, 'imageUrl' | 'imageAlt' | 'baseSpirit' | 'name'>; className?: string; width: number; height: number

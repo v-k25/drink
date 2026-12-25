@@ -1,5 +1,5 @@
 ﻿import audit from './pantry-audit.json'
-import type { RecipeRow } from './queries'
+import type { RecipeRow } from './recipe'
 
 export type PantryRequirement = { ingredientId: string; label: string; quantityText: string | null }
 export type PantryAudit = { recipeId: string; sourceSignature: string; requirements: PantryRequirement[]; equipment: string[] }

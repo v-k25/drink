@@ -215,7 +215,7 @@ function invariants(metric) {
 // Live read-only section
 // ---------------------------------------------------------------------------
 
-// The identical frozen eligible predicate (single source: queries.ts).
+// The identical frozen eligible predicate (single source: server/recipes.ts).
 const ELIGIBLE_PARAMS = [
   ['status', 'eq.published'],
   ['editorial_ready', 'is.true'],

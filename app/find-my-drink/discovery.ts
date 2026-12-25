@@ -1,6 +1,6 @@
 import audit from './discovery-audit.json'
 import { pantryMatches, pantrySignature, reviewedPantry, type PantryRequirement } from './pantry'
-import type { PreparationMethod, RecipeRow } from './queries'
+import type { PreparationMethod, RecipeRow } from './recipe'
 import { FEELS, QUIZ_OCCASIONS, SERVES, SPIRITS, type Feel, type QuizOccasion, type Serve, type Spirit } from './spirit'
 import { BANDS, type Band } from './bottles'
 

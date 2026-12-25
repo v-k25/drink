@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { pantryMatches, pantryVocabulary } from '../pantry'
-import type { RecipeRow } from '../queries'
+import type { RecipeRow } from '../recipe'
 import { BasketIcon } from './icons'
 import styles from '../finder.module.css'
 import { AlertIcon, CloseIcon } from '../../icons'

@@ -1,5 +1,7 @@
 # Tools redesign: Find a Drink and Party Planner
 
+> **Data, since 2026-12-25:** `planner_products`, `normalise.ts`, `queries.ts` and `catalogue-server.ts` are gone. See `docs/architecture.md`.
+
 Status: **approved by the owner, 2026-11-03 (TR0), including the open question (bottle cards are plain cards) and lit-pink chosen states.** TR1–TR6 done, 2026-11-03 (not committed). Details per checkpoint are in `docs/implementation-progress.md`.
 
 ## Sources

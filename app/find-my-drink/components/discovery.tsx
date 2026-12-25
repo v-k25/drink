@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import RecipeCard from './recipe-card'
-import { pickRecipeIds } from '../recipe'
-import type { RecipeRow } from '../queries'
+import { pickRecipeIds, type RecipeRow } from '../recipe'
 import { ShuffleIcon } from './icons'
 import styles from '../finder.module.css'
 

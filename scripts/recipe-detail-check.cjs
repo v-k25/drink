@@ -2,6 +2,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const http = require('node:http')
 const { spawn } = require('node:child_process')
+// Next saves reads in .next/cache by URL and headers, so a new key each run starts from an empty cache.
+const run = '-' + Date.now()
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE)
 
 async function main() {
@@ -15,7 +17,7 @@ async function main() {
     res.end(JSON.stringify(rows))
   })
   await new Promise(resolve => upstream.listen(3138, '127.0.0.1', resolve))
-  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3139'], { env: { ...process.env, SUPABASE_URL: 'http://127.0.0.1:3138', SUPABASE_ANON_KEY: 'test-only' }, stdio: 'ignore' })
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', '3139'], { env: { ...process.env, SUPABASE_URL: 'http://127.0.0.1:3138', SUPABASE_ANON_KEY: 'test-only' + run }, stdio: 'ignore' })
   let browser
   try {
     for (let n = 0; n < 60; n++) {

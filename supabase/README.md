@@ -1,34 +1,44 @@
 # supabase/
 
-Database definition for Socifer, on the existing EkQuarter Supabase project.
+The database behind Socifer, on the existing EkQuarter Supabase project. How it is used and why: `docs/architecture.md`.
 
-`migrations/` describes what the `public` schema **should** be. All four files
-are baselines: they document objects that already exist remotely, were read
-back from the remote on 2026-10-13 (waitlist and profiles re-verified read-only on 2026-10-29: no drift), hold structure only (no row data) and must
-not be re-run blindly against the remote project. They reflect the remote after
-the B9 Step 2 clean-up (2026-10-13). New work goes in new, later-dated migration
-files. The read-only introspection query used for the readback is
-`docs/b9_readonly_introspection.sql`.
+`migrations/` is exactly what is live: the file names match the live migration history, and running them in order on an
+empty project rebuilds the `public` schema (both checked 2026-12-25). Never edit a file that is live; add a later one.
 
-| File | Object | Used by |
-|---|---|---|
-| `20260801_waitlist_subscribers_baseline.sql` | `waitlist_subscribers` (insert-only email capture) | `app/early-access/actions.ts` (anon key) |
-| `20260801000001_profiles_baseline.sql` | `profiles`, `set_updated_at`, `handle_new_user`, auth trigger | nothing today; FK target for B11 bookings |
-| `20260802_drinks_baseline.sql` | `drinks` (50 publishable recipes, fail-closed read policy) | `app/find-my-drink/queries.ts` (anon key) |
-| `20260803_planner_products_baseline.sql` | `planner_products` (1,311 Jaipur bottles, service role only) | `app/party-planner/catalogue-server.ts` |
-| `20261030_booking_phase1.sql` | **New, not applied.** `venues`, `venue_members`, `venue_offers`, `booking_requests`, `booking_status_history` and the create/decide/cancel/expire functions (B11 Phase 1, no payment) | nothing yet; rules mirrored in `app/bookings/booking.ts`, checked by `scripts/booking-check.cjs` |
+| File | What |
+|---|---|
+| `20260801000001_profiles_baseline` | `profiles`, `set_updated_at`, `handle_new_user` |
+| `20260801_waitlist_subscribers_baseline` | `waitlist_subscribers`, insert only |
+| `20260802_drinks_baseline` | `drinks`: the recipes (structure only, no rows) |
+| `20260803_planner_products_baseline` | The old catalogue, dropped by `20261225000004` |
+| `20261104_socifer_account_exists` | The existing-account check, server only |
+| `20261225000001_catalogue_tables` | The new catalogue tables and the `catalogue` view |
+| `20261225000002_catalogue_data` | Its 141 packs, from the owner's sheet |
+| `20261225000003_access_hardening` | Least-privilege policies and grants, advisor fixes |
+| `20261225000004_drop_planner_products` | Removes the old catalogue |
+| `20261225000005_function_defaults` | New functions are private until granted |
 
-Project-level (not in migrations): the `ensure_rls` event trigger and
-`public.rls_auto_enable()` come from the Supabase "automatically enable RLS"
-project setting.
+The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the recipe
+rows, and 12 column comments on `drinks`.
 
-`seed/booking_demo.sql` is one demo venue and offer, test data only (every row has `is_demo = true`; `delete from public.venues where is_demo` removes it). Run it by hand on a staging database, never as a migration.
+`planned/booking_phase1.sql` is **not applied** (B11, request-to-book). Its rules are mirrored in `app/bookings/booking.ts` and
+checked by `scripts/booking-check.cjs`. `seed/booking_demo.sql` is test data for it, for a staging database only.
 
-## Remote migration history -> repo
+The `ensure_rls` event trigger and `rls_auto_enable()` belong to Supabase's "automatically enable RLS" setting, not to a migration.
 
-The remote `supabase_migrations.schema_migrations` lists 21 migrations written
-incrementally, partly through Studio. The repo does not replay them; the
-baselines above replace them. Mapping (read 2026-10-13):
+## Applying a migration
+
+1. Back up: `pg_dump -Fc -n public -n auth -n supabase_migrations -f backup.dump "$SUPABASE_DB_URL"`. Keep it out of git; it holds email addresses.
+2. Try the file on a restored copy.
+3. Run it with `psql -1 -v ON_ERROR_STOP=1 -f <file>` and add its version and name to `supabase_migrations.schema_migrations` in the same transaction.
+4. Check the Supabase security and performance advisors.
+
+The direct address in `SUPABASE_DB_URL` needs IPv6. Without it, use host `aws-0-ap-northeast-1.pooler.supabase.com` and user `postgres.<project ref>`.
+
+## Before 2026-12-25
+
+The live history held 21 entries written in Studio that matched no file. They were replaced by the file names above; their SQL is in
+the 2026-12-25 backup. What became of each:
 
 | Remote version / name | Repo file |
 |---|---|
@@ -53,7 +63,3 @@ baselines above replace them. Mapping (read 2026-10-13):
 | 20261004091848 remove_false_mrp_defaults_from_live_planner_products | `20260803_planner_products_baseline` |
 | 20261004101645 remove_obsolete_planner_staging_and_backup | removed (nothing left to describe) |
 | 20261004155617 remove_planner_product_source_columns | `20260803_planner_products_baseline` |
-
-Remote history keeps its old entries; the repo is not a replay of it. The two
-`20260801` baselines now have unique versions (`20260801` and `20260801000001`),
-as the Supabase CLI requires.

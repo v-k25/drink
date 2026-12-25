@@ -2,6 +2,7 @@ import 'server-only'
 
 import { cookies } from 'next/headers'
 
+// The age check for Find a Drink and Party Planner: one cookie, kept for 30 days.
 const ELIGIBLE = 'allcheers_eligible'
 const secure = process.env.NODE_ENV === 'production'
 

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
-import { eligibilityAccepted } from '../party-planner/session'
+import { eligibilityAccepted } from '../../server/age-gate'
+import { readCatalogue } from '../../server/catalogue'
+import { loadRecipes } from '../../server/recipes'
 import Gate from './gate'
 import Browse from './components/browse'
 import Finder from './components/finder'
 import Guided from './components/guided'
 import Shell from './components/shell'
 import { parseDiscovery, discoveryHref } from './discovery'
-import { buildListingData, loadRecipes, type ListingFilters } from './queries'
-import { readCatalogue } from '../party-planner/catalogue-server'
-import { normaliseCatalogue, type Bottle } from '../catalogue/normalise'
+import { buildListingData, type ListingFilters } from './listing'
+import { toBottles, type Bottle } from '../catalogue/bottle'
 
 export const metadata: Metadata = {
   title: 'Find a Drink | Socifer',
@@ -49,7 +50,7 @@ function parseInput(params: SearchParams): { filters: ListingFilters; cursor: { 
 }
 
 async function readBottles(): Promise<Bottle[] | null> {
-  try { return normaliseCatalogue(await readCatalogue()).filter(bottle => bottle.kind !== 'rtd') } catch { return null }
+  try { return toBottles(await readCatalogue()).filter(bottle => bottle.kind !== 'rtd') } catch { return null }
 }
 
 // Gate first (both list and detail); the eligible-only listing renders after.
@@ -59,14 +60,14 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const params = await searchParams
   const { filters, cursor } = parseInput(params)
   const discovery = parseDiscovery(params)
-  const outcome = await loadRecipes()
+  const finder = discovery.mode === 'entry' || discovery.mode === 'guided'
+  const [outcome, bottles] = await Promise.all([loadRecipes(), finder ? readBottles() : null])
   if (discovery.mode === 'random' && outcome.state === 'ok' && outcome.data.length > 0) {
     return <Shell><Guided key={discoveryHref(discovery)} rows={outcome.data} initial={discovery} /></Shell>
   }
   // Find a Drink (tools redesign): the four questions and live results. Bottles are optional: if the catalogue is down,
   // the spirit and cocktail ideas still show and the bottle grid says so.
-  if (discovery.mode !== 'browse' && outcome.state === 'ok' && outcome.data.length > 0) {
-    const bottles = await readBottles()
+  if (finder && outcome.state === 'ok' && outcome.data.length > 0) {
     return <Shell><Finder rows={outcome.data} bottles={bottles} initial={discovery} /></Shell>
   }
   const data = outcome.state === 'ok' ? buildListingData(outcome.data, filters, cursor) : null

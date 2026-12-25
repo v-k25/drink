@@ -1,12 +1,12 @@
 import type { Taste } from '../find-my-drink/discovery'
 import { rankSpirits, type Spirit } from '../find-my-drink/spirit'
-import type { Bottle, Kind } from '../catalogue/normalise'
+import type { Bottle, Kind } from '../catalogue/bottle'
 import type { PlannerInput } from './model'
 
 // Party Planner list (tools redesign, TR4). Guests and budget in, a shopping list by category out:
 // pre-picked categories from the optional taste answers, a suggested bottle count per category,
 // three real options per category, and line totals that add up to the estimate.
-// Pure: no I/O, so scripts/party-planner-list-check.cjs runs it directly. Bottles come from normaliseCatalogue().
+// Pure: no I/O, so scripts/party-planner-list-check.cjs runs it directly. Bottles come from toBottles().
 
 export const CHIPS = ['beer', 'wine', 'rum', 'vodka', 'whisky', 'gin', 'tequila', 'rtd'] as const
 export type Chip = typeof CHIPS[number] & Kind // every chip is a catalogue kind
@@ -42,7 +42,7 @@ export function prePick(tastes: readonly Taste[], style: DrinkStyle | null): Chi
 
 // Cheaper, middle and premium: the 10th, 45th and 80th percentile by price at the standard size.
 // Flavoured spirits (orange vodka, mango rum) are left out when at least three plain bottles remain; a party list wants the plain one.
-const FLAVOURED = /flavou?r|orange|jamun|mango|apple|lemon|lime|citron|cranberr|mint|coffee|chilli|coconut|vanilla/i
+const FLAVOURED = /flavou?r|infused|orange|jamun|mango|apple|lemon|lime|citron|cranberr|mint|coffee|chilli|coconut|vanilla/i
 export function optionsFor(bottles: readonly Bottle[], chip: Chip): Bottle[] {
   const all = bottles.filter(bottle => bottle.kind === chip)
   const standard = all.filter(bottle => bottle.sizeMl === STANDARD_ML[chip])

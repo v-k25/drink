@@ -1,9 +1,9 @@
 'use server'
 
 import { redirect } from 'next/navigation'
-import { readCatalogue } from './catalogue-server'
 import { calculatePlan, type Plan, type Product } from './model'
-import { eligibilityAccepted, setEligibility } from './session'
+import { eligibilityAccepted, setEligibility } from '../../server/age-gate'
+import { readCatalogue } from '../../server/catalogue'
 
 type Result<T> = { ok: true } & T | { ok: false; error: string }
 

@@ -6,8 +6,8 @@ import { NothingPublished, Unavailable } from './states'
 import Shell from './shell'
 import { SearchIcon } from './icons'
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '../../icons'
-import { capitalize } from '../recipe'
-import type { ListingData, ListingFilters, RecipeRow } from '../queries'
+import { capitalize, type RecipeRow } from '../recipe'
+import type { ListingData, ListingFilters } from '../listing'
 import styles from '../finder.module.css'
 
 function hrefWith(filters: ListingFilters, overrides: Partial<ListingFilters> = {}, cursor?: { name: string; id: string } | null): string {

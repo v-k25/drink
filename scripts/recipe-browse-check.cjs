@@ -62,39 +62,8 @@ let server = null
 let logs = ''
 
 // ---------------------------------------------------------------------------
-// Unit section: the real queries.ts over synthetic eligible data.
+// Unit section: the real listing.ts and server/recipes.ts over synthetic eligible data.
 // ---------------------------------------------------------------------------
-
-// Load the real app/find-my-drink/queries.ts (TypeScript) by transpiling it
-// with the repo's own TypeScript package and stubbing its only import
-// ('server-only', which throws outside server components). No copy of the
-// logic is made — the assertions below run the actual source.
-function loadQueriesModule() {
-  const ts = require('typescript')
-  const Module = require('module')
-  const evidence = path.join(root, 'tmp', 'recipe-browse')
-  fs.mkdirSync(evidence, { recursive: true })
-  const stubPath = path.join(evidence, 'stub-server-only.cjs')
-  fs.writeFileSync(stubPath, 'module.exports = {}\n')
-  const source = fs.readFileSync(path.join(root, 'app', 'find-my-drink', 'queries.ts'), 'utf8')
-  const output = ts.transpileModule(source, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
-  }).outputText
-  const resolveFilename = Module._resolveFilename
-  Module._resolveFilename = function (request, ...rest) {
-    if (request === 'server-only') return stubPath
-    return resolveFilename.call(this, request, ...rest)
-  }
-  try {
-    const mod = new Module('find-my-drink-queries', module)
-    mod.filename = stubPath
-    mod.paths = Module._nodeModulePaths(path.join(root, 'app', 'find-my-drink'))
-    mod._compile(output, path.join(root, 'app', 'find-my-drink', 'queries.js'))
-    return mod.exports
-  } finally {
-    Module._resolveFilename = resolveFilename
-  }
-}
 
 // A minimal independent implementation of the documented filter semantics
 // ("OR within the type facet, AND across facets and search"), used to verify
@@ -161,7 +130,9 @@ function assertEligibleParams(url) {
 }
 
 async function unitChecks() {
-  const { buildListingData, loadRecipes, loadRecipe, loadRelated } = loadQueriesModule()
+  const load = require('./fixtures/load-ts.cjs')()
+  const { buildListingData } = load('app/find-my-drink/listing.ts')
+  const { loadRecipes, loadRecipe, loadRelated } = load('server/recipes.ts')
 
   // A 26-row eligible catalogue: enough to exercise two keyset pages and the
   // rails, with mixed spirits, types, ingredient counts and featured flags.
@@ -250,26 +221,17 @@ async function unitChecks() {
     assert.equal(requestedUrls.length, 1, 'exactly one listing request expected')
     assertEligibleParams(requestedUrls[0])
 
-    // The detail read carries the identical eligible filter and a quoted id.
+    // One saved read serves the list, a recipe page and More like this, so no page can skip the filter.
+    const four = ['gin-1', 'gin-2', 'gin-3', 'gin-4', 'gin-5', 'gin-6'].map(id => rawRow({ id, name: id, base_spirit: 'gin' }))
+    const pool = [...four, rawRow({ id: 'rum-1', name: 'Rum', base_spirit: 'rum' }), rawRow({ id: 'zero-1', name: 'Zero', base_spirit: null, alcohol_type: 'mocktail' }), rawRow({ id: 'zero-2', name: 'Zero 2', base_spirit: null, alcohol_type: 'mocktail' })]
     requestedUrls.length = 0
-    const detail = await loadRecipe('negroni')
-    assert.equal(detail.state, 'ok')
-    assert.equal(detail.data, null, 'an absent id must read ok with null (upstream 404)')
-    assertEligibleParams(requestedUrls[0])
-    assert.equal(new URL(requestedUrls[0]).searchParams.get('id'), 'eq.negroni', 'the detail id must not gain literal quotation marks')
-    requestedUrls.length = 0
-    await loadRecipe('a"b')
-    assert.equal(new URL(requestedUrls[0]).searchParams.get('id'), 'eq.a"b', 'URLSearchParams must retain the literal id in one parameter')
-
-    // The related read carries the identical eligible filter, the stored
-    // column predicate and excludes the current recipe.
-    requestedUrls.length = 0
-    const related = await loadRelated(all[0], 4)
-    assert.equal(related.state, 'ok')
-    assertEligibleParams(requestedUrls[0])
-    assert.equal(new URL(requestedUrls[0]).searchParams.get('base_spirit'), 'eq.vodka', 'the related filter must retain the stored value without literal quotes')
-    assert.ok(/id=neq\./.test(requestedUrls[0]), 'the related read must exclude the current recipe')
-    assert.equal(related.data.length, 0, 'an empty related payload slices to zero')
+    global.fetch = async (url, init) => { requestedUrls.push(String(url)); assert.deepEqual(init.next, { revalidate: 300, tags: ['recipes'] }); return jsonResponse(200, pool, { 'content-range': `0-${pool.length - 1}/${pool.length}` }) }
+    const detail = await loadRecipe('gin-2')
+    assert.deepEqual([detail.state, detail.data.id], ['ok', 'gin-2'])
+    assert.deepEqual((await loadRecipe('negroni')), { state: 'ok', data: null }, 'an absent id must read ok with null (404)')
+    assert.deepEqual((await loadRelated(detail.data)).data.map(row => row.id), ['gin-1', 'gin-3', 'gin-4', 'gin-5'], 'same spirit, without the recipe itself')
+    assert.deepEqual((await loadRelated((await loadRecipe('zero-1')).data)).data.map(row => row.id), ['zero-2'], 'mocktails go with mocktails')
+    for (const url of requestedUrls) { assertEligibleParams(url); assert.equal(new URL(url).searchParams.get('id'), null, 'the id never reaches the query') }
 
     // 42703 / editorial_ready errors map to the honest not-ready state.
     global.fetch = async url => jsonResponse(400, { code: '42703', message: 'column "editorial_ready" does not exist' })

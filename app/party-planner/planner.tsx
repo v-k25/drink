@@ -5,7 +5,7 @@ import { formatMoney, parseBudget, planText, PRICE_LABEL, type Plan, type Produc
 import { CHIPS, CHIP_LABELS, DRINK_STYLES, DRINK_STYLE_LABELS, buildList, optionsFor, prePick, toPlannerInput, type Chip, type DrinkStyle } from './list'
 import { confirmEligibility, getCatalogue, validatePlan } from './actions'
 import { TASTES, type Taste } from '../find-my-drink/discovery'
-import { brandOf, cleanName, normaliseCatalogue } from '../catalogue/normalise'
+import { toBottles } from '../catalogue/bottle'
 import { sizeLabel } from '../find-my-drink/bottles'
 import AgeCheck from '../age-check'
 import { ToolFooter, ToolHeader, toolFonts, toolRoot } from '../tool-shell'
@@ -28,8 +28,6 @@ const oldDraftKey = 'allcheers_planner_draft'
 const eligibilityError = 'Confirm eligibility to continue.'
 const copiedMessage = 'List copied. Paste it into WhatsApp or notes.'
 const DEFAULT_GUESTS = '20', DEFAULT_BUDGET = '10000'
-// The server checks the list with the raw catalogue rows; the copied, shared and printed list shows the clean names.
-const tidy = (plan: Plan): Plan => ({ ...plan, lines: plan.lines.map(line => { const name = cleanName(line.brand || line.name); return { ...line, name, brand: brandOf(name) } }) })
 
 type Draft = {
   guests: string; budget: string; tastes: Taste[]; style: DrinkStyle | null
@@ -84,7 +82,7 @@ function Receipt({ plan }: { plan: Plan }) {
     </div>)}</div>)}
     <div className={styles.receiptTotal}><span>Estimated total</span><b>{shortMoney(plan.totalPaise)}</b></div>
     <p className={styles.receiptStatus}>{plan.remainingPaise < 0 ? `Over budget by ${shortMoney(-plan.remainingPaise)}` : 'Within budget'} · {perGuestMoney(plan.totalPaise / plan.guests)} per guest</p>
-    <p className={styles.disclaimer}>{PRICE_LABEL}. Estimate only; shops may differ. Alcohol only. For adults. Drink responsibly and never drink and drive.</p>
+    <p className={styles.disclaimer}>{PRICE_LABEL}; shops may differ. Alcohol only. For adults. Drink responsibly and never drink and drive.</p>
   </div>
 }
 
@@ -153,7 +151,7 @@ export default function Planner() {
     finally { pending.current = false; setBusy(false) }
   }
 
-  const bottles = useMemo(() => products ? normaliseCatalogue(products) : [], [products])
+  const bottles = useMemo(() => products ? toBottles(products) : [], [products])
   const categoryOf = useMemo(() => { const map = new Map((products ?? []).map(product => [product.id, product.category])); return (id: string) => map.get(id) }, [products])
   const guestsValid = validCount(draft.guests)
   const budgetPaise = budgetValue(draft.budget)
@@ -177,7 +175,7 @@ export default function Planner() {
     if (!list || !list.lines.length || budgetPaise === null) return null
     const result = await validatePlan(toPlannerInput(list, guests, budgetPaise, categoryOf))
     if (!result.ok) { setMessage(result.error === eligibilityError ? 'Confirm your age again to continue.' : 'We couldn’t check this list. Please try again.'); return null }
-    return tidy(result.plan)
+    return result.plan
   }
   async function copyPlan(plan: Plan) {
     try { await navigator.clipboard.writeText(planText(plan)); setMessage(copiedMessage) }

@@ -87,7 +87,7 @@ assert.equal(d.parseDiscovery({ mode: 'guided', drink: 'cocktail', feel: 'strong
 
 // Find a Drink (tools redesign, TR2): one "How do you like it?" answer, budget bands and the bottle list.
 const b = load('app/find-my-drink/bottles.ts')
-const bottles = load('app/catalogue/normalise.ts').normaliseCatalogue(require('../app/party-planner/catalogue.json'))
+const bottles = load('app/catalogue/bottle.ts').toBottles(require('./fixtures/catalogue.json'))
 const pick = (tastes, how, band) => b.pickSpirit(s.rankSpirits(s.howAnswers(tastes, how)), bottles, band)
 
 // The how answer is a feel plus its serve, so it scores exactly as answering both did.
@@ -105,14 +105,10 @@ assert.deepEqual(b.BANDS.map(band => b.BAND_INFO[band].label), ['Under ₹1,000'
 
 // The budget changes the pick when a band has fewer than two bottles of the best match, and never reorders the rest.
 const count = (spirit, band) => bottles.filter(bottle => bottle.kind === spirit && b.inBand(bottle, band)).length
-assert.equal(count('brandy', 'u1'), 1)
 assert.equal(s.rankSpirits(s.howAnswers(['sweet'], 'rich'))[0].profile.spirit, 'brandy')
-const cheapRich = pick(['sweet'], 'rich', 'u1')
-assert.equal(cheapRich.top.profile.spirit, 'whisky', 'one brandy under ₹1,000 is not enough')
-assert.ok(cheapRich.stocked && count('whisky', 'u1') >= b.MIN_BOTTLES)
-assert.equal(pick(['sweet'], 'rich', 'b4').top.profile.spirit, 'brandy', 'brandy from ₹2,000')
-assert.equal(count('tequila', 'u1'), 0)
-assert.notEqual(pick(['citrusy'], null, 'u1').alternative.profile.spirit, 'tequila', 'no tequila to try under ₹1,000')
+assert.equal(pick(['sweet'], 'rich', 'u1').top.profile.spirit, 'brandy')
+assert.deepEqual([count('brandy', 'b4'), pick(['sweet'], 'rich', 'b4').top.profile.spirit], [0, 'whisky'], 'no brandy from ₹2,000, so the next best')
+assert.deepEqual([count('tequila', 'any'), count('liqueur', 'any')], [1, 0], 'too few to recommend: the loop below checks that no answer does')
 // Beer is never above ₹1,000 a bottle, so a higher band moves a beer match to a spirit.
 assert.equal(pick(['bitter'], null, 'u1').top.profile.spirit, 'beer')
 assert.equal(pick(['bitter'], null, 'b2').top.profile.spirit, 'gin')
@@ -130,28 +126,29 @@ const none = b.pickSpirit(s.rankSpirits(s.howAnswers(['sweet'], 'rich')), [], 'u
 assert.deepEqual([none.stocked, none.top.profile.spirit], [false, 'brandy'], 'no stock: best match, flagged')
 
 // Listing: every bottle of the spirit in the band, sorted, filterable, then just over the budget.
-const gins = b.listBottles(bottles, 'gin', 'b2')
-assert.ok(gins.total >= 10 && gins.bottles.length === gins.total)
-assert.ok(gins.bottles.every(bottle => bottle.kind === 'gin' && b.inBand(bottle, 'b2')))
-const distance = bottle => Math.abs(bottle.price750Paise - 150000)
-for (let i = 1; i < gins.bottles.length; i++) assert.ok(distance(gins.bottles[i - 1]) <= distance(gins.bottles[i]), 'recommended: closest to the band middle first')
-const low = b.listBottles(bottles, 'gin', 'b2', 'low').bottles, high = b.listBottles(bottles, 'gin', 'b2', 'high').bottles
+const list = b.listBottles(bottles, 'whisky', 'b4')
+assert.equal(list.total, count('whisky', 'b4'))
+assert.ok(list.total >= 10 && list.bottles.length === list.total)
+assert.ok(list.bottles.every(bottle => bottle.kind === 'whisky' && b.inBand(bottle, 'b4')))
+const distance = bottle => Math.abs(bottle.price750Paise - 300000)
+for (let i = 1; i < list.bottles.length; i++) assert.ok(distance(list.bottles[i - 1]) <= distance(list.bottles[i]), 'recommended: closest to the band middle first')
+const low = b.listBottles(bottles, 'whisky', 'b4', 'low').bottles, high = b.listBottles(bottles, 'whisky', 'b4', 'high').bottles
 for (let i = 1; i < low.length; i++) assert.ok(low[i - 1].price750Paise <= low[i].price750Paise && high[i - 1].price750Paise >= high[i].price750Paise)
-assert.deepEqual(new Set(low.map(x => x.id)), new Set(gins.bottles.map(x => x.id)), 'sorting keeps the same bottles')
-assert.equal(gins.justOver.length, 3)
-assert.ok(gins.justOver.every(bottle => bottle.kind === 'gin' && bottle.price750Paise >= 200000))
-for (let i = 1; i < gins.justOver.length; i++) assert.ok(gins.justOver[i - 1].price750Paise <= gins.justOver[i].price750Paise, 'just over: cheapest first')
-assert.equal(b.listBottles(bottles, 'gin', 'o4').justOver.length, 0)
-assert.equal(b.listBottles(bottles, 'gin', 'any').justOver.length, 0)
-assert.equal(gins.brands.reduce((sum, item) => sum + item.count, 0), gins.total)
-assert.equal(gins.sizes.reduce((sum, item) => sum + item.count, 0), gins.total)
-const brand = gins.brands[0].brand
-const byBrand = b.listBottles(bottles, 'gin', 'b2', 'recommended', { brands: [brand], sizes: [] })
-assert.ok(byBrand.bottles.length === gins.brands[0].count && byBrand.bottles.every(bottle => bottle.brand === brand) && byBrand.total === gins.total)
-const by700 = b.listBottles(bottles, 'gin', 'b2', 'recommended', { brands: [], sizes: [700] })
-assert.ok(by700.bottles.length > 0 && by700.bottles.every(bottle => bottle.sizeMl === 700))
-assert.equal(b.listBottles(bottles, 'gin', 'b2', 'recommended', { brands: ['Old Monk'], sizes: [] }).bottles.length, gins.total, 'a brand not on offer is ignored')
-assert.deepEqual(b.listBottles(bottles, 'gin', 'b2'), gins, 'deterministic')
+assert.deepEqual(new Set(low.map(x => x.id)), new Set(list.bottles.map(x => x.id)), 'sorting keeps the same bottles')
+assert.equal(list.justOver.length, 3)
+assert.ok(list.justOver.every(bottle => bottle.kind === 'whisky' && bottle.price750Paise >= 400000))
+for (let i = 1; i < list.justOver.length; i++) assert.ok(list.justOver[i - 1].price750Paise <= list.justOver[i].price750Paise, 'just over: cheapest first')
+assert.equal(b.listBottles(bottles, 'gin', 'b4').justOver.length, 0, 'no gin costs more')
+assert.equal(b.listBottles(bottles, 'whisky', 'o4').justOver.length, 0)
+assert.equal(b.listBottles(bottles, 'whisky', 'any').justOver.length, 0)
+for (const group of [list.brands, list.sizes]) assert.equal(group.reduce((sum, item) => sum + item.count, 0), list.total)
+const brand = list.brands[0].brand
+const byBrand = b.listBottles(bottles, 'whisky', 'b4', 'recommended', { brands: [brand], sizes: [] })
+assert.ok(byBrand.bottles.length === list.brands[0].count && byBrand.bottles.every(bottle => bottle.brand === brand) && byBrand.total === list.total)
+const beers = b.listBottles(bottles, 'beer', 'u1', 'recommended', { brands: [], sizes: [500] })
+assert.ok(beers.bottles.length === 7 && beers.total === 21 && beers.bottles.every(bottle => bottle.sizeMl === 500))
+assert.equal(b.listBottles(bottles, 'whisky', 'b4', 'recommended', { brands: ['Old Monk'], sizes: [] }).bottles.length, list.total, 'a brand not on offer is ignored')
+assert.deepEqual(b.listBottles(bottles, 'whisky', 'b4'), list, 'deterministic')
 assert.equal(b.sizeLabel(1000), '1 litre')
 assert.equal(b.sizeLabel(700), '700 ml')
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { eligibilityAccepted } from '../../party-planner/session'
+import { eligibilityAccepted } from '../../../server/age-gate'
+import { loadRecipe, loadRelated } from '../../../server/recipes'
 import Gate from '../gate'
 import Detail, { DetailUnavailable } from '../components/detail'
-import { loadRecipe, loadRelated } from '../queries'
 
 // Recipe ids are slug primary keys (verified: every id matches this charset);
 // anything else cannot be an eligible recipe and 404s before any read.

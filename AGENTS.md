@@ -2,7 +2,7 @@
 
 ## Repository layout
 
-This is a Next.js 16 App Router + React 19 + Tailwind 4 + TypeScript project. The product is **Socifer**, a Jaipur-first, pre-launch nightlife site: the landing page (`app/page.tsx`, `app/home.module.css`), Party Planner (`app/party-planner/`, catalogue from `planner_products` via `catalogue-server.ts`, list logic in `list.ts`) and Find My Drink (`app/find-my-drink/`: spirit-first questions, bottles from `planner_products` and cocktail ideas from the retained `drinks` recipe table). Both tools read the catalogue through the clean-up layer in `app/catalogue/normalise.ts`. The preserved backend action is `app/early-access/actions.ts`.
+This is a Next.js 16 App Router + React 19 + Tailwind 4 + TypeScript project. The product is **Socifer**, a Jaipur-first, pre-launch nightlife site: the landing page (`app/page.tsx`, `app/home.module.css`), Party Planner (`app/party-planner/`, list logic in `list.ts`) and Find a Drink (`app/find-my-drink/`: spirit-first questions, bottles, and cocktail ideas from the retained `drinks` recipe table). Both use the same drinks catalogue, turned into bottles by `app/catalogue/bottle.ts`. All Supabase access is in `server/`; read `docs/architecture.md` before changing it. The preserved backend action is `app/early-access/actions.ts`.
 
 Read `docs/implementation-progress.md` first and update it after every completed checkpoint. The approved roadmap is `docs/socifer-product-plan.md` (backlog B0–B12).
 
@@ -22,7 +22,7 @@ No lint script exists. Do not change package or lockfiles to hide dependency dri
 
 ## Backend note
 
-The existing early-access server action and Supabase persistence are backend surfaces. Preserve their validation, consent and insert-only behavior. New backend work (migrations, new tables) needs explicit owner approval per checkpoint in `docs/socifer-product-plan.md`.
+`supabase/migrations/` matches the live database file for file; see `supabase/README.md`. The existing early-access server action and Supabase persistence are backend surfaces. Preserve their validation, consent and insert-only behavior. New backend work (migrations, new tables) needs explicit owner approval per checkpoint in `docs/socifer-product-plan.md`.
 
 ## Engineering workflow (multi-agent)
 
@@ -49,7 +49,7 @@ Smallest change that fully solves the requirement. No unrelated rewrites, new de
 
 ### Verification is mandatory
 
-Not done until checks were actually run: `pnpm build` and `node node_modules/typescript/bin/tsc --noEmit` at the repo root (+ production-server smoke test for UI). Current Next config skips build-time type validation, so the separate TypeScript check is required. If pnpm is absent from PATH, use Corepack. If terminal process creation fails before a command starts, report the environment failure and the unrun checks; do not keep retrying through other shells or change project dependencies. The local pnpm 11 installation currently warns about dependency/lockfile drift and ignored package.json overrides; do not silently reinstall or change dependencies to hide this. Never claim a check passed unless executed.
+Not done until checks were actually run: `pnpm build` and `node node_modules/typescript/bin/tsc --noEmit` at the repo root (+ production-server smoke test for UI). The build also type-checks the app. If pnpm is absent from PATH, use Corepack. If terminal process creation fails before a command starts, report the environment failure and the unrun checks; do not keep retrying through other shells or change project dependencies. The local pnpm 11 installation currently warns about dependency/lockfile drift and ignored package.json overrides; do not silently reinstall or change dependencies to hide this. Never claim a check passed unless executed.
 
 ### Git safety
 

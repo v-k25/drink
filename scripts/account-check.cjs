@@ -40,12 +40,7 @@ for (const message of Object.values(AUTH_MESSAGES)) assert.ok(message.length > 0
 assert.equal(isSociferAccount({ consent: 'account-v1' }), true)
 for (const value of [{}, null, undefined, { consent: true }]) assert.equal(isSociferAccount(value), false)
 
-// --- create account must not silently sign an existing account in
-const actions = fs.readFileSync('app/account/actions.ts', 'utf8')
-const check = actions.indexOf('sociferAccountExists(checked.address)'), send = actions.indexOf("authFetch('/otp'")
-assert.ok(check > 0 && check < send, 'create account checks for an existing account before any code is sent')
-assert.ok(actions.includes("if (exists) return fail(retry, 'account_exists', 'address')"))
-assert.ok(actions.includes("if (exists === null) return fail(retry, 'unavailable')"), 'a failed check sends nothing')
+// --- the existing-account check (the sign-in flow itself is scripts/account-flow-check.cjs)
 const migration = fs.readFileSync('supabase/migrations/20261104_socifer_account_exists.sql', 'utf8')
 assert.ok(migration.includes('from public, anon, authenticated') && migration.includes('to service_role'), 'only the server can call the check')
 assert.equal(authErrorFrom(422, 'otp_disabled'), 'no_account')

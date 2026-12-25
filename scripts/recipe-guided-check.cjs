@@ -21,7 +21,7 @@ function load(file) {
 const d = load('app/find-my-drink/discovery.ts')
 const p = load('app/find-my-drink/pantry.ts')
 const { pickRecipeIds, safeResultsHref } = load('app/find-my-drink/recipe.ts')
-const { buildListingData } = load('app/find-my-drink/queries.ts')
+const { buildListingData } = load('app/find-my-drink/listing.ts')
 const rows = require('./fixtures/guided-discovery/recipes.json')
 const audit = require('../app/find-my-drink/discovery-audit.json')
 const pantry = require('../app/find-my-drink/pantry-audit.json')

@@ -2,9 +2,9 @@ import 'server-only'
 
 import { cookies } from 'next/headers'
 import { cache } from 'react'
+import { getUser, refreshTokens, revokeSession, type AuthUser, type Tokens } from '../../server/accounts'
 
-// Data access layer for accounts (docs/accounts-plan.md). Supabase Auth over REST with the same server-only
-// SUPABASE_URL / SUPABASE_ANON_KEY as the early-access action; tokens live only in httpOnly cookies.
+// The signed-in session (docs/accounts-plan.md). Tokens live only in httpOnly cookies; server/accounts.ts talks to Supabase.
 // Cookies can only be written in server actions and route handlers, so a page that finds an expired access token
 // sends the browser to /account/refresh instead of refreshing during render (a refresh rotates the refresh token).
 
@@ -16,44 +16,6 @@ const MONTH = 60 * 60 * 24 * 30
 const secure = process.env.NODE_ENV === 'production'
 
 export type Account = { id: string; email: string | null; phone: string | null }
-type AuthUser = { id?: string; email?: string; phone?: string; user_metadata?: unknown }
-export type Tokens = { access_token?: string; refresh_token?: string; user?: AuthUser }
-
-export function authConfigured() {
-  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY)
-}
-
-export function authFetch(path: string, init: RequestInit & { token?: string } = {}) {
-  const { token, ...rest } = init
-  const key = process.env.SUPABASE_ANON_KEY ?? ''
-  return fetch(`${process.env.SUPABASE_URL ?? ''}/auth/v1${path}`, {
-    ...rest,
-    headers: { apikey: key, Authorization: `Bearer ${token ?? key}`, 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(10000),
-    cache: 'no-store',
-  })
-}
-
-// Whether this email or phone already has a Socifer account (supabase/migrations/20261104_socifer_account_exists.sql).
-// Uses the server-only secret key: only service_role can call the function. Null means the check couldn't run.
-export async function sociferAccountExists(address: string): Promise<boolean | null> {
-  const key = process.env.SUPABASE_SECRET_KEY
-  if (!process.env.SUPABASE_URL || !key) return null
-  try {
-    const response = await fetch(`${process.env.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/socifer_account_exists`, {
-      method: 'POST',
-      headers: { apikey: key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_address: address }),
-      signal: AbortSignal.timeout(10000),
-      cache: 'no-store',
-    })
-    if (!response.ok) { console.error(`account: exists check status ${response.status}`); return null }
-    const found = await response.json() as unknown
-    return typeof found === 'boolean' ? found : null
-  } catch {
-    return null
-  }
-}
 
 export async function setSession(tokens: Tokens) {
   if (!tokens.access_token || !tokens.refresh_token) return false
@@ -78,10 +40,10 @@ export const currentAccount = cache(async (): Promise<Account | 'refresh' | null
   const jar = await cookies()
   const access = jar.get(ACCESS)?.value
   const refresh = jar.get(REFRESH)?.value
-  if (!refresh || !authConfigured()) return null
+  if (!refresh) return null
   if (!access) return 'refresh'
   try {
-    const response = await authFetch('/user', { token: access })
+    const response = await getUser(access)
     if (response.ok) return toAccount(await response.json() as AuthUser)
     return response.status === 401 || response.status === 403 ? 'refresh' : null
   } catch {
@@ -92,9 +54,9 @@ export const currentAccount = cache(async (): Promise<Account | 'refresh' | null
 // Server actions and route handlers only.
 export async function refreshSession(): Promise<boolean> {
   const refresh = (await cookies()).get(REFRESH)?.value
-  if (!refresh || !authConfigured()) return false
+  if (!refresh) return false
   try {
-    const response = await authFetch('/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: refresh }) })
+    const response = await refreshTokens(refresh)
     if (!response.ok) return false
     return setSession(await response.json() as Tokens)
   } catch {
@@ -104,9 +66,7 @@ export async function refreshSession(): Promise<boolean> {
 
 export async function endSession() {
   const access = (await cookies()).get(ACCESS)?.value
-  if (access && authConfigured()) {
-    // Revokes this device's refresh token. A failure still clears the cookies.
-    await authFetch('/logout?scope=local', { method: 'POST', token: access }).catch(() => null)
-  }
+  // A failure still clears the cookies.
+  if (access) await revokeSession(access).catch(() => null)
   await clearSession()
 }

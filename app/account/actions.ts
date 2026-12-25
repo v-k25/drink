@@ -3,7 +3,8 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { AUTH_MESSAGES, CODE_PATTERN, CONSENT_VERSION, authErrorFrom, checkAddress, isSociferAccount, maskAddress, type AuthError, type Method, type Mode } from './rules'
-import { authConfigured, authFetch, endSession, setSession, sociferAccountExists, type Tokens } from './session'
+import { endSession, setSession } from './session'
+import { accountExists, revokeSession, saveUserData, sendCode, verifyCode, type Tokens } from '../../server/accounts'
 
 export type AuthState = {
   step: 'address' | 'code'
@@ -20,6 +21,7 @@ export type AuthState = {
 const TRIES = 'sf_code_tries'
 const MAX_TRIES = 5
 
+const contactFor = (method: Method, address: string) => method === 'phone' ? { phone: address } : { email: address }
 const consentRecord = () => ({ consent: CONSENT_VERSION, consented_at: new Date().toISOString() })
 
 const fail = (state: AuthState, error: AuthError, field?: AuthState['field']): AuthState => ({ ...state, error, field, message: AUTH_MESSAGES[error] })
@@ -49,13 +51,9 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
     const jar = await cookies()
     const tries = Number(jar.get(TRIES)?.value ?? 0)
     if (tries >= MAX_TRIES) return fail(codeState, 'too_many', 'code')
-    if (!authConfigured()) return fail(codeState, 'unavailable')
     let tokens: Tokens
     try {
-      const response = await authFetch('/verify', {
-        method: 'POST',
-        body: JSON.stringify(method === 'phone' ? { type: 'sms', phone: checked.address, token } : { type: 'email', email: checked.address, token }),
-      })
+      const response = await verifyCode(contactFor(method, checked.address), token)
       if (!response.ok) {
         jar.set(TRIES, String(tries + 1), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 15 })
         return fail(codeState, await supabaseError(response), 'code')
@@ -67,9 +65,9 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
     jar.delete(TRIES)
     if (!isSociferAccount(tokens.user?.user_metadata)) {
       // A login from the shared project with no Socifer account: sign in stops here, create account records the consent ticked before the code was sent.
-      const added = mode === 'sign-up' && tokens.access_token ? await authFetch('/user', { method: 'PUT', token: tokens.access_token, body: JSON.stringify({ data: consentRecord() }) }).then(response => response.ok, () => false) : false
+      const added = mode === 'sign-up' && tokens.access_token ? await saveUserData(tokens.access_token, consentRecord()).then(response => response.ok, () => false) : false
       if (!added) {
-        if (tokens.access_token) await authFetch('/logout?scope=local', { method: 'POST', token: tokens.access_token }).catch(() => null)
+        if (tokens.access_token) await revokeSession(tokens.access_token).catch(() => null)
         return mode === 'sign-up' ? fail(codeState, 'unavailable') : fail({ ...base, address: checked.address }, 'no_account', 'address')
       }
     }
@@ -89,23 +87,14 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
   const company = formData.get('company')
   if (typeof company === 'string' && company.trim() !== '') return sent
 
-  if (!authConfigured()) {
-    console.error('account: missing SUPABASE_URL or SUPABASE_ANON_KEY')
-    return fail(retry, 'unavailable')
-  }
   try {
     // Supabase's "create" also signs existing accounts in without saying so, so Create account checks first and sends nothing to an existing account.
     if (mode === 'sign-up' && intent !== 'resend') {
-      const exists = await sociferAccountExists(checked.address)
+      const exists = await accountExists(checked.address)
       if (exists === null) return fail(retry, 'unavailable')
       if (exists) return fail(retry, 'account_exists', 'address')
     }
-    const create = mode === 'sign-up'
-    const contact = method === 'phone' ? { phone: checked.address, channel: 'sms' } : { email: checked.address }
-    const response = await authFetch('/otp', {
-      method: 'POST',
-      body: JSON.stringify({ ...contact, create_user: create, ...(create ? { data: consentRecord() } : {}) }),
-    })
+    const response = await sendCode(contactFor(method, checked.address), mode === 'sign-up' ? consentRecord() : null)
     if (!response.ok) {
       const error = await supabaseError(response)
       return intent === 'resend' ? fail({ ...previous, step: 'code' }, error) : fail(retry, error, error === 'no_account' ? 'address' : undefined)

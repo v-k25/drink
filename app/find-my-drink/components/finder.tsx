@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { TASTES, discoveryHref, parseDiscovery, rankRecipes, type DiscoveryState, type Taste } from '../discovery'
-import { capitalize } from '../recipe'
+import { capitalize, type RecipeRow } from '../recipe'
 import { FEELS, HOW_LABELS, answered, howAnswers, profileFor, rankSpirits, reasonSentence, type Spirit } from '../spirit'
 import { BANDS, BAND_INFO, NO_FILTER, SORTS, SORT_LABELS, listBottles, pickSpirit, sizeLabel, type Band, type BottleFilter, type Sort } from '../bottles'
-import { formatMoney } from '../../party-planner/model'
-import type { Bottle } from '../../catalogue/normalise'
-import type { RecipeRow } from '../queries'
+import { formatMoney, PRICE_LABEL } from '../../party-planner/model'
+import type { Bottle } from '../../catalogue/bottle'
 import { CloseIcon } from '../../icons'
 import RecipeCard from './recipe-card'
 import styles from '../finder.module.css'
@@ -208,7 +207,7 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
             <h3 className={styles.overTitle}>Just over your budget</h3>
             <ul className={styles.bottleGrid}>{listing.justOver.map(bottle => <BottleCard key={bottle.id} bottle={bottle} quiet />)}</ul>
           </>}
-          <p className={styles.hint}>Prices from our Jaipur catalogue; shops may differ.</p>
+          <p className={styles.hint}>{PRICE_LABEL}; shops may differ.</p>
           {listing && <FilterDialog open={filterOpen} onClose={closeFilter} brands={listing.brands} sizes={listing.sizes} filter={activeFilter}
             onChange={value => setFilter({ key: filterKey, value })} shown={listing.bottles.length} />}
         </section>}

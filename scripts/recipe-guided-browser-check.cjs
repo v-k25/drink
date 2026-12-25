@@ -1,10 +1,12 @@
-// Find a Drink and Surprise me, fixture-only production check (recipes and the planner_products snapshot). Run after pnpm build, with the existing
+// Find a Drink and Surprise me, fixture-only production check (recipes and scripts/fixtures/catalogue.json). Run after pnpm build, with the existing
 // PLAYWRIGHT_MODULE and PLAYWRIGHT_CHROMIUM_EXECUTABLE environment settings.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const os = require('node:os')
 const { spawn } = require('node:child_process')
+// Next saves reads in .next/cache by URL and headers, so a new key each run starts from an empty cache.
+const run = '-' + Date.now()
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 
 async function main() {
@@ -29,13 +31,12 @@ async function main() {
           if (key === 'id' && value.startsWith('neq.')) rows = rows.filter(r=>r.id!==value.slice(4))
           if ((key === 'base_spirit' || key === 'alcohol_type') && value.startsWith('eq.')) rows = rows.filter(r=>r[key]===value.slice(3))
         }
-        return new Response(JSON.stringify(rows),{status:200,headers:{'content-type':'application/json','content-range':rows.length?'0-'+(rows.length-1)+'/'+rows.length:'*/0'}})
+        // 203, not 200: Next saves only 200s, and this check changes the recipes while the server runs.
+        return new Response(JSON.stringify(rows),{status:203,headers:{'content-type':'application/json','content-range':rows.length?'0-'+(rows.length-1)+'/'+rows.length:'*/0'}})
       }
-      if (u.origin === 'https://ojptrukzildmkilwponx.supabase.co' && u.pathname === '/rest/v1/planner_products' && (!init.method || init.method === 'GET')) {
+      if (u.origin === 'https://ojptrukzildmkilwponx.supabase.co' && u.pathname === '/rest/v1/catalogue' && (!init.method || init.method === 'GET')) {
         const all = require(process.env.SOCIFER_TEST_CATALOGUE).map(p=>({id:p.id,category:p.category,name:p.name,brand:p.brand,size_ml:p.sizeMl,price_paise:p.pricePaise})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
-        const [start,end] = String(init.headers?.Range ?? '0-999').split('-').map(Number)
-        const page = all.slice(start,end+1)
-        return new Response(JSON.stringify(page),{status:206,headers:{'content-type':'application/json','content-range':start+'-'+(start+page.length-1)+'/'+all.length}})
+        return new Response(JSON.stringify(all),{status:200,headers:{'content-type':'application/json','content-range':'0-'+(all.length-1)+'/'+all.length}})
       }
       fs.appendFileSync(process.env.SOCIFER_TEST_REJECTED,u.origin+u.pathname+' '+(init.method||'GET')+'\n')
       throw Error('Unexpected upstream request')
@@ -44,7 +45,7 @@ async function main() {
   fs.writeFileSync(preload, '(' + mockUpstream.toString() + ')()')
   const origin = 'http://127.0.0.1:3146'
   const server = spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3146'],{
-    cwd:root,env:{...process.env,NODE_OPTIONS:'--require='+preload,SOCIFER_TEST_RECIPES:input,SOCIFER_TEST_REJECTED:rejected,SOCIFER_TEST_CATALOGUE:path.join(root,'app/party-planner/catalogue.json'),SUPABASE_URL:'https://ojptrukzildmkilwponx.supabase.co',SUPABASE_ANON_KEY:'test-only',SUPABASE_SECRET_KEY:'sb_secret_test-only'},stdio:'ignore',
+    cwd:root,env:{...process.env,NODE_OPTIONS:'--require='+preload,SOCIFER_TEST_RECIPES:input,SOCIFER_TEST_REJECTED:rejected,SOCIFER_TEST_CATALOGUE:path.join(root,'scripts/fixtures/catalogue.json'),SUPABASE_URL:'https://ojptrukzildmkilwponx.supabase.co',SUPABASE_ANON_KEY:'test-only' + run,SUPABASE_SECRET_KEY:'sb_secret_test-only' + run},stdio:'ignore',
   })
   let browser
   try {
@@ -94,14 +95,20 @@ async function main() {
     assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#spirit-title,#bottles-title,#ideas-title')].map(n=>n.id)),['spirit-title','bottles-title','ideas-title'],'ideas come after the bottles')
     assert.match(await bottlesTitle.textContent(),/^\d+ gins$/)
 
+    // One gin under ₹1,000 is not enough, so the next best spirit takes over.
     await page.getByRole('button',{name:'Under ₹1,000',exact:true}).click()
     assert.equal(new URL(page.url()).searchParams.get('budget'),'u1')
-    assert.match(await bottlesTitle.textContent(),/^\d+ gins under ₹1,000$/)
+    assert.equal(await title.textContent(),'Vodka')
+    assert.match(await bottlesTitle.textContent(),/^\d+ vodkas under ₹1,000$/)
+    await page.getByRole('button',{name:'₹1,000–2,000',exact:true}).click()
+    assert.equal(new URL(page.url()).searchParams.get('budget'),'b2')
+    assert.equal(await title.textContent(),'Gin')
+    assert.match(await bottlesTitle.textContent(),/^\d+ gins at ₹1,000–2,000$/)
     const cheap=await prices()
-    assert.ok(cheap.length>=2&&cheap.every(p=>p<1000),'bottles in the band')
+    assert.ok(cheap.length>=2&&cheap.every(p=>p>=1000&&p<2000),'bottles in the band')
     await page.getByRole('heading',{name:'Just over your budget'}).waitFor()
     const over=await prices('section[aria-labelledby="bottles-title"] > ul:last-of-type')
-    assert.ok(over.length===3&&over.every(p=>p>=930),'just over: three dearer bottles') // 700 ml bottles count by their 750 ml price
+    assert.ok(over.length===3&&over.every(p=>p>=2000),'just over: three dearer bottles')
     await page.getByLabel('Sort').selectOption('low')
     const low=await prices()
     assert.deepEqual(low,[...low].sort((a,b)=>a-b),'price low to high')
@@ -116,12 +123,12 @@ async function main() {
     const brandCount=Number((await brandButton.locator('span').textContent()).trim())
     await brandButton.click()
     await dialog.getByRole('button',{name:new RegExp('^Show '+brandCount+' bottles?$')}).click()
-    assert.equal(await bottlesTitle.textContent(),brandCount+' of '+total+' gins under ₹1,000')
+    assert.equal(await bottlesTitle.textContent(),brandCount+' of '+total+' gins at ₹1,000–2,000')
     assert.match(await page.getByRole('button',{name:/^Brand and size/}).textContent(),/· 1$/)
     await page.getByRole('button',{name:/^Brand and size/}).click()
     await dialog.getByRole('button',{name:'Clear',exact:true}).click()
     await dialog.getByRole('button',{name:'Close',exact:true}).click()
-    assert.equal(await bottlesTitle.textContent(),total+' gins under ₹1,000')
+    assert.equal(await bottlesTitle.textContent(),total+' gins at ₹1,000–2,000')
 
     const tryButton=page.getByRole('button',{name:/^Try .+ instead$/})
     const other=(await tryButton.textContent()).replace(/^Try (.+) instead$/,'$1')
@@ -137,14 +144,14 @@ async function main() {
     await page.getByRole('button',{name:'View all steps'}).click()
     await page.getByRole('link',{name:'Back to results',exact:false}).click()
     await title.waitFor()
-    for(const [key,value]of [['drink','cocktail'],['taste','citrusy,herbal'],['feel','light'],['budget','u1']])assert.equal(new URL(page.url()).searchParams.get(key),value,'detail return '+key)
+    for(const [key,value]of [['drink','cocktail'],['taste','citrusy,herbal'],['feel','light'],['budget','b2']])assert.equal(new URL(page.url()).searchParams.get(key),value,'detail return '+key)
     assert.equal(await title.textContent(),'Gin')
 
     // The budget feeds the pick: a spirit needs two bottles in the band.
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=sweet&feel=rich&budget=u1')
-    assert.equal(await title.textContent(),'Whisky','one brandy under ₹1,000 is not enough')
-    await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=sweet&feel=rich&budget=b4')
     assert.equal(await title.textContent(),'Brandy')
+    await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=sweet&feel=rich&budget=b4')
+    assert.equal(await title.textContent(),'Whisky','no brandy from ₹2,000')
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=bitter&budget=u1')
     assert.equal(await title.textContent(),'Beer')
     await page.getByText('We don’t have beer recipes yet.',{exact:true}).waitFor()

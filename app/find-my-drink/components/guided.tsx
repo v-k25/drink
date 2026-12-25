@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { discoveryHref, parseDiscovery, recommendationPool, reviewedDiscovery, type DiscoveryState } from '../discovery'
-import { pickRecipeIds, safeResultsHref } from '../recipe'
+import { pickRecipeIds, safeResultsHref, type RecipeRow } from '../recipe'
 import { ArrowLeftIcon } from '../../icons'
 import RecipeCard from './recipe-card'
-import type { RecipeRow } from '../queries'
 import styles from '../finder.module.css'
 
 // Surprise me (mode=random): one recipe at random, no repeats until you start again.

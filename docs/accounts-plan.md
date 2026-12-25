@@ -13,7 +13,7 @@ Status (2026-11-01): **approved; A1–A2 built, not committed.** A3 (end to end 
 ## Where this sits
 
 - 2026-10-12: owner dropped OTP save from the Party Planner. The list stays on the device with print/copy/share. This plan does **not** bring that back unless the owner says so (decision O1).
-- 2026-10-31: phone code was chosen as the sign-in for the future booking flow (B11). `supabase/migrations/20261030_booking_phase1.sql` already expects `auth.users` and returns `not_authenticated`.
+- 2026-10-31: phone code was chosen as the sign-in for the future booking flow (B11). `supabase/planned/booking_phase1.sql` already expects `auth.users` and returns `not_authenticated`.
 - `public.profiles` (migration `20260801000001_profiles_baseline.sql`) already exists with owner-only RLS and an `on_auth_user_created` trigger, so **no new table or migration is needed** for sign-in itself.
 - The site has no Supabase SDK. `app/early-access/actions.ts` calls PostgREST with `fetch` and the server-only `SUPABASE_URL` / `SUPABASE_ANON_KEY`. Accounts follow the same pattern: server actions call Supabase Auth (GoTrue) REST with `fetch`. **No new dependency, no new environment variable.** The early-access action is not touched.
 
@@ -58,6 +58,7 @@ Decision O1. Recommendation: **sign in only, nothing gated yet.** The account ex
 
 Following `node_modules/next/dist/docs/01-app/02-guides/authentication.md`:
 
+- `server/accounts.ts` makes the Supabase Auth calls (since 2026-12-25).
 - `app/account/session.ts` (`import 'server-only'`): the data access layer. `verifySession()` wrapped in React `cache()` reads the cookies, checks the access token with `GET /auth/v1/user`, refreshes once on 401 with `POST /auth/v1/token?grant_type=refresh_token`.
 - Cookies `sf_access` and `sf_refresh`: `httpOnly`, `secure` in production, `sameSite: 'lax'`, `path: '/'`; refresh cookie 30 days, access cookie its token lifetime. Set and cleared only in server actions.
 - Server actions in `app/account/actions.ts` (`'use server'`): `sendCode`, `verifyCode`, `signOut`. They validate input on the server, never return tokens to the client.

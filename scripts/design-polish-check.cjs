@@ -20,8 +20,8 @@ async function fits(page) { assert.equal(await page.evaluate(() => document.docu
 async function shot(page, name) { await page.screenshot({ path: path.join(output, name + '.png'), fullPage: true }) }
 async function main() {
   try { await fetch(origin); throw new Error(`Port ${port} already in use; refusing to reuse or stop it`) } catch (error) { if (!error.cause) throw error }
-  server = spawn('cmd.exe', ['/d', '/s', '/c', `corepack.cmd pnpm start --hostname 127.0.0.1 --port ${port}`], {
-    cwd: root, env: { ...process.env, pnpm_config_verify_deps_before_run: 'warn', NODE_OPTIONS: `--require="${preload}"` }, stdio: ['ignore', 'pipe', 'pipe'],
+  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(port)], {
+    cwd: root, env: { ...process.env, NODE_OPTIONS: `--require="${preload}"` }, stdio: ['ignore', 'pipe', 'pipe'],
   })
   server.stdout.on('data', value => { logs += value })
   server.stderr.on('data', value => { logs += value })

@@ -1,4 +1,4 @@
--- 20261030_booking_phase1  (B11, Phase 1: request-to-book, no payment)
+-- Booking Phase 1 (B11: request-to-book, no payment). NOT APPLIED: give it a new date and move it to migrations/ to use it.
 --
 -- NEW migration, NOT yet applied to the remote EkQuarter project. Apply only
 -- with owner approval, after review, ideally on a staging/branch database first.

@@ -1,5 +1,30 @@
 # Implementation progress
 
+### New drinks database and backend rebuild, 2026-12-25
+
+**Done on the live database and in this checkout. Not committed, not deployed.** How it works: `docs/architecture.md`. Spreadsheet findings: `docs/drinks-database-plan.md`.
+
+- **Drinks.** The owner's sheet replaces `planner_products`: 136 drinks in 141 packs, in six tables read through the `catalogue` view. All 141 match the sheet on 13 fields, allowing for the listed fixes. The old table, its import scripts, `catalogue.json` and the name clean-up are gone. `drinks`, `profiles`, `waitlist_subscribers` and the logins are unchanged (row counts and checksums).
+- **Speed.** Each dataset is one request, saved for five minutes. The old catalogue read was never saved, so it went to Tokyo on every visit.
+- **Access.** The catalogue is server only. New tables and functions are private until granted. Early access accepts only the site's own consented sign-ups, so a form with another `source` is refused. The content policy is now enforced, not just reported.
+- **Structure.** All Supabase access is in `server/`. `supabase/migrations/` and the live history list the same ten files. The unapplied booking migration moved to `supabase/planned/`.
+- `vercel.json` runs functions in Mumbai. The spreadsheet in `public/` moved to `docs/data/`, because the site would have served it.
+
+| Local production build, live database | Before: median, calls per load | After |
+|---|---|---|
+| Find a Drink | 1,048 ms, 3 | 18 ms, 0 |
+| Recipe list | 389 ms, 1 | 14 ms, 0 |
+| Recipe page | 471 ms, 3 | 10 ms, 0 |
+| Planner catalogue | 654 ms, 2 | 4 ms, 0 |
+
+After is with a saved copy. With nothing saved, Find a Drink takes 680 ms and one call. The home page and the Planner page made no database calls before or after.
+
+Advisors: one warning left, leaked-password protection. The site has no passwords. Four new indexes on foreign keys show as unused (info).
+
+**Checks actually run,** on the final build: `next build`, `tsc --noEmit`, all 16 logic checks (`live-catalogue-check` against the live database) and all 10 browser checks: PASS. A browser pass over nine pages with the content policy on found no violations. All ten migrations were replayed on an empty database and the result compared with live.
+
+**Not run:** a real email sign-in, and anything on Vercel.
+
 ### Phone pass across the site, 2026-11-05
 
 **Done.** Owner: the phone is the main device. Audited every page at 390 and 320px with touch on.

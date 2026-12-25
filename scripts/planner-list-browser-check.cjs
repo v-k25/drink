@@ -1,6 +1,6 @@
 // Party Planner (tools redesign, TR5) production browser check: the one-page list, device draft and exports.
-// Starts its own loopback server with the deny-by-default in-memory upstream, which serves planner_products from
-// app/party-planner/catalogue.json; it never contacts Supabase. Run after pnpm build, with PLAYWRIGHT_MODULE and
+// Starts its own loopback server with the deny-by-default in-memory upstream, which serves the catalogue from
+// scripts/fixtures/catalogue.json; it never contacts Supabase. Run after pnpm build, with PLAYWRIGHT_MODULE and
 // PLAYWRIGHT_CHROMIUM_EXECUTABLE set. Screenshots: output/playwright/planner-list/.
 const assert = require('node:assert/strict')
 const fs = require('node:fs')

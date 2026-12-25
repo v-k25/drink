@@ -1,5 +1,5 @@
 -- Booking Phase 1: ONE demo venue and offer, FOR TESTING ONLY.
--- Run it by hand, after 20261030_booking_phase1.sql is applied, on a staging or
+-- Run it by hand, after planned/booking_phase1.sql is applied, on a staging or
 -- branch database. It is not a migration and is never run automatically.
 --
 -- Everything carries is_demo = true. Remove all of it (offers and requests

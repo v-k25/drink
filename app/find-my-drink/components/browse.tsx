@@ -21,6 +21,7 @@ function hrefWith(filters: ListingFilters, overrides: Partial<ListingFilters> = 
   if (selected.method) search.set('method', selected.method)
   if (selected.maxIngredients !== null) search.set('max', String(selected.maxIngredients))
   if (selected.tastes?.length) search.set('taste', selected.tastes.join(','))
+  if (selected.unlisted) search.set('unlisted', '1')
   if (Object.keys(overrides).length === 0 && selected.picks?.length) search.set('pick', selected.picks.join(','))
   if (cursor) search.set('cursor', `${cursor.name}::${cursor.id}`)
   return `/find-my-drink${search.size ? `?${search.toString()}` : ''}`
@@ -69,6 +70,7 @@ export default function Browse({ state, data, filters, cursor, eligibleRows, bot
             <div className={styles.kindHead}><h2 id="bottle-hits">Bottles</h2>{bottles.length > 3 && <Link href={bottleSearch}>See all {bottles.length}</Link>}</div>
             <ul className={styles.bottleGrid}>{bottles.slice(0, 3).map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>
           </section>}
+          {data.hidden > 0 && !cursor && <p className={styles.hint}><Link href={hrefWith(filters, { unlisted: true })}>Show {data.hidden} more</Link> that {data.hidden === 1 ? 'needs' : 'need'} a liqueur or vermouth we don’t list.</p>}
           {data.total === 0 ? <div className={styles.stateCard}><h2>{bottles.length ? 'No recipes with that name' : 'No matches just yet'}</h2><p>Try fewer filters or another word.</p><Link className={styles.primary} href="/find-my-drink?mode=browse">Clear all</Link></div> : <Discovery key={returnTo} pool={data.matchingRows} initial={data.recommendations} pageRows={data.pageRows} query={filters.q} returnTo={returnTo} />}
           {data.nextCursor && <Link className={styles.moreButton} href={hrefWith(filters, {}, data.nextCursor)}>Next recipes ({data.total - data.shownTotal} more)</Link>}{cursor && <Link className={styles.backLink} href={hrefWith(filters)}>Back to first matches</Link>}</div>
         </div>

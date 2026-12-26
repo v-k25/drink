@@ -1,0 +1,72 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { eligibilityAccepted } from '../../../../server/age-gate'
+import { readCatalogue } from '../../../../server/catalogue'
+import { loadRecipes } from '../../../../server/recipes'
+import { toBottles, type Bottle } from '../../../catalogue/bottle'
+import { BottlePicture } from '../../../catalogue/bottle-picture'
+import { ArrowLeftIcon } from '../../../icons'
+import { PRICE_LABEL, formatMoney } from '../../../party-planner/model'
+import { flavourLabel, kindLabel, sizeLabel } from '../../bottles'
+import { BottleCard } from '../../components/bottle-card'
+import RecipeCard from '../../components/recipe-card'
+import { Save } from '../../components/save'
+import Shell from '../../components/shell'
+import Gate from '../../gate'
+import { recipesFor, similarBottles } from '../../pairing'
+import styles from '../../finder.module.css'
+
+const RECIPES = 4
+type Props = { params: Promise<{ id: string }> }
+const money = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
+const readBottles = async (): Promise<Bottle[] | null> => { try { return toBottles(await readCatalogue()) } catch { return null } }
+
+// Like recipes, a bottle's name never appears in metadata before the eligibility gate.
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params
+  const bottle = await eligibilityAccepted() ? (await readBottles())?.find(item => item.id === id) : undefined
+  return bottle ? { title: `${bottle.name} | Socifer`, description: 'Estimated Jaipur price, similar bottles and recipes.' } : { title: 'Explore bottles | Socifer' }
+}
+
+export default async function BottlePage({ params }: Props) {
+  if (!(await eligibilityAccepted())) return <Gate />
+  const { id } = await params
+  const [bottles, recipes] = await Promise.all([readBottles(), loadRecipes()])
+  if (!bottles) return <Shell current="bottles"><div className={styles.detailBody}><h1>Bottles</h1><p>Prices aren’t loading right now. <a href={`/find-my-drink/bottle/${encodeURIComponent(id)}`}>Try again</a></p></div></Shell>
+  const bottle = bottles.find(item => item.id === id)
+  if (!bottle) notFound()
+  const { less, similar, nearby, sizes } = similarBottles(bottles, bottle)
+  const rows = recipes.state === 'ok' ? recipesFor(bottle, recipes.data) : []
+  const kind = kindLabel(bottle.kind), flavour = flavourLabel(bottle.flavour, bottle.kind)
+  const facts = [['Flavour', flavour], ['Size', sizeLabel(bottle.sizeMl)], ['Alcohol', `${bottle.abv}%`], ['Brand', bottle.brand]]
+  const group = (title: string, slug: string, list: Bottle[], saving = false) => list.length > 0 && <section className={styles.kindGroup} aria-labelledby={slug}>
+    <h2 id={slug}>{title}</h2>
+    <ul className={styles.bottleGrid}>{list.map(item => <BottleCard key={item.id} bottle={item}
+      note={saving && item.sizeMl === bottle.sizeMl ? `${money(bottle.pricePaise - item.pricePaise)} less` : undefined} />)}</ul>
+  </section>
+  return <Shell current="bottles">
+    <div className={`${styles.detailBody} ${styles.bottlePage}`}>
+      <Link href={`/find-my-drink?mode=bottles&kind=${bottle.kind}`} className={styles.backLink}><ArrowLeftIcon size={18} />{kind} bottles</Link>
+      <div className={styles.bottleHero}>
+        <BottlePicture bottle={bottle} className={styles.bottleLarge} />
+        <div>
+          <p className={styles.typeLine}>{kind}</p>
+          <h1>{bottle.name}</h1>
+          <p className={styles.bottleCost}>{money(bottle.pricePaise)}</p>
+          <p className={styles.hint}>{PRICE_LABEL}. Shops may differ.</p>
+          <Save id={'bottle:' + bottle.id} name={`${bottle.name}, ${sizeLabel(bottle.sizeMl)}`} />
+        </div>
+      </div>
+      <ul className={styles.specChips} aria-label="Bottle details">{facts.map(([label, value]) => <li key={label} className={styles.specChip}><small>{label}</small> <span>{value}</span></li>)}</ul>
+      {group('Other sizes', 'sizes', sizes)}
+      {group('Similar flavour, for less', 'less', less, true)}
+      {group('Similar flavour', 'similar', similar)}
+      {group('Close in price', 'nearby', nearby)}
+      {rows.length > 0 && <section className={styles.kindGroup} aria-labelledby="recipes">
+        <div className={styles.kindHead}><h2 id="recipes">{kind} recipes</h2>{rows.length > RECIPES && <Link href={`/find-my-drink?mode=browse&type=${bottle.kind}`}>See all<span className={styles.srOnly}> {kind.toLowerCase()} recipes</span></Link>}</div>
+        <div className={styles.relatedGrid}>{rows.slice(0, RECIPES).map(row => <RecipeCard key={row.id} row={row} asHeading showType={false} />)}</div>
+      </section>}
+    </div>
+  </Shell>
+}

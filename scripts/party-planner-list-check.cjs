@@ -71,7 +71,8 @@ const party = { guests: 20, budgetPaise: rupees(20000), chips: ['beer', 'rum', '
 const list = l.buildList(party, bottles)
 assert.deepEqual(list.lines.map(line => line.chip), ['beer', 'rum', 'vodka'])
 for (const line of list.lines) {
-  assert.equal(line.choice, Math.floor((line.options.length - 1) / 2), line.chip + ' middle option')
+  if (line.chip === 'beer') assert.ok(line.bottle.abv <= 5 && line.options.some(b => b.abv >= 7), 'a mild beer to start, with a strong one on offer')
+  else assert.equal(line.choice, Math.floor((line.options.length - 1) / 2), line.chip + ' middle option')
   assert.equal(line.quantity, line.suggested)
   assert.equal(line.subtotalPaise, line.quantity * line.bottle.pricePaise, line.chip + ' line total')
 }
@@ -102,6 +103,16 @@ assert.ok(!broke.withinBudget && broke.cheaper && broke.totalPaise === cheapest,
 assert.equal(broke.remainingPaise, rupees(100) - cheapest)
 const kept = l.buildList({ ...party, budgetPaise: rupees(100), picks: { rum: 2 } }, bottles)
 assert.equal(kept.lines[1].choice, 2, 'a host pick is never stepped down')
+
+// Money left over: better bottles in the same numbers, within the budget, and never a strong beer or the host's own pick.
+const better = l.betterList(party, bottles)
+assert.ok(better.totalPaise > list.totalPaise && better.withinBudget)
+assert.ok(better.lines.every((line, i) => line.choice >= list.lines[i].choice) && better.lines[0].bottle.abv <= 5)
+assert.deepEqual(better.lines.map(line => line.quantity), list.lines.map(line => line.quantity))
+assert.equal(l.betterList({ ...party, picks: { rum: 0 } }, bottles).lines[1].choice, 0)
+assert.equal(l.betterList({ ...party, budgetPaise: list.totalPaise }, bottles), null, 'nothing better fits')
+assert.equal(l.betterList({ ...party, budgetPaise: rupees(100) }, bottles), null)
+assert.equal(l.betterList({ ...party, picks: Object.fromEntries(better.lines.map(line => [line.chip, line.choice])) }, bottles), null, 'the offer goes away once taken')
 
 // Empty and missing.
 assert.deepEqual(l.buildList({ ...party, chips: [] }, bottles).lines, [])

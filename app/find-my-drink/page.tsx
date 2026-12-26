@@ -57,7 +57,7 @@ function parseInput(params: SearchParams): { filters: ListingFilters; cursor: { 
       }
     } catch { cursor = null }
   }
-  return { filters: { q, types, drinkType, method, maxIngredients, tastes, picks }, cursor }
+  return { filters: { q, types, drinkType, method, maxIngredients, tastes, picks, unlisted: first(params.unlisted) === '1' }, cursor }
 }
 
 async function readBottles(): Promise<Bottle[] | null> {
@@ -71,7 +71,7 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const params = await searchParams
   const mode = first(params.mode)
   if (mode === 'bottles') {
-    return <Shell current="bottles"><Catalogue bottles={await readBottles()} initial={{ query: (first(params.q) ?? '').slice(0, 120), kind: first(params.kind) ?? '', flavour: first(params.flavour) ?? '', strength: first(params.strength) ?? '', under: first(params.under) === '1500' }} /></Shell>
+    return <Shell current="bottles"><Catalogue bottles={await readBottles()} initial={{ query: (first(params.q) ?? '').slice(0, 120), kind: first(params.kind) ?? '', flavour: first(params.flavour) ?? '', strength: first(params.strength) ?? '', price: first(params.price) ?? '' }} /></Shell>
   }
   if (mode === 'saved') {
     const [recipes, bottles] = await Promise.all([loadRecipes(), readBottles()])

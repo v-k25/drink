@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { eligibilityAccepted } from '../../../server/age-gate'
+import { readCatalogue } from '../../../server/catalogue'
 import { loadRecipe, loadRelated } from '../../../server/recipes'
+import { toBottles } from '../../catalogue/bottle'
 import Gate from '../gate'
 import Detail, { DetailUnavailable } from '../components/detail'
 
@@ -38,7 +40,8 @@ export default async function RecipePage({ params, searchParams }: { params: Pro
   if (outcome.state === 'unavailable') return <DetailUnavailable />
   if (outcome.state !== 'ok' || !outcome.data) notFound()
   const recipe = outcome.data
-  const related = await loadRelated(recipe)
+  // Bottles are optional: without the catalogue the recipe still shows.
+  const [related, bottles] = await Promise.all([loadRelated(recipe), readCatalogue().then(toBottles).catch(() => [])])
   const { from } = await searchParams
-  return <Detail returnTo={typeof from === 'string' ? from : undefined} recipe={recipe} related={related.state === 'ok' ? related.data : null} />
+  return <Detail returnTo={typeof from === 'string' ? from : undefined} recipe={recipe} bottles={bottles} related={related.state === 'ok' ? related.data : null} />
 }

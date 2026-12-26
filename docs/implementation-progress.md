@@ -1,5 +1,18 @@
 # Implementation progress
 
+### Bottle pages, recipe links, price ranges and planner fixes, 2026-12-26
+
+**Released 2026-12-26.** From the ranked list in `reports/Drink filters and venue partnering.md`. No backend change.
+
+- **Bottle pages** (`/find-my-drink/bottle/<pack id>`): details, other sizes, similar flavour for less, similar flavour, and recipes. Every bottle row opens one. Similar means the same flavour word, the same colour for wine and rum, the same strength for beer, and 40–250% of the price: 72 bottles have a cheaper one, 120 have any. Otherwise the page shows bottles close in price.
+- **Recipe pages:** up to three "Bottles that work", what else the recipe needs that we don't list, and "About N standard drinks" (10 g of alcohol) on 58 of 64 cocktails. The rest have unclear amounts, or too little alcohol to round to half a drink.
+- **Explore bottles:** price ranges per kind of drink replace "Under ₹1,500".
+- **Recipes:** two tastes now mean either one, and filters say how many cocktails were left out for needing a bottle we don't list, with a link to show them.
+- **Planner:** starts with a mild beer, offers better bottles when they fit the budget, and says a 60 ml pour is about two standard drinks. The three servings per guest are unchanged.
+- **Back fixed:** returning from a recipe or bottle keeps the quiz answers and the bottle filters. The quiz part was already broken on the live site.
+
+Rules and numbers: `app/find-my-drink/pairing.ts`, checked by `scripts/pairing-check.cjs`.
+
 ### Bottle pictures, search, and an invitation for venues, 2026-12-26
 
 **Released 2026-12-26.** The previous entry is live at www.socifer.com (PR #12, merge 781f33f).

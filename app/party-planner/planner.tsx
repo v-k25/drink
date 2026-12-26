@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatMoney, parseBudget, planText, PRICE_LABEL, type Plan, type Product } from './model'
-import { CHIPS, CHIP_LABELS, DRINK_STYLES, DRINK_STYLE_LABELS, buildList, optionsFor, prePick, toPlannerInput, type Chip, type DrinkStyle } from './list'
+import { CHIPS, CHIP_LABELS, DRINK_STYLES, DRINK_STYLE_LABELS, betterList, buildList, optionsFor, prePick, toPlannerInput, type Chip, type DrinkStyle } from './list'
 import { confirmEligibility, getCatalogue, validatePlan } from './actions'
 import { TASTES, type Taste } from '../find-my-drink/discovery'
 import { toBottles } from '../catalogue/bottle'
@@ -161,6 +161,7 @@ export default function Planner() {
   const chips = draft.chips ?? prePick(draft.tastes, draft.style)
   const pickIndex = Object.fromEntries(CHIPS.map(chip => [chip, optionsFor(bottles, chip).findIndex(bottle => bottle.id === draft.picks[chip])]).filter(([, index]) => (index as number) >= 0))
   const list = guestsValid && budgetPaise !== null && products ? buildList({ guests, budgetPaise, chips, picks: pickIndex, quantities: draft.quantities }, bottles) : null
+  const better = list && !list.cheaper && budgetPaise !== null ? betterList({ guests, budgetPaise, chips, picks: pickIndex, quantities: draft.quantities }, bottles) : null
   const over = list ? list.remainingPaise < 0 : false
   const status = list ? (over ? `${shortMoney(-list.remainingPaise)} over budget` : `${shortMoney(list.remainingPaise)} left`) : ''
 
@@ -290,7 +291,9 @@ export default function Planner() {
                     <span className={over ? styles.overBudget : styles.goodBudget}>{status}</span>
                     <span className={styles.muted}>{perGuestMoney(list.perGuestPaise)} per guest · budget {shortMoney(budgetPaise ?? 0)}</span>
                   </p>
-                  {list.cheaper && <p className={styles.hint}>{over ? 'Even the cheaper bottles are over your budget. Try fewer categories or a bigger budget.' : 'Switched to cheaper bottles to fit your budget.'}</p>}
+                  {(over || list.cheaper) && <p className={styles.hint}>{!over ? 'Switched to cheaper bottles to fit your budget.' : list.lines.some(line => line.choice > 0) ? 'Try cheaper bottles, fewer categories or a bigger budget.' : 'Even the cheaper bottles are over your budget. Try fewer categories or a bigger budget.'}</p>}
+                  {better && <p className={styles.better}><span>Better bottles fit your budget too: {shortMoney(better.totalPaise)} in total.</span>
+                    <button type="button" className={styles.secondary} onClick={() => patch({ picks: { ...draft.picks, ...Object.fromEntries(better.lines.map(line => [line.chip, line.bottle.id])) } })}>Use them</button></p>}
                   {list.missing.length > 0 && <p className={styles.hint}>Not in our catalogue right now: {list.missing.map(chip => CHIP_LABELS[chip]).join(', ')}.</p>}
                   <div className={styles.exportRow}>
                     {shareButton(styles.shareWide)}
@@ -327,7 +330,7 @@ export default function Planner() {
                     </button>)}
                   </div>
                 </div>)}
-                <p className={styles.hint}>Shopping estimate only, based on three servings per guest. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
+                <p className={styles.hint}>Shopping estimate only, based on three servings per guest: a 330 ml beer, a 150 ml glass of wine or 60 ml of spirit. A 60 ml pour is about two standard drinks. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
               </section>}
             </div>
           </div>

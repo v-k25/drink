@@ -49,6 +49,20 @@ export type Strength = typeof STRENGTHS[number]
 export const STRENGTH_LABELS: Record<Strength, string> = { mild: 'Mild, up to 5%', strong: 'Strong, 7% and up' }
 export const strengthOf = (bottle: Bottle): Strength | null => bottle.kind !== 'beer' ? null : bottle.abv < 6 ? 'mild' : 'strong'
 
+// Price ranges for each kind, for the price of the pack itself. Each splits the kind into useful groups; kinds with few bottles have none.
+const PRICE_STEPS: Partial<Record<Kind, readonly number[]>> = {
+  gin: [2000, 2800], vodka: [800, 2000], rum: [600, 1200], whisky: [1000, 3000], brandy: [1000], wine: [500, 1500], beer: [150, 180],
+}
+export type PriceRange = { key: string; label: string; count: number }
+export const priceRangeOf = (bottle: Bottle) => String((PRICE_STEPS[bottle.kind] ?? []).filter(step => bottle.pricePaise >= step * 100).length)
+export function countPrices(list: readonly Bottle[]): PriceRange[] {
+  const steps = list.length ? PRICE_STEPS[list[0].kind] ?? [] : []
+  if (!steps.length) return []
+  const rupees = (value: number) => '₹' + value.toLocaleString('en-IN')
+  const labels = ['Under ' + rupees(steps[0]), ...steps.map((step, index) => index + 1 < steps.length ? `${rupees(step)}–${steps[index + 1].toLocaleString('en-IN')}` : rupees(step) + '+')]
+  return labels.map((label, index) => ({ key: String(index), label, count: list.filter(bottle => priceRangeOf(bottle) === String(index)).length })).filter(range => range.count > 0)
+}
+
 // The sheet's "grain" means clean and neutral. That reads right on a whisky, but not on a rum or vodka.
 export const flavourLabel = (flavour: string, kind: Kind) => flavour === 'grain' && kind !== 'whisky' ? 'Clean' : flavour.charAt(0).toUpperCase() + flavour.slice(1).replaceAll('-', ' ')
 

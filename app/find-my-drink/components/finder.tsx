@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { TASTES, discoveryHref, parseDiscovery, rankRecipes, type DiscoveryState, type Taste } from '../discovery'
 import { capitalize, needsUnlistedBottle, type RecipeRow } from '../recipe'
@@ -61,6 +61,9 @@ function FilterDialog({ open, onClose, kind, listing: { brands, sizes, flavours,
   </dialog>
 }
 
+// Sorting and filters aren't in the address. Remembered here so Back from a bottle or recipe finds them again.
+let last: { href: string; sort: Sort; filter: { key: string; value: BottleFilter } } | null = null
+
 export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; bottles: Bottle[] | null; initial: DiscoveryState }) {
   const [view, setView] = useState<DiscoveryState>({ ...initial, mode: 'guided', stage: 'results' })
   const [sort, setSort] = useState<Sort>('recommended')
@@ -78,14 +81,20 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
     setView(next)
     window.history.replaceState(null, '', discoveryHref(next))
   }
-  useEffect(() => {
+  // Also on arrival: on Back, Next reuses the page as it first loaded, so `initial` can be out of date. The address is right.
+  useLayoutEffect(() => {
     const back = () => {
       const params = new URLSearchParams(window.location.search)
-      setView({ ...parseDiscovery(Object.fromEntries([...new Set(params.keys())].map(key => [key, params.getAll(key)]))), mode: 'guided', stage: 'results' })
+      const next = { ...parseDiscovery(Object.fromEntries([...new Set(params.keys())].map(key => [key, params.getAll(key)]))), mode: 'guided' as const, stage: 'results' as const }
+      setView(next)
+      if (last?.href === discoveryHref(next)) { setSort(last.sort); setFilter(last.filter) }
     }
+    back()
     window.addEventListener('popstate', back)
     return () => window.removeEventListener('popstate', back)
   }, [])
+
+  useEffect(() => { last = { href: returnTo, sort, filter } }, [returnTo, sort, filter])
 
   // The bottom bar on a phone shows the result while the answers fill the screen, and goes once they scroll away.
   useEffect(() => {

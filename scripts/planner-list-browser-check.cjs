@@ -102,7 +102,7 @@ async function main() {
 
     // Over budget: cheaper bottles first, then honest about being over.
     await page.getByRole('textbox', { name: 'Drinks budget' }).fill('1000')
-    await page.getByText(/^(Switched to cheaper bottles to fit your budget\.|Even the cheaper bottles are over your budget\. Try fewer categories or a bigger budget\.)$/).waitFor()
+    await page.getByText(/^(Try cheaper bottles, fewer categories or a bigger budget\.|Even the cheaper bottles are over your budget\. Try fewer categories or a bigger budget\.)$/).waitFor()
     assert.ok(await pressed(gin.nth(2)), 'a bottle the host picked is never switched')
     const over = await checkSums(1000)
     assert.ok(over.total > 1000)

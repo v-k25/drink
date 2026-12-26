@@ -1,4 +1,6 @@
 import type { Taste } from '../find-my-drink/discovery'
+import { strengthOf } from '../find-my-drink/bottles'
+import { FLAVOURED } from '../find-my-drink/pairing'
 import { rankSpirits, type Spirit } from '../find-my-drink/spirit'
 import type { Bottle, Kind } from '../catalogue/bottle'
 import type { PlannerInput } from './model'
@@ -41,8 +43,8 @@ export function prePick(tastes: readonly Taste[], style: DrinkStyle | null): Chi
 }
 
 // Cheaper, middle and premium: the 10th, 45th and 80th percentile by price at the standard size.
-// Flavoured spirits (orange vodka, mango rum) are left out when at least three plain bottles remain; a party list wants the plain one.
-const FLAVOURED = /flavou?r|infused|orange|jamun|mango|apple|lemon|lime|citron|cranberr|mint|coffee|chilli|coconut|vanilla/i
+// Flavoured spirits are left out when at least three plain bottles remain; a party list wants the plain one.
+// Beer offers its cheapest and dearest mild one and a middle strong one, because most 650 ml beers are strong (7–8%).
 export function optionsFor(bottles: readonly Bottle[], chip: Chip): Bottle[] {
   const all = bottles.filter(bottle => bottle.kind === chip)
   const standard = all.filter(bottle => bottle.sizeMl === STANDARD_ML[chip])
@@ -50,7 +52,12 @@ export function optionsFor(bottles: readonly Bottle[], chip: Chip): Bottle[] {
   const plain = chip === 'rtd' ? sized : sized.filter(bottle => !FLAVOURED.test(bottle.name))
   const pool = [...(plain.length >= 3 ? plain : sized)].sort((a, b) => a.pricePaise - b.pricePaise || (a.id < b.id ? -1 : 1))
   if (pool.length <= 3) return pool
-  const at = (share: number) => pool[Math.floor((pool.length - 1) * share)]
+  const at = (share: number, from = pool) => from[Math.floor((from.length - 1) * share)]
+  const mild = chip === 'beer' ? pool.filter(bottle => strengthOf(bottle) === 'mild') : []
+  if (mild.length && mild.length < pool.length) {
+    const picks = new Set([mild[0], mild[mild.length - 1], at(0.45, pool.filter(bottle => !mild.includes(bottle)))])
+    return pool.filter(bottle => picks.has(bottle))
+  }
   return [...new Set([at(0.1), at(0.45), at(0.8)])]
 }
 
@@ -90,12 +97,16 @@ export function buildList(input: ListInput, bottles: readonly Bottle[]): PartyLi
     const quantity = Math.min(MAX_QUANTITY, Math.max(1, Math.floor(input.quantities?.[entry.chip] ?? suggested)))
     return { chip: entry.chip, label: CHIP_LABELS[entry.chip], options: entry.options, choice, bottle, suggested, quantity, subtotalPaise: quantity * bottle.pricePaise }
   }
-  const middle = (entry: (typeof entries)[number]) => Math.floor((entry.options.length - 1) / 2)
+  // The middle option, or the cheapest mild beer: a strong one is the host's choice.
+  const start = (entry: (typeof entries)[number]) => {
+    const mild = entry.options.findIndex(bottle => strengthOf(bottle) === 'mild')
+    return mild >= 0 ? mild : Math.floor((entry.options.length - 1) / 2)
+  }
   const picked = (chip: Chip, count: number) => {
     const choice = input.picks?.[chip]
     return choice !== undefined && Number.isInteger(choice) && choice >= 0 && choice < count ? choice : null
   }
-  let lines = entries.map(entry => line(entry, picked(entry.chip, entry.options.length) ?? middle(entry)))
+  let lines = entries.map(entry => line(entry, picked(entry.chip, entry.options.length) ?? start(entry)))
   const total = () => lines.reduce((sum, item) => sum + item.subtotalPaise, 0)
   // Over budget: step the biggest line the host hasn't picked down one option at a time, like suggest.ts.
   let cheaper = false
@@ -111,6 +122,23 @@ export function buildList(input: ListInput, bottles: readonly Bottle[]): PartyLi
   return {
     lines, totalPaise, remainingPaise: input.budgetPaise - totalPaise, perGuestPaise: Math.round(totalPaise / guests),
     withinBudget: totalPaise <= input.budgetPaise, bottles: lines.reduce((sum, item) => sum + item.quantity, 0), cheaper, missing,
+  }
+}
+
+// Money left over: better bottles, not more of them. Steps the cheapest upgrade first while it still fits, leaves the host's own
+// picks alone and never moves to a strong beer. Null when nothing better fits.
+export function betterList(input: ListInput, bottles: readonly Bottle[]): PartyList | null {
+  let list = buildList(input, bottles), picks = { ...input.picks }, changed = false
+  if (!list.withinBudget) return null
+  for (;;) {
+    const steps = list.lines.filter(line => input.picks?.[line.chip] === undefined).flatMap(line => {
+      const choice = line.options.findIndex((bottle, index) => index > line.choice && strengthOf(bottle) !== 'strong')
+      if (choice < 0) return []
+      const next = buildList({ ...input, picks: { ...picks, ...Object.fromEntries(list.lines.map(item => [item.chip, item.choice])), [line.chip]: choice } }, bottles)
+      return next.withinBudget && next.totalPaise > list.totalPaise ? [next] : []
+    }).sort((a, b) => a.totalPaise - b.totalPaise)
+    if (!steps.length) return changed ? list : null
+    list = steps[0]; changed = true
   }
 }
 

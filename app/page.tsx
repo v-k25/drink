@@ -9,7 +9,7 @@ const collections = [
   ['Mocktails', browse + '&drink=mocktail'],
   ['Three ingredients or fewer', browse + '&max=3'],
   ['Blended drinks', browse + '&method=blend'],
-  ['Bottles under ₹1,500', '/find-my-drink?mode=bottles&under=1500'],
+  ['Whisky under ₹1,000', '/find-my-drink?mode=bottles&kind=whisky&price=0'],
   ['Surprise me', '/find-my-drink?mode=random'],
 ]
 

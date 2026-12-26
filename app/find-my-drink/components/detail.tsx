@@ -1,3 +1,6 @@
+import type { Bottle } from '../../catalogue/bottle'
+import { bottlesFor, standardDrinks, unlistedNames } from '../pairing'
+import { BottleCard } from './bottle-card'
 import { Save } from './save'
 import { ListingPending } from './pending-overlay'
 import Link from 'next/link'
@@ -25,8 +28,9 @@ export function DetailUnavailable() {
   </Shell>
 }
 
-export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
+export default function Detail({ recipe, related, bottles, returnTo }: { bottles: Bottle[]; recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
   const resultsHref = safeResultsHref(returnTo)
+  const pairs = bottlesFor(recipe, bottles), missing = unlistedNames(recipe), drinks = standardDrinks(recipe)
   // Licensed photos must name the photographer and the licence.
   const photo = (credits as Record<string, PhotoCredit>)[recipe.id]
   // Metric display lines: each source line rewritten metric-first where it can be safely converted; stored quantities are never rewritten.
@@ -38,11 +42,12 @@ export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRo
   const specs: { label: string; value: string; shown?: string }[] = []
   if (recipe.glassware !== null) specs.push({ label: 'Glass', value: recipe.glassware })
   if (recipe.preparationMethod !== null) specs.push({ label: 'Method', value: recipe.preparationMethod, shown: capitalize(recipe.preparationMethod) })
-  if (recipe.iceType !== null) specs.push({ label: 'Ice', value: recipe.iceType })
+  if (recipe.iceType !== null) specs.push({ label: 'Ice', value: recipe.iceType, shown: recipe.iceType === 'Ice' ? 'Yes' : undefined })
   if (recipe.garnish !== null) specs.push({ label: 'Garnish', value: recipe.garnish })
   if (recipe.recipeYield !== null) specs.push({ label: 'Yield', value: recipe.recipeYield })
   if (recipe.prepTimeMin !== null) specs.push({ label: 'Prep', value: `${recipe.prepTimeMin} min` })
   if (recipe.abv !== null) specs.push({ label: 'ABV', value: `${String(recipe.abv)}%` })
+  if (drinks !== null) specs.push({ label: 'Alcohol', value: `About ${drinks} standard ${drinks <= 1 ? 'drink' : 'drinks'}` })
   specs.push({ label: 'Allergens', value: allergens }, { label: 'Caffeine', value: caffeine })
   return <Shell current="recipes">
     <div className={styles.detailBody}>
@@ -65,10 +70,16 @@ export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRo
           <Making name={recipe.name} ingredients={metric.lines.map(line => line.display)} steps={recipe.preparation} />
         </section>
         <RecipeImage key={`${recipe.id}:${recipe.imageUrl}`} row={recipe} width={1200} height={750} className={styles.heroImage} />
+        {(pairs.length > 0 || missing.length > 0) && <section className={`${styles.pairing} ${styles.kindGroup}`} aria-labelledby="pairing-title">
+          <div className={styles.kindHead}><h2 id="pairing-title">Bottles that work</h2>{pairs.length > 0 && <Link href={`/find-my-drink?mode=bottles&kind=${pairs[0].kind}`}>See all</Link>}</div>
+          {missing.length > 0 && <p className={styles.hint}>You also need {new Intl.ListFormat('en', { type: 'conjunction' }).format(missing)}, which we don’t list.</p>}
+          {pairs.length > 0 && <ul className={styles.bottleGrid}>{pairs.map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>}
+        </section>}
         <details className={styles.sourceContext}>
           <summary>Source &amp; recipe context</summary>
           <p>Source: <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">{recipe.sourceName}</a>.</p>
           {photo && <p>Photo{photo.shows ? ` (${photo.shows})` : ''}: <a href={photo.page} target="_blank" rel="noreferrer">{photo.author}</a>, <a href={photo.licenceUrl} target="_blank" rel="noreferrer">{photo.licence}</a>, cropped.</p>}
+          {drinks !== null && <p>A standard drink is 10 g of alcohol, about 30 ml of spirit. The count is an estimate from typical strengths.</p>}
           <p>Allergens and caffeine may not be listed.</p>
         </details>
         {related !== null && related.length > 0 && <section className={styles.related} aria-labelledby="related-title">

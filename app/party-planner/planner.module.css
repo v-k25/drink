@@ -123,7 +123,8 @@
 @media (hover: hover) { .option:hover { border-color: var(--lit); background: var(--surface-raised); } }
 .option[aria-pressed="true"] { background: var(--lit-bg); border-color: var(--lit); box-shadow: inset 0 0 0 1px var(--lit); }
 .option[aria-pressed="true"] .optionText > span { color: var(--lit-text); }
-.optionArt { display: grid; place-items: center; flex: 0 0 48px; height: 64px; background: var(--surface-raised); }
+.optionArt { display: grid; place-items: center; flex: 0 0 60px; height: 80px; overflow: hidden; background: var(--surface-raised); }
+.optionArt:not([data-drawing]) img { width: 100%; height: 100%; object-fit: cover; }
 .optionText { display: grid; gap: 2px; min-width: 0; }
 .optionText > span { font-size: 0.9375rem; line-height: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
 .optionText small { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
@@ -186,7 +187,7 @@
 @media screen and (max-width: 767.98px) {
   .options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
   .option { flex: none; flex-direction: column; align-items: stretch; gap: var(--space-2); min-height: 0; padding: 8px; }
-  .optionArt { flex: none; width: 100%; height: 48px; }
+  .optionArt { flex: none; width: 100%; height: auto; aspect-ratio: 3 / 4; }
   .optionText > span { font-size: 0.875rem; line-height: 1.125rem; }
   .categoryHead > div:first-child { flex: 1 1 0; min-width: 9rem; }
   .qty { flex: none; }

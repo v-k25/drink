@@ -84,7 +84,7 @@ export default function Guided({ rows, initial }: { rows: RecipeRow[]; initial: 
     <div className={styles.guideBack}><Link className={styles.backLink} href={discoveryHref({ ...view, mode: 'guided', stage: 'results', pick: null })}><ArrowLeftIcon size={18} />Back to Find a Drink</Link></div>
     {view.mode === 'random' && <section className={styles.guideSetup}>
       <h1 ref={heading} tabIndex={-1}>Surprise me</h1>
-      <p className={styles.hint}>One at random. Your Guide me answers are kept.</p>
+      <p className={styles.hint}>One recipe at random.</p>
       <fieldset className={styles.guideFieldset}><legend>What kind of drink?</legend><div className={styles.guideChoices}>{(['cocktail','mocktail'] as const).map(type => <button type="button" className={styles.filter} aria-pressed={view.randomType === type} key={type} onClick={() => { if (view.randomType !== type) navigate({...view,randomType:type,pick:null}) }}>{drinkLabels[type]}</button>)}</div></fieldset>
       {view.randomType && <RandomRecipe key={view.randomType} rows={rows} type={view.randomType} requested={view.pick} onPick={pick => navigate({...view,pick},true)} returnTo={returnTo} />}
     </section>}

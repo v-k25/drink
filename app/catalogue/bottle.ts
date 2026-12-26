@@ -1,4 +1,5 @@
 import type { Product } from '../party-planner/model'
+import pictures from './pictures.json'
 
 // A catalogue row as both tools use it: its kind of drink, and a price that compares fairly across sizes.
 // Names, brands and sizes come straight from the database. Fix a wrong one in the spreadsheet or the tables, not here.
@@ -17,7 +18,10 @@ export type Bottle = {
   price750Paise: number
   flavour: string
   abv: number
+  image: string | null // null: no correct picture yet (docs/bottle-pictures.md)
 }
+
+const PICTURES = new Set<string>(pictures)
 
 // By pattern, first match wins, so a new or renamed category ("Single Malt", "Cognac") lands in the right place.
 const CATEGORY_KINDS: readonly [RegExp, Kind][] = [
@@ -41,7 +45,7 @@ export function toBottles(products: readonly Product[]): Bottle[] {
     const kind = kindOf(category)
     if (!kind) return []
     const price750Paise = kind === 'beer' || kind === 'rtd' ? pricePaise : Math.round(pricePaise * 750 / sizeMl)
-    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise, flavour, abv }]
+    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise, flavour, abv, image: PICTURES.has(id) ? `/images/bottles/${id}.webp` : null }]
   }).sort((a, b) => a.pricePaise - b.pricePaise || (a.id < b.id ? -1 : 1))
 }
 

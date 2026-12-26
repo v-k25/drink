@@ -306,11 +306,14 @@
 .sortLabel select { min-height: var(--target-min); padding: 0 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: 600 0.9375rem/1.25rem var(--font-text); }
 @media (hover: hover) { .sortLabel select:hover { border-color: var(--lit); } }
 .bottleGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
-.bottle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); min-width: 0; min-height: 64px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.bottle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+/* Pictures come on white, so the drawing that stands in for a missing one sits on the same size of tile. */
+.bottlePicture { display: grid; place-items: center; width: 72px; height: 96px; overflow: hidden; border-radius: 8px; background: var(--surface-raised); }
+.bottlePicture:not([data-drawing]) img { width: 100%; height: 100%; object-fit: cover; }
 .bottleText { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .bottleText strong { font-size: 0.9375rem; line-height: 1.25rem; }
-.bottleText span { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
-.bottlePrice { font-size: 1rem; line-height: 1.5rem; font-variant-numeric: tabular-nums lining-nums; }
+.bottleText > span { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
+.bottlePrice { margin-top: 2px; font-size: 1rem; line-height: 1.5rem; font-variant-numeric: tabular-nums lining-nums; }
 .bottleQuiet { background: var(--bg); }
 .shell .overTitle { margin-top: var(--space-3); color: var(--text-muted); font: 700 0.8125rem/1.25rem var(--font-text); }
 .emptyNote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5); border: 1px dashed var(--line-strong); color: var(--text-muted); }
@@ -388,7 +391,8 @@
 .saveCompact[aria-pressed=true] { background:none; border-color:transparent; }
 @media (hover:hover) { .saveCompact:hover { background:var(--surface-raised); } }
 .savedRow { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:10px; border-bottom:1px solid var(--line); }
-.savedRow a { min-width:0; overflow-wrap:anywhere; }
+.savedPicture { width:72px; height:72px; flex:none; border-radius:8px; object-fit:cover; }
+.savedRow a { display:flex; align-items:center; gap:12px; min-width:0; overflow-wrap:anywhere; }
 .savedRow button { flex:none; }
 
 .questions, .spiritPanel { border-radius:var(--radius-lg); }
@@ -402,6 +406,8 @@
 .kindGroup { display:grid; gap:var(--space-2); min-width:0; }
 .kindHead { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .kindHead h2 { display:flex; align-items:center; gap:var(--space-2); font-size:1.1875rem; }
+.bottleHits { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); min-height:var(--target-min); margin-bottom:var(--space-3); padding:0 var(--space-4); border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); color:var(--text); font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+.kindHead a { color:var(--accent); font:750 .875rem/1.25rem var(--font-text); }
 .kindHead button { min-height:var(--target-min); padding:0; border:0; background:none; color:var(--accent); font:750 .875rem/1.25rem var(--font-text); cursor:pointer; }
 @media (hover:hover) { .kindHead button:hover { text-decoration:underline; text-underline-offset:4px; } }
 .finder [role=status]:focus { outline:none; }

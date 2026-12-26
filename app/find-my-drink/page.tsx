@@ -10,6 +10,7 @@ import Finder from './components/finder'
 import Guided from './components/guided'
 import Shell from './components/shell'
 import { TASTES, parseDiscovery, discoveryHref } from './discovery'
+import { searchBottles } from './bottles'
 import { buildListingData, type ListingFilters } from './listing'
 import { toBottles, type Bottle } from '../catalogue/bottle'
 
@@ -60,7 +61,7 @@ function parseInput(params: SearchParams): { filters: ListingFilters; cursor: { 
 }
 
 async function readBottles(): Promise<Bottle[] | null> {
-  try { return toBottles(await readCatalogue()).filter(bottle => bottle.kind !== 'rtd') } catch { return null }
+  try { return toBottles(await readCatalogue()) } catch { return null }
 }
 
 // Gate first (both list and detail); the eligible-only listing renders after.
@@ -70,17 +71,17 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const params = await searchParams
   const mode = first(params.mode)
   if (mode === 'bottles') {
-    return <Shell current="bottles"><Catalogue bottles={await readBottles()} under={first(params.under) === '1500'} /></Shell>
+    return <Shell current="bottles"><Catalogue bottles={await readBottles()} initial={{ query: (first(params.q) ?? '').slice(0, 120), kind: first(params.kind) ?? '', flavour: first(params.flavour) ?? '', strength: first(params.strength) ?? '', under: first(params.under) === '1500' }} /></Shell>
   }
   if (mode === 'saved') {
     const [recipes, bottles] = await Promise.all([loadRecipes(), readBottles()])
-    const rows = recipes.state === 'ok' ? recipes.data.map(({ id, name }) => ({ id, name })) : null
+    const rows = recipes.state === 'ok' ? recipes.data.map(({ id, name, imageUrl, imageAlt, baseSpirit }) => ({ id, name, imageUrl, imageAlt, baseSpirit })) : null
     return <Shell current="saved"><Saved rows={rows} bottles={bottles} /></Shell>
   }
   const { filters, cursor } = parseInput(params)
   const discovery = parseDiscovery(params)
   const finder = discovery.mode === 'entry' || discovery.mode === 'guided'
-  const [outcome, bottles] = await Promise.all([loadRecipes(), finder ? readBottles() : null])
+  const [outcome, bottles] = await Promise.all([loadRecipes(), finder || (filters.q && !cursor) ? readBottles() : null])
   if (discovery.mode === 'random' && outcome.state === 'ok' && outcome.data.length > 0) {
     return <Shell><Guided key={discoveryHref(discovery)} rows={outcome.data} initial={discovery} /></Shell>
   }
@@ -90,5 +91,5 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
     return <Shell><Finder rows={outcome.data} bottles={bottles} initial={discovery} /></Shell>
   }
   const data = outcome.state === 'ok' ? buildListingData(outcome.data, filters, cursor) : null
-  return <Browse eligibleRows={outcome.state === 'ok' ? outcome.data : []} state={outcome.state} data={data} filters={filters} cursor={cursor} />
+  return <Browse eligibleRows={outcome.state === 'ok' ? outcome.data : []} state={outcome.state} data={data} filters={filters} cursor={cursor} bottles={bottles && filters.q ? searchBottles(bottles, filters.q).items : []} />
 }

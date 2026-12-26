@@ -1,4 +1,6 @@
 import type { Bottle, Kind } from '../catalogue/bottle'
+import { search } from '../search'
+import type { Taste } from './discovery'
 import type { SpiritMatch, Spirit } from './spirit'
 
 // Find a Drink's main result (tools redesign, TR2): the stocked bottles of the picked spirit within a budget band.
@@ -50,6 +52,16 @@ export const strengthOf = (bottle: Bottle): Strength | null => bottle.kind !== '
 // The sheet's "grain" means clean and neutral. That reads right on a whisky, but not on a rum or vodka.
 export const flavourLabel = (flavour: string, kind: Kind) => flavour === 'grain' && kind !== 'whisky' ? 'Clean' : flavour.charAt(0).toUpperCase() + flavour.slice(1).replaceAll('-', ' ')
 
+// Which bottle flavours answer the quiz's tastes.
+const TASTE_FLAVOURS: Record<Taste, readonly string[]> = {
+  citrusy: ['citrus', 'crisp'], fruity: ['fruity'], sweet: ['caramel', 'vanilla', 'fruity'],
+  bitter: ['hops'], herbal: ['herbal', 'mint', 'spice'], creamy: ['vanilla', 'caramel', 'coffee'],
+}
+const tasteMatches = (bottle: Bottle, tastes: readonly Taste[]) => tastes.filter(taste => TASTE_FLAVOURS[taste].includes(bottle.flavour)).length
+
+export const kindLabel = (kind: Kind) => kind === 'rtd' ? 'Ready to drink' : kind.charAt(0).toUpperCase() + kind.slice(1)
+export const searchBottles = (list: readonly Bottle[], query: string) => search(list, query, bottle => [bottle.name, bottle.brand, kindLabel(bottle.kind), bottle.flavour])
+
 const count = <K>(keys: readonly K[]) => [...new Set(keys)].map(key => ({ key, count: keys.filter(k => k === key).length }))
 export type FlavourCount = { flavour: string; count: number }
 export type StrengthCount = { strength: Strength; count: number }
@@ -68,12 +80,12 @@ const median = (values: number[]) => {
 }
 const byId = (a: Bottle, b: Bottle) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 
-export function sortBottles(list: readonly Bottle[], sort: Sort, band: Band): Bottle[] {
+export function sortBottles(list: readonly Bottle[], sort: Sort, band: Band, tastes: readonly Taste[] = []): Bottle[] {
   if (sort === 'low') return [...list].sort((a, b) => a.price750Paise - b.price750Paise || byId(a, b))
   if (sort === 'high') return [...list].sort((a, b) => b.price750Paise - a.price750Paise || byId(a, b))
-  // Recommended: closest to the middle of the band first, so neither the cheapest nor the dearest bottle leads.
+  // Recommended: the flavours someone picked first, then closest to the middle of the band, so neither the cheapest nor the dearest bottle leads.
   const target = BAND_INFO[band].targetPaise ?? median(list.map(bottle => bottle.price750Paise))
-  return [...list].sort((a, b) => Math.abs(a.price750Paise - target) - Math.abs(b.price750Paise - target) || a.price750Paise - b.price750Paise || byId(a, b))
+  return [...list].sort((a, b) => tasteMatches(b, tastes) - tasteMatches(a, tastes) || Math.abs(a.price750Paise - target) - Math.abs(b.price750Paise - target) || a.price750Paise - b.price750Paise || byId(a, b))
 }
 
 export type BottleListing = {
@@ -88,7 +100,7 @@ export type BottleListing = {
   strengths: StrengthCount[]
 }
 
-export function listBottles(all: readonly Bottle[], spirit: Spirit, band: Band, sort: Sort = 'recommended', filter: BottleFilter = NO_FILTER): BottleListing {
+export function listBottles(all: readonly Bottle[], spirit: Spirit, band: Band, sort: Sort = 'recommended', filter: BottleFilter = NO_FILTER, tastes: readonly Taste[] = []): BottleListing {
   const mine = ofSpirit(all, spirit)
   const banded = mine.filter(bottle => inBand(bottle, band))
   const brands = count(banded.map(bottle => bottle.brand)).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)).map(({ key, count }) => ({ brand: key, count }))
@@ -104,7 +116,7 @@ export function listBottles(all: readonly Bottle[], spirit: Spirit, band: Band, 
   const max = BAND_INFO[band].maxPaise
   const justOver = max === Number.MAX_SAFE_INTEGER ? [] : mine.filter(bottle => bottle.price750Paise >= max)
     .sort((a, b) => a.price750Paise - b.price750Paise || byId(a, b)).slice(0, JUST_OVER)
-  return { bottles: sortBottles(filtered, sort, band), total: banded.length, justOver, brands, sizes, flavours, strengths }
+  return { bottles: sortBottles(filtered, sort, band, tastes), total: banded.length, justOver, brands, sizes, flavours, strengths }
 }
 
 // "750 ml", "1 litre". Beer and RTD show their own sizes.

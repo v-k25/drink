@@ -1,8 +1,25 @@
 # Implementation progress
 
+### Bottle pictures, search, and an invitation for venues, 2026-12-26
+
+**Released 2026-12-26.** The previous entry is live at www.socifer.com (PR #12, merge 781f33f).
+
+- **Bottle pictures:** 129 of 141 packs show the picture from the owner's sheet in Bottles, Find a Drink, Saved and the Planner. The other 12 keep the drawing because the sheet's picture shows another product. List, doubts and rights: `docs/bottle-pictures.md`.
+- **Search** (`app/search.ts`): one search for recipes and bottles. It accepts whisky or whiskey, joined words, small typos and a few Hindi ingredient names, and "gin" no longer finds ginger. The recipe search also shows matching bottles, so a brand typed on Home finds something.
+- **Flavour data:** Find a Drink's recommended order puts bottles with the picked flavours first; every bottle row names its flavour. The sheet's body word stays unused: "smooth" covers 64 of 141 packs, and all ten "strong" whiskies are 40 or 42.8%.
+- **Bottles page:** search and filters live in the address, so Back and shared links keep them. The seven ready-to-drink packs are listed.
+- **Venues:** `/venues` with an email link to partners@socifer.com, a strip under the Home banners and a footer link. No form and no backend change.
+- **Saved** shows recipe pictures. Surprise me no longer mentions "Guide me".
+
+New check: `scripts/search-check.cjs`. `discover-browser-check` now waits only for pictures that are showing. Build, types, whitespace and all recipe, catalogue, planner, account and browser checks pass.
+
+The user confirmed on 2026-12-26 that partners@socifer.com receives mail, that there is no WhatsApp number yet, and that the only promise is free listing for now.
+
+ Research: `reports/Drink filters and venue partnering.md`.
+
 ### Flavour, strength and taste filters, 2026-12-26
 
-**The database change is live; the user asked for the site to go live too, for them and the owner to check.**
+**Live since 2026-12-26 (PR #12).**
 
 - **Database:** `20261226000002_catalogue_flavour_abv` adds `flavour` and `abv` to the end of the `catalogue` view. Applied in one transaction that checked the 141 packs, grants and `security_invoker` were unchanged. No data changed.
 - **Bottles:** every row shows alcohol %. Flavour filter in Find a Drink (the button is now "Filters") and in Explore bottles once a kind is picked; it hides when the list has only one flavour. Strength (mild, up to 5%; strong, 7% and up) is for beer only, because other drinks sit too close together.

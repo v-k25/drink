@@ -49,7 +49,8 @@ export function ToolFooter() {
       <Link href="/#early-access">Booking updates</Link>
       <Link href="/privacy">Privacy</Link>
       <Link href="/terms">Terms &amp; responsible use</Link>
-      <Link href="/about#contact">Contact &amp; venues</Link>
+      <Link href="/venues">For venues</Link>
+      <Link href="/about#contact">Contact</Link>
     </nav>
     <p>For adults. Drink responsibly and never drink and drive.</p>
   </footer>

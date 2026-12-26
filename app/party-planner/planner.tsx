@@ -6,6 +6,7 @@ import { CHIPS, CHIP_LABELS, DRINK_STYLES, DRINK_STYLE_LABELS, buildList, option
 import { confirmEligibility, getCatalogue, validatePlan } from './actions'
 import { TASTES, type Taste } from '../find-my-drink/discovery'
 import { toBottles } from '../catalogue/bottle'
+import { BottlePicture } from '../catalogue/bottle-picture'
 import { sizeLabel } from '../find-my-drink/bottles'
 import AgeCheck from '../age-check'
 import { ToolFooter, ToolHeader, toolFonts, toolRoot } from '../tool-shell'
@@ -317,10 +318,10 @@ export default function Planner() {
                   </div>
                   <div className={styles.options} role="group" aria-label={`Choose a ${line.label} bottle`}>
                     {line.options.map((bottle, index) => <button type="button" key={bottle.id} className={styles.option} aria-pressed={index === line.choice} onClick={() => patch({ picks: { ...draft.picks, [line.chip]: bottle.id } })}>
-                      <span className={styles.optionArt} aria-hidden="true"><img src={`/images/drinks/${bottle.kind}.svg`} alt="" width={36} height={36} /></span>
+                      <BottlePicture bottle={bottle} className={styles.optionArt} />
                       <span className={styles.optionText}>
                         <span>{bottle.name}</span>
-                        <small>{sizeLabel(bottle.sizeMl)}</small>
+                        <small>{sizeLabel(bottle.sizeMl)} · {bottle.abv}%</small>
                         <b>{shortMoney(bottle.pricePaise)}</b>
                       </span>
                     </button>)}

@@ -341,11 +341,13 @@ async function main() {
   assert.ok(/All \d* ?recipes/.test(listingBody), 'the listing title must render once eligible')
   const launch = JSON.parse(fs.readFileSync(path.join(root, 'output/recipe-launch/remote-before.json'), 'utf8')).rows
   let allPages = listingBody
-  const next = listingBody.match(/href="([^"]*cursor=[^"]*)"/)
-  if (next) {
+  let next = listingBody.match(/href="([^"]*cursor=[^"]*)"[^>]*>Next recipes/)
+  assert.ok(next, 'the listing has more than one page')
+  for (let page = 0; next && page < 20; page++) {
     const more = await get(next[1].replaceAll('&amp;', '&'), ELIGIBLE_COOKIE)
     assert.equal(more.status, 200)
     allPages += bodyOnly(more.body)
+    next = bodyOnly(more.body).match(/href="([^"]*cursor=[^"]*)"[^>]*>Next recipes/)
   }
   for (const row of launch) assert.ok(allPages.includes(`/find-my-drink/${row.id}?from=`), `reviewed recipe ${row.id} must surface across the collection pages`)
   assert.ok(!listingBody.includes('Nothing is published here yet'), 'published launch recipes must replace the empty state')

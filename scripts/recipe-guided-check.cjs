@@ -20,16 +20,52 @@ function load(file) {
 }
 const d = load('app/find-my-drink/discovery.ts')
 const p = load('app/find-my-drink/pantry.ts')
-const { pickRecipeIds, safeResultsHref } = load('app/find-my-drink/recipe.ts')
+const { pickRecipeIds, safeResultsHref, needsUnlistedBottle, UNLISTED_BOTTLES } = load('app/find-my-drink/recipe.ts')
 const { buildListingData } = load('app/find-my-drink/listing.ts')
 const rows = require('./fixtures/guided-discovery/recipes.json')
 const audit = require('../app/find-my-drink/discovery-audit.json')
 const pantry = require('../app/find-my-drink/pantry-audit.json')
 const row = id => rows.find(r => r.id === id)
 const prefs = overrides => ({ ...d.parseDiscovery({mode:'guided',drink:'mixed'}), ...overrides })
-assert.equal(rows.length,50)
-assert.equal(audit.length,50)
-assert.equal(new Set(audit.map(r=>r.recipeId)).size,50)
+assert.equal(rows.length,79)
+assert.equal(audit.length,79)
+assert.equal(new Set(audit.map(r=>r.recipeId)).size,79)
+// Owner rule, 2026-12-26: a cocktail stays only if the catalogue has a bottle of its base spirit.
+const { unstocked } = load('app/catalogue/bottle.ts')
+const stock = require('./fixtures/catalogue.json')
+assert.deepEqual(unstocked(rows, stock), [], 'every cocktail has a base we stock')
+assert.deepEqual(unstocked([row('dn-negroni')], stock.filter(p => p.category !== 'Gin')), ['dn-negroni'], 'a base with no bottles is caught')
+assert.deepEqual(unstocked([{ ...row('dn-negroni'), baseSpirit: null }, { ...row('dn-negroni'), id: 'x', baseSpirit: 'absinthe' }], stock), ['dn-negroni', 'x'], 'a missing or unknown base is caught')
+// Cocktails needing a bottle we don't list: shown when browsing or searching, hidden by the filter panel.
+const unlisted = rows.filter(needsUnlistedBottle).map(r => r.id).sort()
+assert.equal(unlisted.length, 11)
+assert.deepEqual(unlisted, audit.filter(a => a.additionalAlcohol.some(x => !x.includes('bitters'))).map(a => a.recipeId).sort(), 'the words match the reviewed list')
+for (const word of UNLISTED_BOTTLES) assert.ok(!stock.some(p => (p.name + ' ' + p.category).toLowerCase().includes(word)), word + ' is in the catalogue now: remove it from UNLISTED_BOTTLES')
+const listed = filters => buildListingData(rows, { q: '', types: [], drinkType: 'all', method: null, maxIngredients: null, ...filters }, null)
+// Taste filter: only recipes reviewed as having every picked taste, and never one that needs an unlisted bottle.
+for (const tastes of [['citrusy'], ['sweet', 'creamy'], ['bitter']]) {
+  const want = audit.filter(a => tastes.every(t => a.tastes.includes(t)) && !unlisted.includes(a.recipeId)).map(a => a.recipeId).sort()
+  const got = listed({ tastes })
+  assert.ok(want.length > 0)
+  assert.deepEqual(got.matchingRows.map(r => r.id).sort(), want, tastes.join('+'))
+  for (const chip of got.tasteChips) assert.equal(chip.count, listed({ tastes: [...new Set([...tastes, chip.name])] }).total, 'the count is what picking it gives')
+}
+const has = (filters, id) => listed(filters).matchingRows.some(r => r.id === id)
+for (const id of unlisted) assert.ok(has({}, id) && has({ drinkType: 'cocktail' }, id) && has({ q: row(id).name }, id), id + ' can be found')
+const everyBase = [...new Set(rows.map(r => r.baseSpirit).filter(Boolean))]
+for (const filters of [{ types: everyBase }, { method: 'shake' }, { method: 'stir' }, { maxIngredients: 3 }, { maxIngredients: 5 }]) {
+  const found = listed(filters).matchingRows
+  assert.ok(found.length > 0 && !found.some(needsUnlistedBottle), JSON.stringify(filters))
+}
+for (const chip of listed({}).spiritChips) assert.equal(chip.count, listed({ types: [chip.name] }).total, chip.name + ': the count is what you get')
+// Every licensed photo is there and credited.
+const credits = require('../app/find-my-drink/photo-credits.json')
+for (const r of rows) if (r.id.startsWith('od-')) assert.ok(credits[r.id], r.id + ' has a credit')
+for (const id of Object.keys(credits)) assert.ok(row(id), id + ' is a recipe')
+for (const [id, c] of Object.entries(credits)) {
+  assert.ok(c.author && c.licence && /^https?:/.test(c.licenceUrl) && c.page.startsWith('https://commons.wikimedia.org/'), id + ' credit')
+  assert.ok(fs.existsSync(path.join(root, 'public/images/discover', id + '.webp')), id + ' image')
+}
 for (const r of rows) {
   const a = d.reviewedDiscovery(r)
   assert.ok(a, r.id + ' signature/vocabulary')
@@ -50,7 +86,7 @@ for(const a of audit.filter(a=>a.nonAlcoholicPath==='unresolved')) {
   assert.ok(!nonAlcoholic.some(r=>r.id===a.recipeId))
   assert.equal(p.reviewedPantry(row(a.recipeId)),null)
 }
-assert.equal(d.recommendationPool(rows,'cocktail').length,35)
+assert.equal(d.recommendationPool(rows,'cocktail').length,64)
 assert.equal(d.recommendationPool([], 'mocktail').length,0)
 assert.equal(d.recommendationPool([{...nonAlcoholic[0],preparation:['changed']}],'mocktail').length,0)
 for(const a of pantry) {
@@ -63,11 +99,12 @@ assert.ok(['dn-gin-fizz','dn-tom-collins-2','dn-white-lady'].every(id=>ranked.fi
 assert.deepEqual(ranked.map(r=>r.row.id),d.rankRecipes([...rows].reverse(),prefs({base:'gin',tastes:['citrusy']}),'cocktail').map(r=>r.row.id))
 assert.equal(d.rankRecipes(rows,prefs({base:'gin',tastes:['bitter']}),'cocktail').find(r=>r.row.id==='dn-negroni').score,10)
 assert.deepEqual(d.rankRecipes(rows,prefs({base:'champagne'}),'cocktail').map(r=>r.row.id),['dn-mimosa'])
-assert.equal(d.rankRecipes(rows,prefs({base:'beer'}),'cocktail').length,0)
+assert.deepEqual(d.rankRecipes(rows,prefs({base:'beer'}),'cocktail').map(r=>r.row.id).sort(),['od-colombian-michelada','od-monaco'])
+assert.equal(d.rankRecipes(rows,prefs({base:'wine'}),'cocktail').length,6,'wine includes the champagne recipe')
 assert.equal(d.rankRecipes(rows,prefs({base:'gin'}),'mocktail').length,11)
 assert.equal(d.rankRecipes(rows,prefs({base:'beer'}),'mocktail').length,11)
 assert.equal(d.rankRecipes(rows,prefs({base:'cognac'}),'cocktail').length,2)
-assert.equal(d.rankRecipes(rows,prefs({base:'brandy'}),'cocktail').length,3)
+assert.equal(d.rankRecipes(rows,prefs({base:'brandy'}),'cocktail').length,4)
 assert.equal(d.rankRecipes(rows,prefs({method:'stir'}),'mocktail').length,0)
 assert.equal(d.rankRecipes(rows,prefs({q:'no such recipe'}),'cocktail').length,0)
 assert.ok(d.rankRecipes(rows,prefs({tastes:['creamy']}),'cocktail').some(r=>r.score===0),'taste is not a hard exclusion')
@@ -104,7 +141,7 @@ assert.equal(d.parseDiscovery({mode:'guided',drink:'cocktail',stage:'type'}).sta
 assert.deepEqual(d.parseDiscovery({mode:'guided',drink:['mocktail','cocktail'],taste:['bitter','sweet']}).tastes,['bitter'], 'repeated query values use the first value')
 assert.equal(d.parseDiscovery({type:'mocktail'}).mode,'browse')
 assert.equal(d.parseDiscovery({mode:'guided',drink:'mocktail',base:'gin'}).base,null)
-assert.equal(d.parseDiscovery({mode:'guided',drink:'cocktail',base:'wine'}).base,'champagne')
+assert.equal(d.parseDiscovery({mode:'guided',drink:'cocktail',base:'wine'}).base,'wine')
 const state=d.parseDiscovery({mode:'guided',drink:'mixed',taste:'creamy,fruity',base:'gin',mocktailTaste:'citrusy',ingredients:'only'})
 assert.deepEqual(d.parseDiscovery(Object.fromEntries(new URL(d.discoveryHref(state),'https://local').searchParams)),state)
 assert.equal(safeResultsHref('https://evil.invalid/find-my-drink'),'/find-my-drink')
@@ -116,5 +153,5 @@ for(const size of [0,1,5]) {
 }
 assert.equal(pickRecipeIds(['a','b','c','d'],new Set(),()=>0).length,3,'legacy picks unchanged')
 const browser=buildListingData(rows,{q:'',types:[],drinkType:'all',method:null,maxIngredients:null},null)
-assert.equal(browser.total,50,'unresolved mocktails still in published browse')
-console.log('Guided discovery checks passed: 50 reviews, 15 mocktail decisions, 25 pantry audits; ranking, partitions, drift, quantities, aliases, query bounds and random pools.')
+assert.equal(browser.total,79,'unresolved mocktails still in published browse')
+console.log('Guided discovery checks passed: 79 reviews, 15 mocktail decisions, 54 pantry audits, every base stocked; ranking, partitions, drift, quantities, aliases, query bounds and random pools.')

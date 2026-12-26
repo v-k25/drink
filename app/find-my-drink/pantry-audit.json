@@ -842,5 +842,1007 @@
       "Serving glass",
       "Spoon"
     ]
+  },
+  {
+    "recipeId": "od-basil-smash",
+    "sourceSignature": "[\"od-basil-smash\",\"Basil Smash\",\"Gin and lemon shaken with a handful of fresh basil.\",\"cocktail\",[\"50 ml Gin\",\"20 ml Lemon juice\",\"10 ml Sugar syrup\",\"1 bunch Basil leaves\"],[{\"raw\":\"50 ml Gin\",\"name\":\"Gin\",\"unit\":\"ml\",\"amount\":\"50\"},{\"raw\":\"20 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"20\"},{\"raw\":\"10 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"10\"},{\"raw\":\"1 bunch Basil leaves\",\"name\":\"Basil leaves\",\"unit\":\"bunch\",\"amount\":\"1\"}],[\"Put the basil, lemon juice and sugar syrup in a shaker.\",\"Add the gin and fill with ice.\",\"Shake hard so the basil breaks up.\",\"Strain into a glass of fresh ice and add a basil leaf.\"],\"Basil leaf\",\"Ice\",null,\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/basil-smash.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "gin",
+        "label": "Gin",
+        "quantityText": "50 ml Gin"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "20 ml Lemon juice"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "10 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "basil-leaves",
+        "label": "Basil leaves",
+        "quantityText": "1 bunch Basil leaves"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-bees-knees",
+    "sourceSignature": "[\"od-bees-knees\",\"Bee’s Knees\",\"Gin, lemon and honey, shaken cold.\",\"cocktail\",[\"40 ml Dry gin\",\"10 ml Lemon juice\",\"15 ml Honey\"],[{\"raw\":\"40 ml Dry gin\",\"name\":\"Dry gin\",\"unit\":\"ml\",\"amount\":\"40\"},{\"raw\":\"10 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"10\"},{\"raw\":\"15 ml Honey\",\"name\":\"Honey\",\"unit\":\"ml\",\"amount\":\"15\"}],[\"Stir the honey into the gin in a shaker until it loosens.\",\"Add the lemon juice and ice, then shake until cold.\",\"Strain through a fine sieve into a cocktail glass.\"],null,\"Ice\",\"Cocktail glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/bees-knees.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "gin",
+        "label": "Dry gin",
+        "quantityText": "40 ml Dry gin"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "10 ml Lemon juice"
+      },
+      {
+        "ingredientId": "honey",
+        "label": "Honey",
+        "quantityText": "15 ml Honey"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-gimlet",
+    "sourceSignature": "[\"od-gimlet\",\"Gimlet\",\"Gin and fresh lime with a little sugar.\",\"cocktail\",[\"60 ml Gin\",\"15 ml Sugar syrup\",\"15 ml Fresh lime juice\"],[{\"raw\":\"60 ml Gin\",\"name\":\"Gin\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"15 ml Fresh lime juice\",\"name\":\"Fresh lime juice\",\"unit\":\"ml\",\"amount\":\"15\"}],[\"Fill a mixing glass with ice.\",\"Add the gin, sugar syrup and lime juice, and stir until very cold.\",\"Strain into a chilled cocktail glass and add the lime wedge.\"],\"Lime wedge\",\"Ice\",\"Cocktail glass\",\"stir\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/gimlet.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "gin",
+        "label": "Gin",
+        "quantityText": "60 ml Gin"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "fresh-lime-juice",
+        "label": "Fresh lime juice",
+        "quantityText": "15 ml Fresh lime juice"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Mixing glass",
+      "Stirring utensil",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-gin-fizz-with-pomegranate",
+    "sourceSignature": "[\"od-gin-fizz-with-pomegranate\",\"Pomegranate Gin Fizz\",\"Gin, lemon and soda over pomegranate seeds.\",\"cocktail\",[\"50 ml Gin\",\"120 ml Chilled soda water\",\"40 ml Lemon juice\",\"1 tablespoon Sugar\",\"1.5 tablespoons Pomegranate seeds\"],[{\"raw\":\"50 ml Gin\",\"name\":\"Gin\",\"unit\":\"ml\",\"amount\":\"50\"},{\"raw\":\"120 ml Chilled soda water\",\"name\":\"Chilled soda water\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"40 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"40\"},{\"raw\":\"1 tablespoon Sugar\",\"name\":\"Sugar\",\"unit\":\"tablespoon\",\"amount\":\"1\"},{\"raw\":\"1.5 tablespoons Pomegranate seeds\",\"name\":\"Pomegranate seeds\",\"unit\":\"tablespoons\",\"amount\":\"1.5\"}],[\"Stir the sugar into the lemon juice in a large wine glass until it dissolves.\",\"Add the pomegranate seeds and gin.\",\"Fill the glass with ice and top up with the soda water.\",\"Add the rosemary.\"],\"Rosemary sprig\",\"Ice\",\"Wine glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/gin-fizz-with-pomegranate.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "gin",
+        "label": "Gin",
+        "quantityText": "50 ml Gin"
+      },
+      {
+        "ingredientId": "soda-water",
+        "label": "Chilled soda water",
+        "quantityText": "120 ml Chilled soda water"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "40 ml Lemon juice"
+      },
+      {
+        "ingredientId": "sugar",
+        "label": "Sugar",
+        "quantityText": "1 tablespoon Sugar"
+      },
+      {
+        "ingredientId": "pomegranate-seeds",
+        "label": "Pomegranate seeds",
+        "quantityText": "1.5 tablespoons Pomegranate seeds"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-caipiroska",
+    "sourceSignature": "[\"od-caipiroska\",\"Caipiroska\",\"Vodka with crushed lime and sugar.\",\"cocktail\",[\"60 ml Vodka\",\"1 tablespoon Sugar\",\"1 Lime, cut into quarters\"],[{\"raw\":\"60 ml Vodka\",\"name\":\"Vodka\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"1 tablespoon Sugar\",\"name\":\"Sugar\",\"unit\":\"tablespoon\",\"amount\":\"1\"},{\"raw\":\"1 Lime, cut into quarters\",\"name\":\"Lime, cut into quarters\",\"unit\":null,\"amount\":\"1\"}],[\"Press the lime quarters with the sugar to get the juice out. Don’t grind the skin; it turns bitter.\",\"Add the vodka and cracked ice.\",\"Shake briefly and pour everything into a glass.\"],null,\"Cracked ice\",null,\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/caipiroska.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "vodka",
+        "label": "Vodka",
+        "quantityText": "60 ml Vodka"
+      },
+      {
+        "ingredientId": "sugar",
+        "label": "Sugar",
+        "quantityText": "1 tablespoon Sugar"
+      },
+      {
+        "ingredientId": "lime",
+        "label": "Lime",
+        "quantityText": "1 Lime, cut into quarters"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-moscow-mule-simple",
+    "sourceSignature": "[\"od-moscow-mule-simple\",\"Simple Moscow Mule\",\"Vodka, lime and lemon topped with ginger ale.\",\"cocktail\",[\"60 ml Vodka\",\"20 ml Lime juice\",\"40 ml Lemon juice\",\"180 ml Ginger ale, to taste\"],[{\"raw\":\"60 ml Vodka\",\"name\":\"Vodka\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"20 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"20\"},{\"raw\":\"40 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"40\"},{\"raw\":\"180 ml Ginger ale, to taste\",\"name\":\"Ginger ale, to taste\",\"unit\":\"ml\",\"amount\":\"180\"}],[\"Put several ice cubes in a mug or tall glass.\",\"Add the lime juice, lemon juice and vodka.\",\"Top up with ginger ale and add the mint leaf.\"],\"Mint leaf\",\"Ice cubes\",\"Copper mug or tall glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/moscow-mule-simple.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "vodka",
+        "label": "Vodka",
+        "quantityText": "60 ml Vodka"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "20 ml Lime juice"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "40 ml Lemon juice"
+      },
+      {
+        "ingredientId": "ginger-ale",
+        "label": "Ginger ale",
+        "quantityText": "180 ml Ginger ale, to taste"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-bloody-mary",
+    "sourceSignature": "[\"od-bloody-mary\",\"Bloody Mary\",\"Vodka and tomato juice with lemon, pepper and hot sauce.\",\"cocktail\",[\"60 ml Vodka\",\"120 ml Tomato juice\",\"1 wedge Lemon\",\"1 wedge Lime\",\"2 dashes Tabasco\",\"2 dashes Worcestershire sauce\",\"1 pinch Celery salt\",\"1 pinch Black pepper\",\"1 pinch Smoked paprika\",\"2 teaspoons Horseradish (optional)\"],[{\"raw\":\"60 ml Vodka\",\"name\":\"Vodka\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"120 ml Tomato juice\",\"name\":\"Tomato juice\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"1 wedge Lemon\",\"name\":\"Lemon\",\"unit\":\"wedge\",\"amount\":\"1\"},{\"raw\":\"1 wedge Lime\",\"name\":\"Lime\",\"unit\":\"wedge\",\"amount\":\"1\"},{\"raw\":\"2 dashes Tabasco\",\"name\":\"Tabasco\",\"unit\":\"dashes\",\"amount\":\"2\"},{\"raw\":\"2 dashes Worcestershire sauce\",\"name\":\"Worcestershire sauce\",\"unit\":\"dashes\",\"amount\":\"2\"},{\"raw\":\"1 pinch Celery salt\",\"name\":\"Celery salt\",\"unit\":\"pinch\",\"amount\":\"1\"},{\"raw\":\"1 pinch Black pepper\",\"name\":\"Black pepper\",\"unit\":\"pinch\",\"amount\":\"1\"},{\"raw\":\"1 pinch Smoked paprika\",\"name\":\"Smoked paprika\",\"unit\":\"pinch\",\"amount\":\"1\"},{\"raw\":\"2 teaspoons Horseradish (optional)\",\"name\":\"Horseradish (optional)\",\"unit\":\"teaspoons\",\"amount\":\"2\"}],[\"Rub the glass rim with lemon and dip it in celery salt. Fill the glass with ice.\",\"Squeeze the lemon and lime wedges into a shaker and drop them in.\",\"Add everything else with ice and shake gently.\",\"Strain into the glass.\"],\"Celery stick (optional)\",\"Ice\",\"Tall glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/bloody-mary.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "vodka",
+        "label": "Vodka",
+        "quantityText": "60 ml Vodka"
+      },
+      {
+        "ingredientId": "tomato-juice",
+        "label": "Tomato juice",
+        "quantityText": "120 ml Tomato juice"
+      },
+      {
+        "ingredientId": "lemon-wedge",
+        "label": "Lemon",
+        "quantityText": "1 wedge Lemon"
+      },
+      {
+        "ingredientId": "lime-wedge",
+        "label": "Lime",
+        "quantityText": "1 wedge Lime"
+      },
+      {
+        "ingredientId": "hot-sauce",
+        "label": "Tabasco",
+        "quantityText": "2 dashes Tabasco"
+      },
+      {
+        "ingredientId": "worcestershire-sauce",
+        "label": "Worcestershire sauce",
+        "quantityText": "2 dashes Worcestershire sauce"
+      },
+      {
+        "ingredientId": "celery-salt",
+        "label": "Celery salt",
+        "quantityText": "1 pinch Celery salt"
+      },
+      {
+        "ingredientId": "black-pepper",
+        "label": "Black pepper",
+        "quantityText": "1 pinch Black pepper"
+      },
+      {
+        "ingredientId": "smoked-paprika",
+        "label": "Smoked paprika",
+        "quantityText": "1 pinch Smoked paprika"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-mango-daiquiri",
+    "sourceSignature": "[\"od-mango-daiquiri\",\"Mango Daiquiri\",\"White rum blended with ripe mango and lime.\",\"cocktail\",[\"45 ml White rum\",\"25 ml Lime juice\",\"15 ml Sugar syrup\",\"1 Small ripe mango, chopped\"],[{\"raw\":\"45 ml White rum\",\"name\":\"White rum\",\"unit\":\"ml\",\"amount\":\"45\"},{\"raw\":\"25 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"25\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"1 Small ripe mango, chopped\",\"name\":\"Small ripe mango, chopped\",\"unit\":null,\"amount\":\"1\"}],[\"Put a small scoop of ice in a blender.\",\"Add the rum, lime juice, sugar syrup and mango.\",\"Blend for about 30 seconds and pour into a cocktail glass.\"],null,\"Ice\",\"Cocktail glass\",\"blend\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/mango-daiquiri.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "light-rum",
+        "label": "White rum",
+        "quantityText": "45 ml White rum"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "25 ml Lime juice"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "mango",
+        "label": "Small ripe mango",
+        "quantityText": "1 Small ripe mango, chopped"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Blender"
+    ]
+  },
+  {
+    "recipeId": "od-miami-vice",
+    "sourceSignature": "[\"od-miami-vice\",\"Miami Vice\",\"Half strawberry daiquiri, half piña colada, in one glass.\",\"cocktail\",[\"60 ml Rum\",\"60 ml Pineapple juice\",\"60 ml Coconut cream\",\"1 cup Strawberries\",\"15 ml Sugar syrup\",\"30 ml Lime juice\"],[{\"raw\":\"60 ml Rum\",\"name\":\"Rum\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"60 ml Pineapple juice\",\"name\":\"Pineapple juice\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"60 ml Coconut cream\",\"name\":\"Coconut cream\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"1 cup Strawberries\",\"name\":\"Strawberries\",\"unit\":\"cup\",\"amount\":\"1\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"30 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"30\"}],[\"Blend the strawberries, lime juice, sugar syrup, half the rum and a cup of ice. Pour into the glass.\",\"Rinse the blender.\",\"Blend the pineapple juice, coconut cream, the rest of the rum and another cup of ice.\",\"Pour it slowly over the strawberry layer.\"],\"Pineapple slice (optional)\",\"Ice\",\"Tall glass\",\"blend\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/miami-vice.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "rum",
+        "label": "Rum",
+        "quantityText": "60 ml Rum"
+      },
+      {
+        "ingredientId": "pineapple-juice",
+        "label": "Pineapple juice",
+        "quantityText": "60 ml Pineapple juice"
+      },
+      {
+        "ingredientId": "coconut-cream",
+        "label": "Coconut cream",
+        "quantityText": "60 ml Coconut cream"
+      },
+      {
+        "ingredientId": "fresh-strawberries",
+        "label": "Strawberries",
+        "quantityText": "1 cup Strawberries"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "30 ml Lime juice"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Blender"
+    ]
+  },
+  {
+    "recipeId": "od-painkiller",
+    "sourceSignature": "[\"od-painkiller\",\"Painkiller\",\"Dark rum with pineapple, orange and coconut.\",\"cocktail\",[\"60 ml Dark rum\",\"120 ml Pineapple juice\",\"30 ml Fresh orange juice\",\"30 ml Cream of coconut\",\"1 pinch Grated nutmeg\"],[{\"raw\":\"60 ml Dark rum\",\"name\":\"Dark rum\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"120 ml Pineapple juice\",\"name\":\"Pineapple juice\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"30 ml Fresh orange juice\",\"name\":\"Fresh orange juice\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"30 ml Cream of coconut\",\"name\":\"Cream of coconut\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"1 pinch Grated nutmeg\",\"name\":\"Grated nutmeg\",\"unit\":\"pinch\",\"amount\":\"1\"}],[\"Shake the rum, pineapple juice, orange juice and cream of coconut briefly with ice.\",\"Strain over crushed ice.\",\"Grate the nutmeg on top and add the pineapple wedge.\"],\"Pineapple wedge\",\"Crushed ice\",\"Tall glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/painkiller.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "dark-rum",
+        "label": "Dark rum",
+        "quantityText": "60 ml Dark rum"
+      },
+      {
+        "ingredientId": "pineapple-juice",
+        "label": "Pineapple juice",
+        "quantityText": "120 ml Pineapple juice"
+      },
+      {
+        "ingredientId": "orange-juice",
+        "label": "Fresh orange juice",
+        "quantityText": "30 ml Fresh orange juice"
+      },
+      {
+        "ingredientId": "cream-of-coconut",
+        "label": "Cream of coconut",
+        "quantityText": "30 ml Cream of coconut"
+      },
+      {
+        "ingredientId": "nutmeg",
+        "label": "Grated nutmeg",
+        "quantityText": "1 pinch Grated nutmeg"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-planters-punch",
+    "sourceSignature": "[\"od-planters-punch\",\"Planter’s Punch\",\"Dark rum, lime and grenadine with a splash of soda.\",\"cocktail\",[\"50 ml Dark rum\",\"30 ml Lime juice\",\"10 ml Grenadine\",\"15 ml Sugar syrup\",\"1 splash Soda water\",\"2 dashes Angostura bitters\"],[{\"raw\":\"50 ml Dark rum\",\"name\":\"Dark rum\",\"unit\":\"ml\",\"amount\":\"50\"},{\"raw\":\"30 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"10 ml Grenadine\",\"name\":\"Grenadine\",\"unit\":\"ml\",\"amount\":\"10\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"1 splash Soda water\",\"name\":\"Soda water\",\"unit\":\"splash\",\"amount\":\"1\"},{\"raw\":\"2 dashes Angostura bitters\",\"name\":\"Angostura bitters\",\"unit\":\"dashes\",\"amount\":\"2\"}],[\"Shake the rum, lime juice, grenadine and sugar syrup with ice.\",\"Strain into a tall glass of fresh ice.\",\"Top with soda and stir gently.\",\"Add the bitters and the orange slice.\"],\"Orange slice\",\"Ice\",\"Highball glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/planters-punch.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "dark-rum",
+        "label": "Dark rum",
+        "quantityText": "50 ml Dark rum"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "30 ml Lime juice"
+      },
+      {
+        "ingredientId": "grenadine",
+        "label": "Grenadine",
+        "quantityText": "10 ml Grenadine"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "soda-water",
+        "label": "Soda water",
+        "quantityText": "1 splash Soda water"
+      },
+      {
+        "ingredientId": "bitters",
+        "label": "Angostura bitters",
+        "quantityText": "2 dashes Angostura bitters"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-bees-kiss",
+    "sourceSignature": "[\"od-bees-kiss\",\"Bee’s Kiss\",\"White rum, cream and honey, with nutmeg on top.\",\"cocktail\",[\"40 ml White rum\",\"30 ml Fresh cream\",\"2 teaspoons Honey\",\"1 pinch Grated nutmeg\"],[{\"raw\":\"40 ml White rum\",\"name\":\"White rum\",\"unit\":\"ml\",\"amount\":\"40\"},{\"raw\":\"30 ml Fresh cream\",\"name\":\"Fresh cream\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"2 teaspoons Honey\",\"name\":\"Honey\",\"unit\":\"teaspoons\",\"amount\":\"2\"},{\"raw\":\"1 pinch Grated nutmeg\",\"name\":\"Grated nutmeg\",\"unit\":\"pinch\",\"amount\":\"1\"}],[\"Stir the honey into the rum in a shaker until it loosens.\",\"Add the cream and ice, and shake until cold.\",\"Strain into a cocktail glass and grate the nutmeg on top.\"],\"Grated nutmeg\",\"Ice\",\"Cocktail glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/bees-kiss.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "light-rum",
+        "label": "White rum",
+        "quantityText": "40 ml White rum"
+      },
+      {
+        "ingredientId": "fresh-cream",
+        "label": "Fresh cream",
+        "quantityText": "30 ml Fresh cream"
+      },
+      {
+        "ingredientId": "honey",
+        "label": "Honey",
+        "quantityText": "2 teaspoons Honey"
+      },
+      {
+        "ingredientId": "nutmeg",
+        "label": "Grated nutmeg",
+        "quantityText": "1 pinch Grated nutmeg"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-kokum-stings",
+    "sourceSignature": "[\"od-kokum-stings\",\"Kokum Sting\",\"Rum with kokum, lime, ginger and curry leaves.\",\"cocktail\",[\"45 ml Rum\",\"20 ml Kokum syrup\",\"20 ml Lime juice\",\"2 teaspoons Sugar\",\"4 Curry leaves\",\"1 slice Fresh ginger\"],[{\"raw\":\"45 ml Rum\",\"name\":\"Rum\",\"unit\":\"ml\",\"amount\":\"45\"},{\"raw\":\"20 ml Kokum syrup\",\"name\":\"Kokum syrup\",\"unit\":\"ml\",\"amount\":\"20\"},{\"raw\":\"20 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"20\"},{\"raw\":\"2 teaspoons Sugar\",\"name\":\"Sugar\",\"unit\":\"teaspoons\",\"amount\":\"2\"},{\"raw\":\"4 Curry leaves\",\"name\":\"Curry leaves\",\"unit\":null,\"amount\":\"4\"},{\"raw\":\"1 slice Fresh ginger\",\"name\":\"Fresh ginger\",\"unit\":\"slice\",\"amount\":\"1\"}],[\"Crush the ginger in a shaker and add the curry leaves, lightly torn.\",\"Add the rum, kokum syrup, lime juice, sugar and ice. Shake well.\",\"Strain over ice in a short glass and add a curry leaf.\"],\"Curry leaf\",\"Ice\",\"Old-fashioned glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/kokum-stings.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "rum",
+        "label": "Rum",
+        "quantityText": "45 ml Rum"
+      },
+      {
+        "ingredientId": "kokum-syrup",
+        "label": "Kokum syrup",
+        "quantityText": "20 ml Kokum syrup"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "20 ml Lime juice"
+      },
+      {
+        "ingredientId": "sugar",
+        "label": "Sugar",
+        "quantityText": "2 teaspoons Sugar"
+      },
+      {
+        "ingredientId": "curry-leaves",
+        "label": "Curry leaves",
+        "quantityText": "4 Curry leaves"
+      },
+      {
+        "ingredientId": "fresh-ginger",
+        "label": "Fresh ginger",
+        "quantityText": "1 slice Fresh ginger"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-whiskey-smash",
+    "sourceSignature": "[\"od-whiskey-smash\",\"Whiskey Smash\",\"Bourbon shaken with lemon and mint.\",\"cocktail\",[\"50 ml Bourbon\",\"22.5 ml Lemon juice\",\"22.5 ml Sugar syrup\",\"8 Mint leaves\"],[{\"raw\":\"50 ml Bourbon\",\"name\":\"Bourbon\",\"unit\":\"ml\",\"amount\":\"50\"},{\"raw\":\"22.5 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"22.5\"},{\"raw\":\"22.5 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"22.5\"},{\"raw\":\"8 Mint leaves\",\"name\":\"Mint leaves\",\"unit\":null,\"amount\":\"8\"}],[\"Put everything in a shaker and fill it with ice.\",\"Shake well.\",\"Strain through a fine sieve over fresh ice.\",\"Clap the mint sprig between your hands and add it.\"],\"Mint sprig\",\"Ice cubes\",\"Old-fashioned glass\",\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/whiskey-smash.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "bourbon",
+        "label": "Bourbon",
+        "quantityText": "50 ml Bourbon"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "22.5 ml Lemon juice"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "22.5 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "fresh-mint-leaves",
+        "label": "Mint leaves",
+        "quantityText": "8 Mint leaves"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-maple-bourbon-smash",
+    "sourceSignature": "[\"od-maple-bourbon-smash\",\"Maple Bourbon Smash\",\"Bourbon, lemon and maple syrup over one big cube.\",\"cocktail\",[\"60 ml Bourbon\",\"30 ml Maple syrup\",\"30 ml Fresh lemon juice\"],[{\"raw\":\"60 ml Bourbon\",\"name\":\"Bourbon\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"30 ml Maple syrup\",\"name\":\"Maple syrup\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"30 ml Fresh lemon juice\",\"name\":\"Fresh lemon juice\",\"unit\":\"ml\",\"amount\":\"30\"}],[\"Stir the bourbon, maple syrup and lemon juice with ice for about 20 seconds.\",\"Strain over a large ice cube.\",\"Add the lemon twist.\"],\"Lemon twist\",\"One large ice cube\",\"Old-fashioned glass\",\"stir\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/maple-bourbon-smash.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "bourbon",
+        "label": "Bourbon",
+        "quantityText": "60 ml Bourbon"
+      },
+      {
+        "ingredientId": "maple-syrup",
+        "label": "Maple syrup",
+        "quantityText": "30 ml Maple syrup"
+      },
+      {
+        "ingredientId": "fresh-lemon-juice",
+        "label": "Fresh lemon juice",
+        "quantityText": "30 ml Fresh lemon juice"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Mixing glass",
+      "Stirring utensil",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-old-fashioned",
+    "sourceSignature": "[\"od-old-fashioned\",\"Old Fashioned\",\"Whisky with a little sugar and bitters.\",\"cocktail\",[\"60 ml Whisky\",\"1.5 teaspoons Sugar syrup\",\"4 dashes Bitters\"],[{\"raw\":\"60 ml Whisky\",\"name\":\"Whisky\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"1.5 teaspoons Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"teaspoons\",\"amount\":\"1.5\"},{\"raw\":\"4 dashes Bitters\",\"name\":\"Bitters\",\"unit\":\"dashes\",\"amount\":\"4\"}],[\"Put a large ice cube in a short glass.\",\"Add the sugar syrup and bitters, then the whisky.\",\"Stir gently until cold.\"],\"Orange peel (optional)\",\"One large ice cube\",\"Old-fashioned glass\",\"stir\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/old-fashioned.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "whisky",
+        "label": "Whisky",
+        "quantityText": "60 ml Whisky"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "1.5 teaspoons Sugar syrup"
+      },
+      {
+        "ingredientId": "bitters",
+        "label": "Bitters",
+        "quantityText": "4 dashes Bitters"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Mixing glass",
+      "Stirring utensil",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-irish-coffee",
+    "sourceSignature": "[\"od-irish-coffee\",\"Irish Coffee\",\"Hot coffee and Irish whiskey under soft cream.\",\"cocktail\",[\"45 ml Irish whiskey\",\"120 ml Hot fresh coffee\",\"15 ml Sugar syrup\",\"2 tablespoons Heavy cream\"],[{\"raw\":\"45 ml Irish whiskey\",\"name\":\"Irish whiskey\",\"unit\":\"ml\",\"amount\":\"45\"},{\"raw\":\"120 ml Hot fresh coffee\",\"name\":\"Hot fresh coffee\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"2 tablespoons Heavy cream\",\"name\":\"Heavy cream\",\"unit\":\"tablespoons\",\"amount\":\"2\"}],[\"Whip the cream until thick but still pourable.\",\"Warm the glass with hot water, then empty it.\",\"Stir the whiskey, sugar syrup and hot coffee together in the glass.\",\"Spoon the cream gently on top.\"],null,null,\"Heatproof glass or mug\",\"hot\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/irish-coffee.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "irish-whiskey",
+        "label": "Irish whiskey",
+        "quantityText": "45 ml Irish whiskey"
+      },
+      {
+        "ingredientId": "hot-coffee",
+        "label": "Hot fresh coffee",
+        "quantityText": "120 ml Hot fresh coffee"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "heavy-cream",
+        "label": "Heavy cream",
+        "quantityText": "2 tablespoons Heavy cream"
+      }
+    ],
+    "equipment": [
+      "Heatproof glass or mug",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-tequila-sunrise",
+    "sourceSignature": "[\"od-tequila-sunrise\",\"Tequila Sunrise\",\"Tequila and orange juice with grenadine sinking through.\",\"cocktail\",[\"60 ml Tequila\",\"120 ml Orange juice\",\"1.5 teaspoons Grenadine\"],[{\"raw\":\"60 ml Tequila\",\"name\":\"Tequila\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"120 ml Orange juice\",\"name\":\"Orange juice\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"1.5 teaspoons Grenadine\",\"name\":\"Grenadine\",\"unit\":\"teaspoons\",\"amount\":\"1.5\"}],[\"Fill a tall glass with ice.\",\"Add the tequila, then the orange juice.\",\"Pour the grenadine in slowly and let it sink. Don’t stir.\"],null,\"Ice cubes\",\"Highball glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/tequila-sunrise.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "tequila",
+        "label": "Tequila",
+        "quantityText": "60 ml Tequila"
+      },
+      {
+        "ingredientId": "orange-juice",
+        "label": "Orange juice",
+        "quantityText": "120 ml Orange juice"
+      },
+      {
+        "ingredientId": "grenadine",
+        "label": "Grenadine",
+        "quantityText": "1.5 teaspoons Grenadine"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-batanga",
+    "sourceSignature": "[\"od-batanga\",\"Batanga\",\"Tequila, cola and lime with a salted rim.\",\"cocktail\",[\"45 ml Tequila\",\"15 ml Fresh lime juice\",\"120 ml Cola\",\"1 pinch Salt, for the rim\"],[{\"raw\":\"45 ml Tequila\",\"name\":\"Tequila\",\"unit\":\"ml\",\"amount\":\"45\"},{\"raw\":\"15 ml Fresh lime juice\",\"name\":\"Fresh lime juice\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"120 ml Cola\",\"name\":\"Cola\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"1 pinch Salt, for the rim\",\"name\":\"Salt, for the rim\",\"unit\":\"pinch\",\"amount\":\"1\"}],[\"Salt the rim of a tall glass and fill it with ice.\",\"Add the lime juice and tequila.\",\"Top with cola, stir gently and add the lime wedge.\"],\"Lime wedge\",\"Ice\",\"Highball glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/batanga.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "tequila",
+        "label": "Tequila",
+        "quantityText": "45 ml Tequila"
+      },
+      {
+        "ingredientId": "fresh-lime-juice",
+        "label": "Fresh lime juice",
+        "quantityText": "15 ml Fresh lime juice"
+      },
+      {
+        "ingredientId": "cola",
+        "label": "Cola",
+        "quantityText": "120 ml Cola"
+      },
+      {
+        "ingredientId": "salt-for-rim",
+        "label": "Salt",
+        "quantityText": "1 pinch Salt, for the rim"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-ranch-water",
+    "sourceSignature": "[\"od-ranch-water\",\"Ranch Water\",\"Tequila, lime and sparkling water. Nothing sweet.\",\"cocktail\",[\"60 ml Tequila\",\"22.5 ml Fresh lime juice\",\"120 ml Chilled sparkling water\"],[{\"raw\":\"60 ml Tequila\",\"name\":\"Tequila\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"22.5 ml Fresh lime juice\",\"name\":\"Fresh lime juice\",\"unit\":\"ml\",\"amount\":\"22.5\"},{\"raw\":\"120 ml Chilled sparkling water\",\"name\":\"Chilled sparkling water\",\"unit\":\"ml\",\"amount\":\"120\"}],[\"Fill a tall glass with ice.\",\"Add the tequila and lime juice.\",\"Top with sparkling water, stir gently and add the lime wedge.\"],\"Lime wedge\",\"Ice\",\"Highball glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/ranch-water.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "tequila",
+        "label": "Tequila",
+        "quantityText": "60 ml Tequila"
+      },
+      {
+        "ingredientId": "fresh-lime-juice",
+        "label": "Fresh lime juice",
+        "quantityText": "22.5 ml Fresh lime juice"
+      },
+      {
+        "ingredientId": "sparkling-water",
+        "label": "Chilled sparkling water",
+        "quantityText": "120 ml Chilled sparkling water"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-spicy-tamarind-margarita",
+    "sourceSignature": "[\"od-spicy-tamarind-margarita\",\"Spicy Tamarind Margarita\",\"Tequila with imli, lime and chilli.\",\"cocktail\",[\"60 ml Tequila\",\"30 ml Tamarind paste\",\"30 ml Lime juice\",\"15 ml Sugar syrup\",\"0.25 teaspoon Chilli powder\",\"1 tablespoon Salt, for the rim\"],[{\"raw\":\"60 ml Tequila\",\"name\":\"Tequila\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"30 ml Tamarind paste\",\"name\":\"Tamarind paste\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"30 ml Lime juice\",\"name\":\"Lime juice\",\"unit\":\"ml\",\"amount\":\"30\"},{\"raw\":\"15 ml Sugar syrup\",\"name\":\"Sugar syrup\",\"unit\":\"ml\",\"amount\":\"15\"},{\"raw\":\"0.25 teaspoon Chilli powder\",\"name\":\"Chilli powder\",\"unit\":\"teaspoon\",\"amount\":\"0.25\"},{\"raw\":\"1 tablespoon Salt, for the rim\",\"name\":\"Salt, for the rim\",\"unit\":\"tablespoon\",\"amount\":\"1\"}],[\"Run a lime slice around the rim and dip it in salt.\",\"Shake the tequila, tamarind paste, lime juice, sugar syrup and chilli powder with ice for 15 to 20 seconds.\",\"Strain into the glass over fresh ice and add the lime slice.\"],\"Lime slice\",\"Ice cubes\",null,\"shake\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/spicy-tamarind-margarita.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "tequila",
+        "label": "Tequila",
+        "quantityText": "60 ml Tequila"
+      },
+      {
+        "ingredientId": "tamarind-paste",
+        "label": "Tamarind paste",
+        "quantityText": "30 ml Tamarind paste"
+      },
+      {
+        "ingredientId": "lime-juice",
+        "label": "Lime juice",
+        "quantityText": "30 ml Lime juice"
+      },
+      {
+        "ingredientId": "sugar-syrup",
+        "label": "Sugar syrup",
+        "quantityText": "15 ml Sugar syrup"
+      },
+      {
+        "ingredientId": "chilli-powder",
+        "label": "Chilli powder",
+        "quantityText": "0.25 teaspoon Chilli powder"
+      },
+      {
+        "ingredientId": "salt-for-rim",
+        "label": "Salt",
+        "quantityText": "1 tablespoon Salt, for the rim"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Cocktail shaker",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-brandy-sour",
+    "sourceSignature": "[\"od-brandy-sour\",\"Brandy Sour\",\"Brandy with lemon and bitters. Dry, not sweet.\",\"cocktail\",[\"60 ml Brandy\",\"10 ml Lemon juice\",\"2 dashes Angostura bitters\"],[{\"raw\":\"60 ml Brandy\",\"name\":\"Brandy\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"10 ml Lemon juice\",\"name\":\"Lemon juice\",\"unit\":\"ml\",\"amount\":\"10\"},{\"raw\":\"2 dashes Angostura bitters\",\"name\":\"Angostura bitters\",\"unit\":\"dashes\",\"amount\":\"2\"}],[\"Stir the brandy, lemon juice and bitters with ice.\",\"Strain into a glass of fresh ice.\"],null,\"Ice\",\"Highball glass\",\"stir\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/brandy-sour.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "brandy",
+        "label": "Brandy",
+        "quantityText": "60 ml Brandy"
+      },
+      {
+        "ingredientId": "lemon-juice",
+        "label": "Lemon juice",
+        "quantityText": "10 ml Lemon juice"
+      },
+      {
+        "ingredientId": "bitters",
+        "label": "Angostura bitters",
+        "quantityText": "2 dashes Angostura bitters"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Mixing glass",
+      "Stirring utensil",
+      "Strainer"
+    ]
+  },
+  {
+    "recipeId": "od-kalimotxo",
+    "sourceSignature": "[\"od-kalimotxo\",\"Kalimotxo\",\"Equal parts red wine and cola over ice.\",\"cocktail\",[\"120 ml Red wine\",\"120 ml Cola\"],[{\"raw\":\"120 ml Red wine\",\"name\":\"Red wine\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"120 ml Cola\",\"name\":\"Cola\",\"unit\":\"ml\",\"amount\":\"120\"}],[\"Fill a tall glass with ice.\",\"Pour in the red wine, then the cola.\",\"Squeeze in the lemon or lime wedge and stir.\"],\"Lemon or lime wedge\",\"Ice\",\"Tall glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/kalimotxo.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "red-wine",
+        "label": "Red wine",
+        "quantityText": "120 ml Red wine"
+      },
+      {
+        "ingredientId": "cola",
+        "label": "Cola",
+        "quantityText": "120 ml Cola"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-mulled-wine",
+    "sourceSignature": "[\"od-mulled-wine\",\"Mulled Wine\",\"Red wine warmed with cinnamon and orange.\",\"cocktail\",[\"1 bottle Red wine\",\"1 Orange, sliced\",\"4 sticks Cinnamon\",\"0.25 cup Sugar\"],[{\"raw\":\"1 bottle Red wine\",\"name\":\"Red wine\",\"unit\":\"bottle\",\"amount\":\"1\"},{\"raw\":\"1 Orange, sliced\",\"name\":\"Orange, sliced\",\"unit\":null,\"amount\":\"1\"},{\"raw\":\"4 sticks Cinnamon\",\"name\":\"Cinnamon\",\"unit\":\"sticks\",\"amount\":\"4\"},{\"raw\":\"0.25 cup Sugar\",\"name\":\"Sugar\",\"unit\":\"cup\",\"amount\":\"0.25\"}],[\"Put everything in a large pan over medium heat.\",\"Stir until the sugar dissolves.\",\"As soon as it starts to bubble, turn the heat down low.\",\"Keep it warm for 20 minutes, then serve hot.\"],null,null,\"Heatproof glass or mug\",\"hot\",\"1 bottle of wine, to share\",null,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/mulled-wine.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "red-wine",
+        "label": "Red wine",
+        "quantityText": "1 bottle Red wine"
+      },
+      {
+        "ingredientId": "orange",
+        "label": "Orange",
+        "quantityText": "1 Orange, sliced"
+      },
+      {
+        "ingredientId": "cinnamon-sticks",
+        "label": "Cinnamon",
+        "quantityText": "4 sticks Cinnamon"
+      },
+      {
+        "ingredientId": "sugar",
+        "label": "Sugar",
+        "quantityText": "0.25 cup Sugar"
+      }
+    ],
+    "equipment": [
+      "Heatproof glass or mug",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-clericot",
+    "sourceSignature": "[\"od-clericot\",\"Clericot\",\"White wine, orange juice and cut fruit in a jug.\",\"cocktail\",[\"500 ml Dry white wine\",\"200 ml Lemon soda\",\"1 cup Orange juice\",\"2 cups Mixed fruit, chopped\"],[{\"raw\":\"500 ml Dry white wine\",\"name\":\"Dry white wine\",\"unit\":\"ml\",\"amount\":\"500\"},{\"raw\":\"200 ml Lemon soda\",\"name\":\"Lemon soda\",\"unit\":\"ml\",\"amount\":\"200\"},{\"raw\":\"1 cup Orange juice\",\"name\":\"Orange juice\",\"unit\":\"cup\",\"amount\":\"1\"},{\"raw\":\"2 cups Mixed fruit, chopped\",\"name\":\"Mixed fruit, chopped\",\"unit\":\"cups\",\"amount\":\"2\"}],[\"Cut the fruit into bite-size pieces. Orange, kiwi, apple and pineapple all work.\",\"Put it in a large jug.\",\"Add the orange juice, lemon soda and wine.\",\"Add plenty of ice and serve.\"],null,\"Ice\",\"Jug\",\"batch\",\"1 jug, to share\",null,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/clericot.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "white-wine",
+        "label": "Dry white wine",
+        "quantityText": "500 ml Dry white wine"
+      },
+      {
+        "ingredientId": "lemon-soda",
+        "label": "Lemon soda",
+        "quantityText": "200 ml Lemon soda"
+      },
+      {
+        "ingredientId": "orange-juice",
+        "label": "Orange juice",
+        "quantityText": "1 cup Orange juice"
+      },
+      {
+        "ingredientId": "mixed-fruit",
+        "label": "Mixed fruit",
+        "quantityText": "2 cups Mixed fruit, chopped"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Large jug",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-hugo",
+    "sourceSignature": "[\"od-hugo\",\"Hugo\",\"Sparkling wine with elderflower, mint and soda.\",\"cocktail\",[\"100 ml Sparkling wine\",\"25 ml Elderflower syrup\",\"50 ml Soda water\",\"2 Mint leaves\"],[{\"raw\":\"100 ml Sparkling wine\",\"name\":\"Sparkling wine\",\"unit\":\"ml\",\"amount\":\"100\"},{\"raw\":\"25 ml Elderflower syrup\",\"name\":\"Elderflower syrup\",\"unit\":\"ml\",\"amount\":\"25\"},{\"raw\":\"50 ml Soda water\",\"name\":\"Soda water\",\"unit\":\"ml\",\"amount\":\"50\"},{\"raw\":\"2 Mint leaves\",\"name\":\"Mint leaves\",\"unit\":null,\"amount\":\"2\"}],[\"Press the mint lightly and put it in a wine glass with ice.\",\"Add the elderflower syrup, sparkling wine and soda water.\",\"Stir gently and add the lime slice.\"],\"Lime slice\",\"Ice cubes\",\"Wine glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/hugo.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "sparkling-wine",
+        "label": "Sparkling wine",
+        "quantityText": "100 ml Sparkling wine"
+      },
+      {
+        "ingredientId": "elderflower-syrup",
+        "label": "Elderflower syrup",
+        "quantityText": "25 ml Elderflower syrup"
+      },
+      {
+        "ingredientId": "soda-water",
+        "label": "Soda water",
+        "quantityText": "50 ml Soda water"
+      },
+      {
+        "ingredientId": "fresh-mint-leaves",
+        "label": "Mint leaves",
+        "quantityText": "2 Mint leaves"
+      },
+      {
+        "ingredientId": "ice",
+        "label": "Ice",
+        "quantityText": null
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-bellini",
+    "sourceSignature": "[\"od-bellini\",\"Bellini\",\"Peach juice and sparkling wine with a little raspberry.\",\"cocktail\",[\"60 ml Peach juice\",\"120 ml Chilled sparkling wine\",\"15 ml Raspberry juice\"],[{\"raw\":\"60 ml Peach juice\",\"name\":\"Peach juice\",\"unit\":\"ml\",\"amount\":\"60\"},{\"raw\":\"120 ml Chilled sparkling wine\",\"name\":\"Chilled sparkling wine\",\"unit\":\"ml\",\"amount\":\"120\"},{\"raw\":\"15 ml Raspberry juice\",\"name\":\"Raspberry juice\",\"unit\":\"ml\",\"amount\":\"15\"}],[\"Pour the peach juice into a flute.\",\"Add the sparkling wine slowly and leave it for a minute.\",\"Pour the raspberry juice on top.\"],null,null,\"Champagne flute\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/bellini.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "peach-juice",
+        "label": "Peach juice",
+        "quantityText": "60 ml Peach juice"
+      },
+      {
+        "ingredientId": "sparkling-wine",
+        "label": "Chilled sparkling wine",
+        "quantityText": "120 ml Chilled sparkling wine"
+      },
+      {
+        "ingredientId": "raspberry-juice",
+        "label": "Raspberry juice",
+        "quantityText": "15 ml Raspberry juice"
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-monaco",
+    "sourceSignature": "[\"od-monaco\",\"Monaco\",\"Cold beer with lemonade and grenadine.\",\"cocktail\",[\"150 ml Cold lager\",\"2 teaspoons Grenadine\",\"60 ml Fizzy lemonade\"],[{\"raw\":\"150 ml Cold lager\",\"name\":\"Cold lager\",\"unit\":\"ml\",\"amount\":\"150\"},{\"raw\":\"2 teaspoons Grenadine\",\"name\":\"Grenadine\",\"unit\":\"teaspoons\",\"amount\":\"2\"},{\"raw\":\"60 ml Fizzy lemonade\",\"name\":\"Fizzy lemonade\",\"unit\":\"ml\",\"amount\":\"60\"}],[\"Pour the grenadine into the glass.\",\"Add the lemonade.\",\"Top up slowly with the beer.\"],null,null,\"Beer glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/monaco.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "beer",
+        "label": "Cold lager",
+        "quantityText": "150 ml Cold lager"
+      },
+      {
+        "ingredientId": "grenadine",
+        "label": "Grenadine",
+        "quantityText": "2 teaspoons Grenadine"
+      },
+      {
+        "ingredientId": "lemonade",
+        "label": "Fizzy lemonade",
+        "quantityText": "60 ml Fizzy lemonade"
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
+  },
+  {
+    "recipeId": "od-colombian-michelada",
+    "sourceSignature": "[\"od-colombian-michelada\",\"Michelada\",\"Cold beer with fresh lime and a salted rim.\",\"cocktail\",[\"1 bottle Cold lager\",\"1 Lime, halved\",\"1 pinch Salt, for the rim\"],[{\"raw\":\"1 bottle Cold lager\",\"name\":\"Cold lager\",\"unit\":\"bottle\",\"amount\":\"1\"},{\"raw\":\"1 Lime, halved\",\"name\":\"Lime, halved\",\"unit\":null,\"amount\":\"1\"},{\"raw\":\"1 pinch Salt, for the rim\",\"name\":\"Salt, for the rim\",\"unit\":\"pinch\",\"amount\":\"1\"}],[\"Wet the rim of the glass with lime and dip it in salt.\",\"Squeeze both lime halves into the glass.\",\"Pour in the beer.\"],null,null,\"Beer glass\",\"build\",\"1 drink\",1,\"opendrinks\",\"https://github.com/alfg/opendrinks/blob/master/src/recipes/colombian-michelada.json\",\"2026-12-26T11:00:00+00:00\",\"allcheers_original_from_facts\"]",
+    "requirements": [
+      {
+        "ingredientId": "beer",
+        "label": "Cold lager",
+        "quantityText": "1 bottle Cold lager"
+      },
+      {
+        "ingredientId": "lime",
+        "label": "Lime",
+        "quantityText": "1 Lime, halved"
+      },
+      {
+        "ingredientId": "salt-for-rim",
+        "label": "Salt",
+        "quantityText": "1 pinch Salt, for the rim"
+      }
+    ],
+    "equipment": [
+      "Serving glass",
+      "Spoon"
+    ]
   }
 ]

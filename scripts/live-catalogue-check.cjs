@@ -26,10 +26,12 @@ function loadEnvironment() {
 
 loadEnvironment()
 const { readCatalogue } = require('./fixtures/load-ts.cjs')()('server/catalogue.ts')
+const { unstocked } = require('./fixtures/load-ts.cjs')()('app/catalogue/bottle.ts')
 const { loadRecipes } = require('./fixtures/load-ts.cjs')()('server/recipes.ts')
 ;(async () => {
   const [products, recipes] = await Promise.all([readCatalogue(), loadRecipes()])
   assert.deepEqual(products, require('./fixtures/catalogue.json'), 'the live catalogue differs from the fixture')
   assert.equal(recipes.state, 'ok')
-  console.log(`live-catalogue-check: PASS, ${products.length} drinks match the fixture, ${recipes.data.length} recipes read`)
+  assert.deepEqual(unstocked(recipes.data, products), [], 'cocktails whose base spirit is not in the catalogue')
+  console.log(`live-catalogue-check: PASS, ${products.length} drinks match the fixture, ${recipes.data.length} recipes read, every cocktail base stocked`)
 })().catch(error => { console.log('FAIL:', error.message); process.exitCode = 1 })

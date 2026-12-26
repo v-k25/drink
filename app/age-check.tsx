@@ -7,8 +7,8 @@ import { AlertIcon } from './icons'
 
 // The age check card for Party Planner and Find My Drink. Presentation only: each tool keeps its own confirm call and what happens after it.
 // Continue stays enabled. Pressing it unticked shows the inline error and moves focus to the checkbox.
-export default function AgeCheck({ lines, checked, onCheckedChange, onContinue, continueLabel, busy, busyLabel, message, headingRef, form }: {
-  lines: [string, string]
+export default function AgeCheck({ title, checked, onCheckedChange, onContinue, continueLabel, busy, busyLabel, message, headingRef, form }: {
+  title: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   onContinue?: () => void
@@ -38,7 +38,7 @@ export default function AgeCheck({ lines, checked, onCheckedChange, onContinue, 
     </div>
   </>
   return <div className={styles.stage}><div className={`sf-age ${styles.card}`}>
-    <p className="mark" aria-hidden="true">{lines[0]}<br />{lines[1]}</p>
+    <p className="mark" aria-hidden="true">{title}</p>
     <h2 ref={headingRef} tabIndex={-1} className={styles.lead}>One quick check first.</h2>
     {message && <p className={styles.notice} role="status">{message}</p>}
     {form

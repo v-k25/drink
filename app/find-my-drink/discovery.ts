@@ -6,7 +6,7 @@ import { BANDS, type Band } from './bottles'
 
 export const TASTES = ['citrusy', 'fruity', 'sweet', 'bitter', 'herbal', 'creamy'] as const
 export type Taste = typeof TASTES[number]
-export const BASES = ['gin', 'vodka', 'rum', 'light rum', 'white rum', 'whisky', 'bourbon', 'blended whisky', 'brandy', 'cognac', 'tequila', 'white tequila', 'champagne', 'beer'] as const
+export const BASES = ['gin', 'vodka', 'rum', 'light rum', 'white rum', 'whisky', 'bourbon', 'blended whisky', 'brandy', 'cognac', 'tequila', 'white tequila', 'wine', 'champagne', 'beer'] as const
 export type Base = typeof BASES[number]
 export const OCCASIONS = ['casual-get-together', 'after-dinner'] as const
 export type Occasion = typeof OCCASIONS[number]
@@ -40,7 +40,7 @@ export function parseDiscovery(params: Record<string, string | string[] | undefi
   const rawType = first(params.drink)
   const type = rawType === 'cocktail' || rawType === 'mocktail' || rawType === 'mixed' ? rawType : null
   const rawBase = first(params.base)?.toLowerCase().replace('whiskey','whisky')
-  const base = rawBase === 'wine' ? 'champagne' : BASES.includes(rawBase as Base) ? rawBase as Base : null
+  const base = BASES.includes(rawBase as Base) ? rawBase as Base : null
   const method = first(params.method)
   const occasion = first(params.occasion)
   const pick = first(params.pick)
@@ -104,7 +104,8 @@ export function matchesBase(review: DiscoveryReview | null, base: Base): boolean
   const primary = review?.primaryBase
   return primary === base || base === 'rum' && (primary === 'light rum' || primary === 'white rum') ||
     base === 'whisky' && (primary === 'bourbon' || primary === 'blended whisky') ||
-    base === 'brandy' && primary === 'cognac' || base === 'tequila' && primary === 'white tequila'
+    base === 'brandy' && primary === 'cognac' || base === 'tequila' && primary === 'white tequila' ||
+    base === 'wine' && primary === 'champagne'
 }
 export type Reason = { code: 'taste'; tags: Taste[] } | { code: 'base'; base: Base } | { code: 'occasion'; occasion: Occasion }
 export type RankedRecipe = {
@@ -142,7 +143,7 @@ export function discoveryCoverage(rows: RecipeRow[], preferences: Preferences, s
   const pool = types.flatMap(type => rankRecipes(rows, unfiltered, type, selected))
   return {
     tastes: TASTES.filter(t => pool.some(item => item.review?.tastes.includes(t))),
-    bases: BASES.filter(base => base !== 'beer').map(base => ({ base, count: pool.filter(item => item.row.alcoholType === 'cocktail' && matchesBase(item.review,base) && (!preferences.method || item.row.preparationMethod === preferences.method)).length })).filter(item => item.count > 0),
+    bases: BASES.map(base => ({ base, count: pool.filter(item => item.row.alcoholType === 'cocktail' && matchesBase(item.review,base) && (!preferences.method || item.row.preparationMethod === preferences.method)).length })).filter(item => item.count > 0),
     methods: methods.filter(method => pool.some(item => item.row.preparationMethod === method && (!preferences.base || item.row.alcoholType === 'mocktail' || matchesBase(item.review,preferences.base)))),
     occasions: OCCASIONS.filter(tag => pool.some(item => item.review?.occasions.some(o => o.approved && o.tag === tag))),
   }

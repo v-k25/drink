@@ -61,6 +61,8 @@ Implemented + acceptance criteria met + verification passed + no known blockers 
 
 ## Scope and design
 
+**A redesign is being explored (2026-12-25): `docs/redesign-brief.md`.** The owner no longer likes Black Tie. For that research and its mockups, the look described below is background, not a rule. It still applies to the live site until the owner picks a new style.
+
 Follow the Black Tie design approved on 2026-11-01. The plan and checkpoints (BT0–BT7) are in `docs/black-tie-redesign-plan.md`; it supersedes the Pre-Party design (`docs/pre-party-redesign-plan.md`, `docs/design/pre-party/`, kept for reference only). In brief: Archivo (wide caps headings) + Manrope; black, bone and champagne with one rani pink per screen; Little Horns logo; square corners; dark everywhere, tools included; black-and-white landing photos with the light-bringer colour reveal, full-colour photos in the tools; minimal, plain copy; WCAG 2.2 AA. Do not implement design changes ahead of their checkpoint.
 
 The tools redesign (Find a Drink and Party Planner, owner-approved 2026-11-03) is planned in `docs/tools-redesign-plan.md` (checkpoints TR0–TR6), from the design canvas https://claude.ai/artifact/StAsgBCuAU9hw1xq9N8xtN.

@@ -71,7 +71,7 @@ for (const p of s.PROFILES) {
   const items = d.rankRecipes(rows, { ...d.parseDiscovery({ mode: 'guided', drink: 'cocktail' }), base: p.recipeBase }, 'cocktail')
   assert.ok(items.length >= 1, p.spirit + ' has cocktails')
 }
-assert.deepEqual(s.PROFILES.filter(p => !p.recipeBase).map(p => p.spirit), ['beer', 'liqueur'])
+assert.deepEqual(s.PROFILES.filter(p => !p.recipeBase).map(p => p.spirit), ['liqueur'])
 
 // URL state: answers round-trip, party stays out of the reviewed recipe occasions, legacy URLs still parse.
 const state = d.parseDiscovery({ mode: 'guided', drink: 'cocktail', taste: 'herbal,citrusy', feel: 'light', serve: 'mixer', occasion: 'party', spirit: 'vodka' })
@@ -141,13 +141,27 @@ for (let i = 1; i < list.justOver.length; i++) assert.ok(list.justOver[i - 1].pr
 assert.equal(b.listBottles(bottles, 'gin', 'b4').justOver.length, 0, 'no gin costs more')
 assert.equal(b.listBottles(bottles, 'whisky', 'o4').justOver.length, 0)
 assert.equal(b.listBottles(bottles, 'whisky', 'any').justOver.length, 0)
-for (const group of [list.brands, list.sizes]) assert.equal(group.reduce((sum, item) => sum + item.count, 0), list.total)
+for (const group of [list.brands, list.sizes, list.flavours]) assert.equal(group.reduce((sum, item) => sum + item.count, 0), list.total)
 const brand = list.brands[0].brand
-const byBrand = b.listBottles(bottles, 'whisky', 'b4', 'recommended', { brands: [brand], sizes: [] })
+const byBrand = b.listBottles(bottles, 'whisky', 'b4', 'recommended', { ...b.NO_FILTER, brands: [brand], sizes: [] })
 assert.ok(byBrand.bottles.length === list.brands[0].count && byBrand.bottles.every(bottle => bottle.brand === brand) && byBrand.total === list.total)
-const beers = b.listBottles(bottles, 'beer', 'u1', 'recommended', { brands: [], sizes: [500] })
+const beers = b.listBottles(bottles, 'beer', 'u1', 'recommended', { ...b.NO_FILTER, brands: [], sizes: [500] })
 assert.ok(beers.bottles.length === 7 && beers.total === 21 && beers.bottles.every(bottle => bottle.sizeMl === 500))
-assert.equal(b.listBottles(bottles, 'whisky', 'b4', 'recommended', { brands: ['Old Monk'], sizes: [] }).bottles.length, list.total, 'a brand not on offer is ignored')
+assert.equal(b.listBottles(bottles, 'whisky', 'b4', 'recommended', { ...b.NO_FILTER, brands: ['Old Monk'], sizes: [] }).bottles.length, list.total, 'a brand not on offer is ignored')
+// Flavour for every spirit; strength for beer only.
+for (const { flavour, count: n } of list.flavours) {
+  const some = b.listBottles(bottles, 'whisky', 'b4', 'recommended', { ...b.NO_FILTER, flavours: [flavour] }).bottles
+  assert.ok(some.length === n && some.every(bottle => bottle.flavour === flavour), flavour)
+}
+assert.deepEqual(list.strengths, [])
+assert.equal(b.listBottles(bottles, 'whisky', 'b4', 'recommended', { ...b.NO_FILTER, flavours: ['hops'], strengths: ['mild'] }).bottles.length, list.total, 'values not on offer are ignored')
+const allBeer = b.listBottles(bottles, 'beer', 'any')
+assert.equal(allBeer.strengths.reduce((sum, item) => sum + item.count, 0), 21)
+const mild = b.listBottles(bottles, 'beer', 'any', 'recommended', { ...b.NO_FILTER, strengths: ['mild'] }).bottles
+const strong = b.listBottles(bottles, 'beer', 'any', 'recommended', { ...b.NO_FILTER, strengths: ['strong'] }).bottles
+assert.ok(mild.length > 0 && mild.every(bottle => bottle.abv <= 5) && strong.every(bottle => bottle.abv >= 7), 'the labels hold: up to 5%, 7% and up')
+assert.equal(mild.length + strong.length, 21)
+assert.deepEqual([b.flavourLabel('grain', 'rum'), b.flavourLabel('grain', 'whisky'), b.flavourLabel('oak', 'gin')], ['Clean', 'Grain', 'Oak'])
 assert.deepEqual(b.listBottles(bottles, 'whisky', 'b4'), list, 'deterministic')
 assert.equal(b.sizeLabel(1000), '1 litre')
 assert.equal(b.sizeLabel(700), '700 ml')

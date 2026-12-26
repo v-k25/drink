@@ -15,6 +15,8 @@ export type Bottle = {
   pricePaise: number
   // Price scaled to 750 ml, so budget bands compare a 700 ml and a 1 litre bottle fairly. Beer and RTD keep their own price.
   price750Paise: number
+  flavour: string
+  abv: number
 }
 
 // By pattern, first match wins, so a new or renamed category ("Single Malt", "Cognac") lands in the right place.
@@ -35,10 +37,19 @@ export const kindOf = (category: string): Kind | null => CATEGORY_KINDS.find(([p
 
 // Every product with a known kind, cheapest first.
 export function toBottles(products: readonly Product[]): Bottle[] {
-  return products.flatMap(({ id, category, name, brand, sizeMl, pricePaise }) => {
+  return products.flatMap(({ id, category, name, brand, sizeMl, pricePaise, flavour, abv }) => {
     const kind = kindOf(category)
     if (!kind) return []
     const price750Paise = kind === 'beer' || kind === 'rtd' ? pricePaise : Math.round(pricePaise * 750 / sizeMl)
-    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise }]
+    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise, flavour, abv }]
   }).sort((a, b) => a.pricePaise - b.pricePaise || (a.id < b.id ? -1 : 1))
+}
+
+// Ids of the cocktails whose base spirit has no bottle in the catalogue. They must not be published (owner, 2026-12-26).
+export function unstocked(recipes: readonly { id: string; alcoholType: string; baseSpirit: string | null }[], products: readonly Product[]): string[] {
+  const stock = new Set(products.map(product => kindOf(product.category)))
+  return recipes.filter(({ alcoholType, baseSpirit }) => {
+    const kind = baseSpirit === null ? null : kindOf(baseSpirit)
+    return alcoholType === 'cocktail' && (kind === null || !stock.has(kind))
+  }).map(({ id }) => id)
 }

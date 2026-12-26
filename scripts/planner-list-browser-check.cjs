@@ -147,7 +147,7 @@ async function main() {
     await page.getByText('Enter your guests and budget to see the list.', { exact: true }).waitFor()
     await page.getByRole('textbox', { name: 'Guests' }).fill('20')
 
-    // Layout: one pink action, no sideways scroll, 44px targets, the bar only on phones; 200% text.
+    // Layout: one main (amber) action, no sideways scroll, 44px targets, the bar only on phones; 200% text.
     await page.evaluate(() => localStorage.removeItem('socifer_planner_draft_v2'))
     for (const width of [320, 390, 768, 834, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 })
@@ -161,8 +161,8 @@ async function main() {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + ' overflow')
       const small = await page.locator('main button, main input, main a').evaluateAll(nodes => nodes.filter(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.height < 43.5 }).map(n => n.textContent.trim() || n.getAttribute('aria-label') || n.id))
       assert.deepEqual(small, [], width + ' targets')
-      const pinks = await page.locator('button').evaluateAll(nodes => nodes.filter(n => n.getClientRects().length && getComputedStyle(n).backgroundColor === 'rgb(255, 45, 135)').length)
-      assert.equal(pinks, 1, width + ' one pink action')
+      const mainActions = await page.locator('button').evaluateAll(nodes => nodes.filter(n => n.getClientRects().length && n.getAttribute('aria-pressed') !== 'true' && getComputedStyle(n).backgroundColor === 'rgb(255, 186, 89)').length)
+      assert.equal(mainActions, 1, width + ' one main action')
       assert.equal(await page.getByRole('region', { name: 'List total' }).isVisible(), width < 768, width + ' sticky bar')
       if (width >= 1024) { // Your party stays in view while the list scrolls
         // Scroll within the two-column area (past its end the panel leaves with it, as sticky should).

@@ -1,8 +1,4 @@
-/* Shared primitives: plain CSS on the tokens in tokens.css. Every class is prefixed sf-. Black Tie (BT1): square corners
-   (the radius tokens are 0), 1px control borders, no shadows, display type in wide capitals. Fonts load through next/font.
-   Lit states (BT8): at rest the page is black, bone and champagne with one solid pink action; anything the visitor hovers,
-   chooses or completes lights up with the lit tokens (pink edge, dark pink fill, pink label, pink progress). */
-
+/* Shared controls use the generated tokens with Discover colours applied on screen below. */
 /* globals.css (pre-redesign) colours every heading plum. Inside a themed page headings take the theme's text colour instead.
    Scoped to [data-theme], so pages that have not been redesigned yet are unaffected. */
 [data-theme] :is(h1, h2, h3, h4) { color: inherit; }
@@ -173,7 +169,7 @@ fieldset.sf-fieldset legend { font: 600 0.9375rem/1.25rem var(--font-text); marg
 
 /* Age check */
 .sf-age { max-width: 400px; padding: var(--space-6) var(--space-5) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); text-align: left; }
-.sf-age .mark { font: 800 2.75rem/.95 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; color: var(--text); }
+.sf-age .mark { margin: 0; font: 800 2rem/1.15 var(--font-display); letter-spacing: -.035em; color: var(--text); }
 
 /* Loading screen (LoadingScreen in app/logo.tsx), "Pour": the logo's O on black, dim, filling with pink like a drink being
    poured: the level rises for 1.9s with a wave on top, holds, drains, and pours again (2.8s a round). .sf-nav-loading covers
@@ -185,25 +181,12 @@ fieldset.sf-fieldset legend { font: 600 0.9375rem/1.25rem var(--font-text); marg
 .sf-pour-level { animation: sf-pour-level 2.8s cubic-bezier(.5, 0, .3, 1) infinite; }
 @keyframes sf-pour-wave { to { transform: translateX(-440px); } }
 @keyframes sf-pour-level { 0% { transform: translateY(900px); } 68%, 84% { transform: translateY(-70px); } 100% { transform: translateY(900px); } }
-/* Once-per-visit intro (app/layout.tsx): hidden unless the inline script put .sf-intro-on on <html>. Holds while one
-   pour fills the O (2.05s), then the screen closes into a circle in the middle and is gone (~2.8s); it never
-   takes clicks, so the page works underneath. */
-/* Its own colours (the Black Tie values): it sits outside any [data-theme] root, so pages and scripts that look up the
-   first [data-theme] element still find the page. */
-.sf-intro { --bg: #0a0a0b; --lit: #ff2d87; display: none; }
-.sf-intro-on .sf-intro { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg); pointer-events: none; clip-path: circle(150% at 50% 46%); animation: sf-intro-out .75s cubic-bezier(.7, 0, .2, 1) 2.05s forwards; }
-@keyframes sf-intro-out { to { clip-path: circle(0% at 50% 46%); visibility: hidden; } }
-@keyframes sf-intro-fade { to { opacity: 0; visibility: hidden; } }
-/* One pour lasts as long as the intro, so its loader stops after it is gone instead of animating unseen. */
-.sf-intro .sf-pour-level { animation-iteration-count: 1; }
-.sf-intro .sf-pour-wave { animation-iteration-count: 4; }
 .sf-nav-loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); animation: sf-nav-in .2s ease .15s both; }
 @keyframes sf-nav-in { from { opacity: 0; } to { opacity: 1; } }
 .sf-nav-loading--now { animation: none; }
 .sf-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (prefers-reduced-motion: reduce) {
   .sf-nav-loading { animation: none; }
-  .sf-intro-on .sf-intro { clip-path: none; animation-name: sf-intro-fade; }
 }
 
 /* Done moment (BT8): a list made, a recipe finished, the launch list joined. One short pink glow, then rest. */
@@ -227,13 +210,28 @@ fieldset.sf-fieldset legend { font: 600 0.9375rem/1.25rem var(--font-text); marg
   .sf-glow-once { animation: none; }
 }
 
-/* Light-bringer card (BT4): a black and white photo gets its colour back, and a pink line slides in along the bottom, on
-   hover, keyboard focus, or (on touch screens) while the card is in the middle of the screen (data-lit, set by
-   app/light-bringer.tsx). Under reduced motion the change is instant (see the block above). */
-.sf-lit { position: relative; }
-.sf-lit img { filter: grayscale(1) contrast(1.15) brightness(.85); transition: filter .6s ease; }
-.sf-lit:focus-visible img, .sf-lit[data-lit] img { filter: none; }
-@media (hover: hover) { .sf-lit:hover img { filter: none; } }
-.sf-lit::after { background: var(--accent); bottom: 0; content: ""; height: 3px; left: 0; pointer-events: none; position: absolute; right: 0; transform: scaleX(0); transform-origin: left; transition: transform .45s ease; }
-.sf-lit:focus-visible::after, .sf-lit[data-lit]::after { transform: scaleX(1); }
-@media (hover: hover) { .sf-lit:hover::after { transform: scaleX(1); } }
+@media screen {
+  .sf[data-theme] {
+    --bg:#101010;
+    --surface:#21201e;
+    --surface-raised:#292724;
+    --line:#393631;
+    --line-strong:#887f71;
+    --text:#fffaf1;
+    --text-muted:#c4bfb7;
+    --accent:#ffba59;
+    --accent-text:var(--accent);
+    --lit:var(--accent);
+    --lit-text:var(--accent);
+    --lit-bg:#3a2815;
+    --on-accent:#211407;
+    --radius-sm:8px;
+    --radius-md:12px;
+    --radius-lg:18px;
+    --radius-pill:24px;
+    --font-display:var(--font-text);
+  }
+  .sf[data-theme] main :is(h1,h2,h3) { text-transform:none; letter-spacing:-.035em; line-height:1.15; }
+  .sf[data-theme] main :is(input,button,select) { accent-color:var(--accent); }
+  .sf[data-theme] main button[aria-pressed=true]:not(:has(*)) { background:var(--accent); color:var(--on-accent); }
+}

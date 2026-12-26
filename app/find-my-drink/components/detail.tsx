@@ -1,3 +1,4 @@
+import { Save } from './save'
 import { ListingPending } from './pending-overlay'
 import Link from 'next/link'
 import Description from './description'
@@ -10,10 +11,13 @@ import RecipeImage from './recipe-image'
 import { ArrowLeftIcon } from '../../icons'
 import { metricIngredients } from '../metric'
 import { Unavailable } from './states'
+import credits from '../photo-credits.json'
 import styles from '../finder.module.css'
 
+type PhotoCredit = { title: string; author: string; licence: string; licenceUrl: string; page: string; shows?: string }
+
 export function DetailUnavailable() {
-  return <Shell>
+  return <Shell current="recipes">
     <div className={styles.detailBody}>
       <Link href="/find-my-drink" className={styles.backLink}><ArrowLeftIcon size={18} />All ways to find a drink</Link>
       <Unavailable />
@@ -22,9 +26,9 @@ export function DetailUnavailable() {
 }
 
 export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
-  // The stored original image is preferred when present; otherwise the
-  // hand-authored SVG fallback renders decoratively.
   const resultsHref = safeResultsHref(returnTo)
+  // Licensed photos must name the photographer and the licence.
+  const photo = (credits as Record<string, PhotoCredit>)[recipe.id]
   // Metric display lines: each source line rewritten metric-first where it can be safely converted; stored quantities are never rewritten.
   const metric = metricIngredients(recipe.ingredients)
   const allergens = recipe.allergens === null ? 'not specified' : recipe.allergens.length > 0 ? recipe.allergens.join(', ') : 'none listed'
@@ -40,7 +44,7 @@ export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRo
   if (recipe.prepTimeMin !== null) specs.push({ label: 'Prep', value: `${recipe.prepTimeMin} min` })
   if (recipe.abv !== null) specs.push({ label: 'ABV', value: `${String(recipe.abv)}%` })
   specs.push({ label: 'Allergens', value: allergens }, { label: 'Caffeine', value: caffeine })
-  return <Shell>
+  return <Shell current="recipes">
     <div className={styles.detailBody}>
       <article className={styles.detailPage}>
         <Link href={resultsHref} className={styles.backLink}><ArrowLeftIcon size={18} />Back to results<ListingPending /></Link>
@@ -54,7 +58,7 @@ export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRo
               <span className={styles.srOnly}>{spec.label}: {spec.value}</span>
             </li>)}
           </ul>
-          <div className={styles.detailJumps}><StartButton hasSteps={recipe.preparation.length > 0} /><a href="#ingredients" className={styles.filter}>Ingredients</a></div>
+          <div className={styles.detailJumps}><StartButton hasSteps={recipe.preparation.length > 0} /><Save id={'recipe:' + recipe.id} name={recipe.name} /><a href="#ingredients" className={styles.filter}>Ingredients</a></div>
         </div>
         <section className={styles.makeSection} aria-labelledby="making-title">
           <h2 id="making-title" className={styles.srOnly}>Make it</h2>
@@ -64,6 +68,7 @@ export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRo
         <details className={styles.sourceContext}>
           <summary>Source &amp; recipe context</summary>
           <p>Source: <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">{recipe.sourceName}</a>.</p>
+          {photo && <p>Photo{photo.shows ? ` (${photo.shows})` : ''}: <a href={photo.page} target="_blank" rel="noreferrer">{photo.author}</a>, <a href={photo.licenceUrl} target="_blank" rel="noreferrer">{photo.licence}</a>, cropped.</p>}
           <p>Allergens and caffeine may not be listed.</p>
         </details>
         {related !== null && related.length > 0 && <section className={styles.related} aria-labelledby="related-title">

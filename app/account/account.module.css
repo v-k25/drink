@@ -3,7 +3,7 @@
 .stage { display: grid; align-content: start; justify-items: start; max-width: 1272px; margin: 0 auto; padding: clamp(32px, 8vw, 96px) 16px; }
 .stage:focus { outline: none; }
 .panel { display: grid; align-content: start; gap: 20px; width: 100%; max-width: 26rem; }
-.title { margin: 0; color: var(--text); font: 800 min(2.25rem, 9vw)/1.05 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; overflow-wrap: anywhere; }
+.title { margin: 0; color: var(--text); font: 800 min(2.25rem, 9vw)/1.05 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; }
 .copy { margin: 0; color: var(--text-muted); font: 500 1.0625rem/1.5rem var(--font-text); overflow-wrap: anywhere; }
 .copy b { color: var(--text); font-weight: 700; }
 .form { display: grid; align-content: start; gap: 16px; }
@@ -22,3 +22,6 @@
 @media (hover: hover) { .switch a:hover { text-decoration-color: var(--lit); } }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .actions form { display: contents; }
+.alert { border-radius: var(--radius-md); }
+.prefix { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.phone :global(.sf-input) { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }

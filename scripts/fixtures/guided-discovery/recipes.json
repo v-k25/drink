@@ -1006,8 +1006,8 @@
     "id": "dn-mimosa",
     "name": "Mimosa",
     "description": "Chilled orange juice and champagne make a light sparkling pour for a flute.",
-    "category": "Champagne",
-    "baseSpirit": "champagne",
+    "category": "Wine",
+    "baseSpirit": "wine",
     "alcoholType": "cocktail",
     "ingredients": [
       "0.89 oz. Champagne",
@@ -3026,5 +3026,1843 @@
     "contentOrigin": "allcheers_original_from_facts",
     "imageUrl": "https://mindfulmocktail.com/wp-content/uploads/2020/06/strawberry-watermelon-mocktail.jpg",
     "imageAlt": "Watermelon Strawberry Mocktail"
+  },
+  {
+    "id": "od-basil-smash",
+    "name": "Basil Smash",
+    "description": "Gin and lemon shaken with a handful of fresh basil.",
+    "category": "Gin",
+    "baseSpirit": "gin",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "50 ml Gin",
+      "20 ml Lemon juice",
+      "10 ml Sugar syrup",
+      "1 bunch Basil leaves"
+    ],
+    "preparation": [
+      "Put the basil, lemon juice and sugar syrup in a shaker.",
+      "Add the gin and fill with ice.",
+      "Shake hard so the basil breaks up.",
+      "Strain into a glass of fresh ice and add a basil leaf."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "50 ml Gin",
+        "name": "Gin",
+        "unit": "ml",
+        "amount": "50"
+      },
+      {
+        "raw": "20 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "20"
+      },
+      {
+        "raw": "10 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "10"
+      },
+      {
+        "raw": "1 bunch Basil leaves",
+        "name": "Basil leaves",
+        "unit": "bunch",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": null,
+    "garnish": "Basil leaf",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/basil-smash.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-bees-knees",
+    "name": "Bee’s Knees",
+    "description": "Gin, lemon and honey, shaken cold.",
+    "category": "Gin",
+    "baseSpirit": "gin",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "40 ml Dry gin",
+      "10 ml Lemon juice",
+      "15 ml Honey"
+    ],
+    "preparation": [
+      "Stir the honey into the gin in a shaker until it loosens.",
+      "Add the lemon juice and ice, then shake until cold.",
+      "Strain through a fine sieve into a cocktail glass."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "40 ml Dry gin",
+        "name": "Dry gin",
+        "unit": "ml",
+        "amount": "40"
+      },
+      {
+        "raw": "10 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "10"
+      },
+      {
+        "raw": "15 ml Honey",
+        "name": "Honey",
+        "unit": "ml",
+        "amount": "15"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Cocktail glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/bees-knees.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-gimlet",
+    "name": "Gimlet",
+    "description": "Gin and fresh lime with a little sugar.",
+    "category": "Gin",
+    "baseSpirit": "gin",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Gin",
+      "15 ml Sugar syrup",
+      "15 ml Fresh lime juice"
+    ],
+    "preparation": [
+      "Fill a mixing glass with ice.",
+      "Add the gin, sugar syrup and lime juice, and stir until very cold.",
+      "Strain into a chilled cocktail glass and add the lime wedge."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Gin",
+        "name": "Gin",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "15 ml Fresh lime juice",
+        "name": "Fresh lime juice",
+        "unit": "ml",
+        "amount": "15"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "stir",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Cocktail glass",
+    "garnish": "Lime wedge",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/gimlet.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-gin-fizz-with-pomegranate",
+    "name": "Pomegranate Gin Fizz",
+    "description": "Gin, lemon and soda over pomegranate seeds.",
+    "category": "Gin",
+    "baseSpirit": "gin",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "50 ml Gin",
+      "120 ml Chilled soda water",
+      "40 ml Lemon juice",
+      "1 tablespoon Sugar",
+      "1.5 tablespoons Pomegranate seeds"
+    ],
+    "preparation": [
+      "Stir the sugar into the lemon juice in a large wine glass until it dissolves.",
+      "Add the pomegranate seeds and gin.",
+      "Fill the glass with ice and top up with the soda water.",
+      "Add the rosemary."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "50 ml Gin",
+        "name": "Gin",
+        "unit": "ml",
+        "amount": "50"
+      },
+      {
+        "raw": "120 ml Chilled soda water",
+        "name": "Chilled soda water",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "40 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "40"
+      },
+      {
+        "raw": "1 tablespoon Sugar",
+        "name": "Sugar",
+        "unit": "tablespoon",
+        "amount": "1"
+      },
+      {
+        "raw": "1.5 tablespoons Pomegranate seeds",
+        "name": "Pomegranate seeds",
+        "unit": "tablespoons",
+        "amount": "1.5"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Wine glass",
+    "garnish": "Rosemary sprig",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/gin-fizz-with-pomegranate.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-caipiroska",
+    "name": "Caipiroska",
+    "description": "Vodka with crushed lime and sugar.",
+    "category": "Vodka",
+    "baseSpirit": "vodka",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Vodka",
+      "1 tablespoon Sugar",
+      "1 Lime, cut into quarters"
+    ],
+    "preparation": [
+      "Press the lime quarters with the sugar to get the juice out. Don’t grind the skin; it turns bitter.",
+      "Add the vodka and cracked ice.",
+      "Shake briefly and pour everything into a glass."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Vodka",
+        "name": "Vodka",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "1 tablespoon Sugar",
+        "name": "Sugar",
+        "unit": "tablespoon",
+        "amount": "1"
+      },
+      {
+        "raw": "1 Lime, cut into quarters",
+        "name": "Lime, cut into quarters",
+        "unit": null,
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Cracked ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": null,
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/caipiroska.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-moscow-mule-simple",
+    "name": "Simple Moscow Mule",
+    "description": "Vodka, lime and lemon topped with ginger ale.",
+    "category": "Vodka",
+    "baseSpirit": "vodka",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Vodka",
+      "20 ml Lime juice",
+      "40 ml Lemon juice",
+      "180 ml Ginger ale, to taste"
+    ],
+    "preparation": [
+      "Put several ice cubes in a mug or tall glass.",
+      "Add the lime juice, lemon juice and vodka.",
+      "Top up with ginger ale and add the mint leaf."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Vodka",
+        "name": "Vodka",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "20 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "20"
+      },
+      {
+        "raw": "40 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "40"
+      },
+      {
+        "raw": "180 ml Ginger ale, to taste",
+        "name": "Ginger ale, to taste",
+        "unit": "ml",
+        "amount": "180"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice cubes",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Copper mug or tall glass",
+    "garnish": "Mint leaf",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/moscow-mule-simple.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-bloody-mary",
+    "name": "Bloody Mary",
+    "description": "Vodka and tomato juice with lemon, pepper and hot sauce.",
+    "category": "Vodka",
+    "baseSpirit": "vodka",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Vodka",
+      "120 ml Tomato juice",
+      "1 wedge Lemon",
+      "1 wedge Lime",
+      "2 dashes Tabasco",
+      "2 dashes Worcestershire sauce",
+      "1 pinch Celery salt",
+      "1 pinch Black pepper",
+      "1 pinch Smoked paprika",
+      "2 teaspoons Horseradish (optional)"
+    ],
+    "preparation": [
+      "Rub the glass rim with lemon and dip it in celery salt. Fill the glass with ice.",
+      "Squeeze the lemon and lime wedges into a shaker and drop them in.",
+      "Add everything else with ice and shake gently.",
+      "Strain into the glass."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Vodka",
+        "name": "Vodka",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "120 ml Tomato juice",
+        "name": "Tomato juice",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "1 wedge Lemon",
+        "name": "Lemon",
+        "unit": "wedge",
+        "amount": "1"
+      },
+      {
+        "raw": "1 wedge Lime",
+        "name": "Lime",
+        "unit": "wedge",
+        "amount": "1"
+      },
+      {
+        "raw": "2 dashes Tabasco",
+        "name": "Tabasco",
+        "unit": "dashes",
+        "amount": "2"
+      },
+      {
+        "raw": "2 dashes Worcestershire sauce",
+        "name": "Worcestershire sauce",
+        "unit": "dashes",
+        "amount": "2"
+      },
+      {
+        "raw": "1 pinch Celery salt",
+        "name": "Celery salt",
+        "unit": "pinch",
+        "amount": "1"
+      },
+      {
+        "raw": "1 pinch Black pepper",
+        "name": "Black pepper",
+        "unit": "pinch",
+        "amount": "1"
+      },
+      {
+        "raw": "1 pinch Smoked paprika",
+        "name": "Smoked paprika",
+        "unit": "pinch",
+        "amount": "1"
+      },
+      {
+        "raw": "2 teaspoons Horseradish (optional)",
+        "name": "Horseradish (optional)",
+        "unit": "teaspoons",
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": [
+      "celery",
+      "fish"
+    ],
+    "hasCaffeine": null,
+    "glassware": "Tall glass",
+    "garnish": "Celery stick (optional)",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/bloody-mary.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-mango-daiquiri",
+    "name": "Mango Daiquiri",
+    "description": "White rum blended with ripe mango and lime.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "45 ml White rum",
+      "25 ml Lime juice",
+      "15 ml Sugar syrup",
+      "1 Small ripe mango, chopped"
+    ],
+    "preparation": [
+      "Put a small scoop of ice in a blender.",
+      "Add the rum, lime juice, sugar syrup and mango.",
+      "Blend for about 30 seconds and pour into a cocktail glass."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "45 ml White rum",
+        "name": "White rum",
+        "unit": "ml",
+        "amount": "45"
+      },
+      {
+        "raw": "25 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "25"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "1 Small ripe mango, chopped",
+        "name": "Small ripe mango, chopped",
+        "unit": null,
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "blend",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Cocktail glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/mango-daiquiri.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-miami-vice",
+    "name": "Miami Vice",
+    "description": "Half strawberry daiquiri, half piña colada, in one glass.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Rum",
+      "60 ml Pineapple juice",
+      "60 ml Coconut cream",
+      "1 cup Strawberries",
+      "15 ml Sugar syrup",
+      "30 ml Lime juice"
+    ],
+    "preparation": [
+      "Blend the strawberries, lime juice, sugar syrup, half the rum and a cup of ice. Pour into the glass.",
+      "Rinse the blender.",
+      "Blend the pineapple juice, coconut cream, the rest of the rum and another cup of ice.",
+      "Pour it slowly over the strawberry layer."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Rum",
+        "name": "Rum",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "60 ml Pineapple juice",
+        "name": "Pineapple juice",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "60 ml Coconut cream",
+        "name": "Coconut cream",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "1 cup Strawberries",
+        "name": "Strawberries",
+        "unit": "cup",
+        "amount": "1"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "30 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "30"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "blend",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Tall glass",
+    "garnish": "Pineapple slice (optional)",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/miami-vice.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-painkiller",
+    "name": "Painkiller",
+    "description": "Dark rum with pineapple, orange and coconut.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Dark rum",
+      "120 ml Pineapple juice",
+      "30 ml Fresh orange juice",
+      "30 ml Cream of coconut",
+      "1 pinch Grated nutmeg"
+    ],
+    "preparation": [
+      "Shake the rum, pineapple juice, orange juice and cream of coconut briefly with ice.",
+      "Strain over crushed ice.",
+      "Grate the nutmeg on top and add the pineapple wedge."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Dark rum",
+        "name": "Dark rum",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "120 ml Pineapple juice",
+        "name": "Pineapple juice",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "30 ml Fresh orange juice",
+        "name": "Fresh orange juice",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "30 ml Cream of coconut",
+        "name": "Cream of coconut",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "1 pinch Grated nutmeg",
+        "name": "Grated nutmeg",
+        "unit": "pinch",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Crushed ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Tall glass",
+    "garnish": "Pineapple wedge",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/painkiller.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-planters-punch",
+    "name": "Planter’s Punch",
+    "description": "Dark rum, lime and grenadine with a splash of soda.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "50 ml Dark rum",
+      "30 ml Lime juice",
+      "10 ml Grenadine",
+      "15 ml Sugar syrup",
+      "1 splash Soda water",
+      "2 dashes Angostura bitters"
+    ],
+    "preparation": [
+      "Shake the rum, lime juice, grenadine and sugar syrup with ice.",
+      "Strain into a tall glass of fresh ice.",
+      "Top with soda and stir gently.",
+      "Add the bitters and the orange slice."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "50 ml Dark rum",
+        "name": "Dark rum",
+        "unit": "ml",
+        "amount": "50"
+      },
+      {
+        "raw": "30 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "10 ml Grenadine",
+        "name": "Grenadine",
+        "unit": "ml",
+        "amount": "10"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "1 splash Soda water",
+        "name": "Soda water",
+        "unit": "splash",
+        "amount": "1"
+      },
+      {
+        "raw": "2 dashes Angostura bitters",
+        "name": "Angostura bitters",
+        "unit": "dashes",
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Highball glass",
+    "garnish": "Orange slice",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/planters-punch.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-bees-kiss",
+    "name": "Bee’s Kiss",
+    "description": "White rum, cream and honey, with nutmeg on top.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "40 ml White rum",
+      "30 ml Fresh cream",
+      "2 teaspoons Honey",
+      "1 pinch Grated nutmeg"
+    ],
+    "preparation": [
+      "Stir the honey into the rum in a shaker until it loosens.",
+      "Add the cream and ice, and shake until cold.",
+      "Strain into a cocktail glass and grate the nutmeg on top."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "40 ml White rum",
+        "name": "White rum",
+        "unit": "ml",
+        "amount": "40"
+      },
+      {
+        "raw": "30 ml Fresh cream",
+        "name": "Fresh cream",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "2 teaspoons Honey",
+        "name": "Honey",
+        "unit": "teaspoons",
+        "amount": "2"
+      },
+      {
+        "raw": "1 pinch Grated nutmeg",
+        "name": "Grated nutmeg",
+        "unit": "pinch",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": [
+      "milk"
+    ],
+    "hasCaffeine": null,
+    "glassware": "Cocktail glass",
+    "garnish": "Grated nutmeg",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/bees-kiss.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-kokum-stings",
+    "name": "Kokum Sting",
+    "description": "Rum with kokum, lime, ginger and curry leaves.",
+    "category": "Rum",
+    "baseSpirit": "rum",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "45 ml Rum",
+      "20 ml Kokum syrup",
+      "20 ml Lime juice",
+      "2 teaspoons Sugar",
+      "4 Curry leaves",
+      "1 slice Fresh ginger"
+    ],
+    "preparation": [
+      "Crush the ginger in a shaker and add the curry leaves, lightly torn.",
+      "Add the rum, kokum syrup, lime juice, sugar and ice. Shake well.",
+      "Strain over ice in a short glass and add a curry leaf."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "45 ml Rum",
+        "name": "Rum",
+        "unit": "ml",
+        "amount": "45"
+      },
+      {
+        "raw": "20 ml Kokum syrup",
+        "name": "Kokum syrup",
+        "unit": "ml",
+        "amount": "20"
+      },
+      {
+        "raw": "20 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "20"
+      },
+      {
+        "raw": "2 teaspoons Sugar",
+        "name": "Sugar",
+        "unit": "teaspoons",
+        "amount": "2"
+      },
+      {
+        "raw": "4 Curry leaves",
+        "name": "Curry leaves",
+        "unit": null,
+        "amount": "4"
+      },
+      {
+        "raw": "1 slice Fresh ginger",
+        "name": "Fresh ginger",
+        "unit": "slice",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Old-fashioned glass",
+    "garnish": "Curry leaf",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/kokum-stings.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-whiskey-smash",
+    "name": "Whiskey Smash",
+    "description": "Bourbon shaken with lemon and mint.",
+    "category": "Whisky",
+    "baseSpirit": "whisky",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "50 ml Bourbon",
+      "22.5 ml Lemon juice",
+      "22.5 ml Sugar syrup",
+      "8 Mint leaves"
+    ],
+    "preparation": [
+      "Put everything in a shaker and fill it with ice.",
+      "Shake well.",
+      "Strain through a fine sieve over fresh ice.",
+      "Clap the mint sprig between your hands and add it."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "50 ml Bourbon",
+        "name": "Bourbon",
+        "unit": "ml",
+        "amount": "50"
+      },
+      {
+        "raw": "22.5 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "22.5"
+      },
+      {
+        "raw": "22.5 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "22.5"
+      },
+      {
+        "raw": "8 Mint leaves",
+        "name": "Mint leaves",
+        "unit": null,
+        "amount": "8"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice cubes",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Old-fashioned glass",
+    "garnish": "Mint sprig",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/whiskey-smash.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-maple-bourbon-smash",
+    "name": "Maple Bourbon Smash",
+    "description": "Bourbon, lemon and maple syrup over one big cube.",
+    "category": "Whisky",
+    "baseSpirit": "whisky",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Bourbon",
+      "30 ml Maple syrup",
+      "30 ml Fresh lemon juice"
+    ],
+    "preparation": [
+      "Stir the bourbon, maple syrup and lemon juice with ice for about 20 seconds.",
+      "Strain over a large ice cube.",
+      "Add the lemon twist."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Bourbon",
+        "name": "Bourbon",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "30 ml Maple syrup",
+        "name": "Maple syrup",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "30 ml Fresh lemon juice",
+        "name": "Fresh lemon juice",
+        "unit": "ml",
+        "amount": "30"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "stir",
+    "prepTimeMin": null,
+    "iceType": "One large ice cube",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Old-fashioned glass",
+    "garnish": "Lemon twist",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/maple-bourbon-smash.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-old-fashioned",
+    "name": "Old Fashioned",
+    "description": "Whisky with a little sugar and bitters.",
+    "category": "Whisky",
+    "baseSpirit": "whisky",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Whisky",
+      "1.5 teaspoons Sugar syrup",
+      "4 dashes Bitters"
+    ],
+    "preparation": [
+      "Put a large ice cube in a short glass.",
+      "Add the sugar syrup and bitters, then the whisky.",
+      "Stir gently until cold."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Whisky",
+        "name": "Whisky",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "1.5 teaspoons Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "teaspoons",
+        "amount": "1.5"
+      },
+      {
+        "raw": "4 dashes Bitters",
+        "name": "Bitters",
+        "unit": "dashes",
+        "amount": "4"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "stir",
+    "prepTimeMin": null,
+    "iceType": "One large ice cube",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Old-fashioned glass",
+    "garnish": "Orange peel (optional)",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/old-fashioned.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-irish-coffee",
+    "name": "Irish Coffee",
+    "description": "Hot coffee and Irish whiskey under soft cream.",
+    "category": "Whisky",
+    "baseSpirit": "whisky",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "45 ml Irish whiskey",
+      "120 ml Hot fresh coffee",
+      "15 ml Sugar syrup",
+      "2 tablespoons Heavy cream"
+    ],
+    "preparation": [
+      "Whip the cream until thick but still pourable.",
+      "Warm the glass with hot water, then empty it.",
+      "Stir the whiskey, sugar syrup and hot coffee together in the glass.",
+      "Spoon the cream gently on top."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "45 ml Irish whiskey",
+        "name": "Irish whiskey",
+        "unit": "ml",
+        "amount": "45"
+      },
+      {
+        "raw": "120 ml Hot fresh coffee",
+        "name": "Hot fresh coffee",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "2 tablespoons Heavy cream",
+        "name": "Heavy cream",
+        "unit": "tablespoons",
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "hot",
+    "prepTimeMin": null,
+    "iceType": null,
+    "allergens": [
+      "milk"
+    ],
+    "hasCaffeine": true,
+    "glassware": "Heatproof glass or mug",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/irish-coffee.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-tequila-sunrise",
+    "name": "Tequila Sunrise",
+    "description": "Tequila and orange juice with grenadine sinking through.",
+    "category": "Tequila",
+    "baseSpirit": "tequila",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Tequila",
+      "120 ml Orange juice",
+      "1.5 teaspoons Grenadine"
+    ],
+    "preparation": [
+      "Fill a tall glass with ice.",
+      "Add the tequila, then the orange juice.",
+      "Pour the grenadine in slowly and let it sink. Don’t stir."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Tequila",
+        "name": "Tequila",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "120 ml Orange juice",
+        "name": "Orange juice",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "1.5 teaspoons Grenadine",
+        "name": "Grenadine",
+        "unit": "teaspoons",
+        "amount": "1.5"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice cubes",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Highball glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/tequila-sunrise.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-batanga",
+    "name": "Batanga",
+    "description": "Tequila, cola and lime with a salted rim.",
+    "category": "Tequila",
+    "baseSpirit": "tequila",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "45 ml Tequila",
+      "15 ml Fresh lime juice",
+      "120 ml Cola",
+      "1 pinch Salt, for the rim"
+    ],
+    "preparation": [
+      "Salt the rim of a tall glass and fill it with ice.",
+      "Add the lime juice and tequila.",
+      "Top with cola, stir gently and add the lime wedge."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "45 ml Tequila",
+        "name": "Tequila",
+        "unit": "ml",
+        "amount": "45"
+      },
+      {
+        "raw": "15 ml Fresh lime juice",
+        "name": "Fresh lime juice",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "120 ml Cola",
+        "name": "Cola",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "1 pinch Salt, for the rim",
+        "name": "Salt, for the rim",
+        "unit": "pinch",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": true,
+    "glassware": "Highball glass",
+    "garnish": "Lime wedge",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/batanga.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-ranch-water",
+    "name": "Ranch Water",
+    "description": "Tequila, lime and sparkling water. Nothing sweet.",
+    "category": "Tequila",
+    "baseSpirit": "tequila",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Tequila",
+      "22.5 ml Fresh lime juice",
+      "120 ml Chilled sparkling water"
+    ],
+    "preparation": [
+      "Fill a tall glass with ice.",
+      "Add the tequila and lime juice.",
+      "Top with sparkling water, stir gently and add the lime wedge."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Tequila",
+        "name": "Tequila",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "22.5 ml Fresh lime juice",
+        "name": "Fresh lime juice",
+        "unit": "ml",
+        "amount": "22.5"
+      },
+      {
+        "raw": "120 ml Chilled sparkling water",
+        "name": "Chilled sparkling water",
+        "unit": "ml",
+        "amount": "120"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Highball glass",
+    "garnish": "Lime wedge",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/ranch-water.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-spicy-tamarind-margarita",
+    "name": "Spicy Tamarind Margarita",
+    "description": "Tequila with imli, lime and chilli.",
+    "category": "Tequila",
+    "baseSpirit": "tequila",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Tequila",
+      "30 ml Tamarind paste",
+      "30 ml Lime juice",
+      "15 ml Sugar syrup",
+      "0.25 teaspoon Chilli powder",
+      "1 tablespoon Salt, for the rim"
+    ],
+    "preparation": [
+      "Run a lime slice around the rim and dip it in salt.",
+      "Shake the tequila, tamarind paste, lime juice, sugar syrup and chilli powder with ice for 15 to 20 seconds.",
+      "Strain into the glass over fresh ice and add the lime slice."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Tequila",
+        "name": "Tequila",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "30 ml Tamarind paste",
+        "name": "Tamarind paste",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "30 ml Lime juice",
+        "name": "Lime juice",
+        "unit": "ml",
+        "amount": "30"
+      },
+      {
+        "raw": "15 ml Sugar syrup",
+        "name": "Sugar syrup",
+        "unit": "ml",
+        "amount": "15"
+      },
+      {
+        "raw": "0.25 teaspoon Chilli powder",
+        "name": "Chilli powder",
+        "unit": "teaspoon",
+        "amount": "0.25"
+      },
+      {
+        "raw": "1 tablespoon Salt, for the rim",
+        "name": "Salt, for the rim",
+        "unit": "tablespoon",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "shake",
+    "prepTimeMin": null,
+    "iceType": "Ice cubes",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": null,
+    "garnish": "Lime slice",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/spicy-tamarind-margarita.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-brandy-sour",
+    "name": "Brandy Sour",
+    "description": "Brandy with lemon and bitters. Dry, not sweet.",
+    "category": "Brandy",
+    "baseSpirit": "brandy",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Brandy",
+      "10 ml Lemon juice",
+      "2 dashes Angostura bitters"
+    ],
+    "preparation": [
+      "Stir the brandy, lemon juice and bitters with ice.",
+      "Strain into a glass of fresh ice."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Brandy",
+        "name": "Brandy",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "10 ml Lemon juice",
+        "name": "Lemon juice",
+        "unit": "ml",
+        "amount": "10"
+      },
+      {
+        "raw": "2 dashes Angostura bitters",
+        "name": "Angostura bitters",
+        "unit": "dashes",
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "stir",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Highball glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/brandy-sour.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-kalimotxo",
+    "name": "Kalimotxo",
+    "description": "Equal parts red wine and cola over ice.",
+    "category": "Wine",
+    "baseSpirit": "wine",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "120 ml Red wine",
+      "120 ml Cola"
+    ],
+    "preparation": [
+      "Fill a tall glass with ice.",
+      "Pour in the red wine, then the cola.",
+      "Squeeze in the lemon or lime wedge and stir."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "120 ml Red wine",
+        "name": "Red wine",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "120 ml Cola",
+        "name": "Cola",
+        "unit": "ml",
+        "amount": "120"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": true,
+    "glassware": "Tall glass",
+    "garnish": "Lemon or lime wedge",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/kalimotxo.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-mulled-wine",
+    "name": "Mulled Wine",
+    "description": "Red wine warmed with cinnamon and orange.",
+    "category": "Wine",
+    "baseSpirit": "wine",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "1 bottle Red wine",
+      "1 Orange, sliced",
+      "4 sticks Cinnamon",
+      "0.25 cup Sugar"
+    ],
+    "preparation": [
+      "Put everything in a large pan over medium heat.",
+      "Stir until the sugar dissolves.",
+      "As soon as it starts to bubble, turn the heat down low.",
+      "Keep it warm for 20 minutes, then serve hot."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "1 bottle Red wine",
+        "name": "Red wine",
+        "unit": "bottle",
+        "amount": "1"
+      },
+      {
+        "raw": "1 Orange, sliced",
+        "name": "Orange, sliced",
+        "unit": null,
+        "amount": "1"
+      },
+      {
+        "raw": "4 sticks Cinnamon",
+        "name": "Cinnamon",
+        "unit": "sticks",
+        "amount": "4"
+      },
+      {
+        "raw": "0.25 cup Sugar",
+        "name": "Sugar",
+        "unit": "cup",
+        "amount": "0.25"
+      }
+    ],
+    "recipeYield": "1 bottle of wine, to share",
+    "servings": null,
+    "preparationMethod": "hot",
+    "prepTimeMin": null,
+    "iceType": null,
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Heatproof glass or mug",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/mulled-wine.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-clericot",
+    "name": "Clericot",
+    "description": "White wine, orange juice and cut fruit in a jug.",
+    "category": "Wine",
+    "baseSpirit": "wine",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "500 ml Dry white wine",
+      "200 ml Lemon soda",
+      "1 cup Orange juice",
+      "2 cups Mixed fruit, chopped"
+    ],
+    "preparation": [
+      "Cut the fruit into bite-size pieces. Orange, kiwi, apple and pineapple all work.",
+      "Put it in a large jug.",
+      "Add the orange juice, lemon soda and wine.",
+      "Add plenty of ice and serve."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "500 ml Dry white wine",
+        "name": "Dry white wine",
+        "unit": "ml",
+        "amount": "500"
+      },
+      {
+        "raw": "200 ml Lemon soda",
+        "name": "Lemon soda",
+        "unit": "ml",
+        "amount": "200"
+      },
+      {
+        "raw": "1 cup Orange juice",
+        "name": "Orange juice",
+        "unit": "cup",
+        "amount": "1"
+      },
+      {
+        "raw": "2 cups Mixed fruit, chopped",
+        "name": "Mixed fruit, chopped",
+        "unit": "cups",
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 jug, to share",
+    "servings": null,
+    "preparationMethod": "batch",
+    "prepTimeMin": null,
+    "iceType": "Ice",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Jug",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/clericot.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-hugo",
+    "name": "Hugo",
+    "description": "Sparkling wine with elderflower, mint and soda.",
+    "category": "Wine",
+    "baseSpirit": "wine",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "100 ml Sparkling wine",
+      "25 ml Elderflower syrup",
+      "50 ml Soda water",
+      "2 Mint leaves"
+    ],
+    "preparation": [
+      "Press the mint lightly and put it in a wine glass with ice.",
+      "Add the elderflower syrup, sparkling wine and soda water.",
+      "Stir gently and add the lime slice."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "100 ml Sparkling wine",
+        "name": "Sparkling wine",
+        "unit": "ml",
+        "amount": "100"
+      },
+      {
+        "raw": "25 ml Elderflower syrup",
+        "name": "Elderflower syrup",
+        "unit": "ml",
+        "amount": "25"
+      },
+      {
+        "raw": "50 ml Soda water",
+        "name": "Soda water",
+        "unit": "ml",
+        "amount": "50"
+      },
+      {
+        "raw": "2 Mint leaves",
+        "name": "Mint leaves",
+        "unit": null,
+        "amount": "2"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": "Ice cubes",
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Wine glass",
+    "garnish": "Lime slice",
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/hugo.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-bellini",
+    "name": "Bellini",
+    "description": "Peach juice and sparkling wine with a little raspberry.",
+    "category": "Wine",
+    "baseSpirit": "wine",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "60 ml Peach juice",
+      "120 ml Chilled sparkling wine",
+      "15 ml Raspberry juice"
+    ],
+    "preparation": [
+      "Pour the peach juice into a flute.",
+      "Add the sparkling wine slowly and leave it for a minute.",
+      "Pour the raspberry juice on top."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "60 ml Peach juice",
+        "name": "Peach juice",
+        "unit": "ml",
+        "amount": "60"
+      },
+      {
+        "raw": "120 ml Chilled sparkling wine",
+        "name": "Chilled sparkling wine",
+        "unit": "ml",
+        "amount": "120"
+      },
+      {
+        "raw": "15 ml Raspberry juice",
+        "name": "Raspberry juice",
+        "unit": "ml",
+        "amount": "15"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": null,
+    "allergens": null,
+    "hasCaffeine": null,
+    "glassware": "Champagne flute",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/bellini.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-monaco",
+    "name": "Monaco",
+    "description": "Cold beer with lemonade and grenadine.",
+    "category": "Beer",
+    "baseSpirit": "beer",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "150 ml Cold lager",
+      "2 teaspoons Grenadine",
+      "60 ml Fizzy lemonade"
+    ],
+    "preparation": [
+      "Pour the grenadine into the glass.",
+      "Add the lemonade.",
+      "Top up slowly with the beer."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "150 ml Cold lager",
+        "name": "Cold lager",
+        "unit": "ml",
+        "amount": "150"
+      },
+      {
+        "raw": "2 teaspoons Grenadine",
+        "name": "Grenadine",
+        "unit": "teaspoons",
+        "amount": "2"
+      },
+      {
+        "raw": "60 ml Fizzy lemonade",
+        "name": "Fizzy lemonade",
+        "unit": "ml",
+        "amount": "60"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": null,
+    "allergens": [
+      "gluten"
+    ],
+    "hasCaffeine": null,
+    "glassware": "Beer glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/monaco.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
+  },
+  {
+    "id": "od-colombian-michelada",
+    "name": "Michelada",
+    "description": "Cold beer with fresh lime and a salted rim.",
+    "category": "Beer",
+    "baseSpirit": "beer",
+    "alcoholType": "cocktail",
+    "ingredients": [
+      "1 bottle Cold lager",
+      "1 Lime, halved",
+      "1 pinch Salt, for the rim"
+    ],
+    "preparation": [
+      "Wet the rim of the glass with lime and dip it in salt.",
+      "Squeeze both lime halves into the glass.",
+      "Pour in the beer."
+    ],
+    "ingredientDetails": [
+      {
+        "raw": "1 bottle Cold lager",
+        "name": "Cold lager",
+        "unit": "bottle",
+        "amount": "1"
+      },
+      {
+        "raw": "1 Lime, halved",
+        "name": "Lime, halved",
+        "unit": null,
+        "amount": "1"
+      },
+      {
+        "raw": "1 pinch Salt, for the rim",
+        "name": "Salt, for the rim",
+        "unit": "pinch",
+        "amount": "1"
+      }
+    ],
+    "recipeYield": "1 drink",
+    "servings": 1,
+    "preparationMethod": "build",
+    "prepTimeMin": null,
+    "iceType": null,
+    "allergens": [
+      "gluten"
+    ],
+    "hasCaffeine": null,
+    "glassware": "Beer glass",
+    "garnish": null,
+    "abv": null,
+    "featured": false,
+    "sourceName": "opendrinks",
+    "sourceUrl": "https://github.com/alfg/opendrinks/blob/master/src/recipes/colombian-michelada.json",
+    "sourceRetrievedAt": "2026-12-26T11:00:00+00:00",
+    "contentOrigin": "allcheers_original_from_facts",
+    "imageUrl": null,
+    "imageAlt": null
   }
 ]

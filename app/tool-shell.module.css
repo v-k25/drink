@@ -1,55 +1,46 @@
-/* Tool shell (Pre-Party R3, Black Tie BT5): header, footer, focus ring and skip link for Party Planner and Find My Drink.
-   Tokens come from app/tokens.css under data-theme="tools" (dark, Black Tie). Sizes are rem so a 200% text setting scales them. */
-/* The root fills the window in the theme's own colour, so the old body cream in globals.css never shows round a short page (the 404 in dark mode). */
-.root { display: flex; flex-direction: column; min-height: 100dvh; background: var(--bg); font-family: var(--font-text); }
-/* Main grows so the footer sits at the bottom of a short page instead of partway up the window. */
-.root > main { flex: 1 0 auto; min-width: 0; }
-
-/* globals.css still has an orange focus ring for the old pages; the tools use the design's focus token, with a gap in the page colour.
-   tabindex="-1" elements (headings and regions that receive focus by script) are left out, so their own `outline: none` rules apply;
-   otherwise Chrome draws this ring round the page heading on load. */
-.root :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bg); }
-.root :global(.skip-link) { background: var(--highlight); border-radius: 0; color: var(--on-highlight); padding: 12px 16px; }
-
-.header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(12px, 3vw, 28px); min-height: 3.75rem; padding: 0 max(16px, calc((100% - 1240px) / 2)); border-bottom: 1px solid var(--line); background: var(--bg); color: var(--text); }
-.wordmark { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--text); text-decoration: none; }
-.wordmark svg { display: block; height: 1rem; width: auto; }
-.nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(12px, 3vw, 28px); margin-inline-start: auto; min-width: 0; }
-.nav a { display: inline-flex; align-items: center; min-height: var(--target-min); color: var(--text-muted); font: 600 0.9375rem/1.25rem var(--font-text); text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .nav a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--lit); text-underline-offset: 6px; } }
-.nav a[aria-current="page"] { color: var(--text); font-weight: 800; text-decoration: underline; text-decoration-color: var(--lit); text-decoration-thickness: 3px; text-underline-offset: 8px; }
-.account { display: inline-flex; align-items: center; min-height: var(--target-min); padding: 0 14px; border: 1px solid var(--line-strong); color: var(--text); font: 700 0.875rem/1.25rem var(--font-text); text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .account:hover { border-color: var(--lit); color: var(--lit-text); } }
-/* Phones: the wordmark and tool links fill the first row, so the account link sits at the right of a second row. */
-.menu { display: none; }
-/* Phone: logo, Sign in and the menu on one row; the tool links move into the menu, the same as the home page. */
-@media (max-width: 767.98px) {
-  .header { column-gap: 8px; z-index: 6; }
-  .wordmark { margin-inline-end: auto; }
-  .nav { display: none; }
-  .menu { display: block; }
-  .menu summary { display: grid; place-items: center; width: var(--target-min); height: var(--target-min); border: 1px solid var(--line-strong); color: var(--text); cursor: pointer; list-style: none; }
-  .menu summary::-webkit-details-marker { display: none; }
-  .menu[open] summary { border-color: var(--lit); color: var(--lit-text); }
-  .menu nav { position: absolute; top: 100%; right: 0; left: 0; z-index: 1; display: grid; gap: 4px; padding: 8px 16px 20px; border-bottom: 1px solid var(--line); background: var(--bg); }
-  .menu nav a { display: flex; align-items: center; min-height: 48px; color: var(--text); font: 800 1.125rem/1.25 var(--font-display); text-decoration: none; text-transform: uppercase; }
-  .menu nav a[aria-current="page"] { color: var(--lit-text); }
-  .menu :global(.menu-scrim) { position: absolute; top: 100%; right: 0; left: 0; height: 100dvh; background: var(--scrim); }
+.root[data-theme] {
+  display:flex;
+  flex-direction:column;
+  min-height:100dvh;
+  background:radial-gradient(ellipse 90% 370px at 36% -110px,#643416,transparent),var(--bg);
 }
-
-.footer { display: grid; gap: 16px; margin-top: var(--space-7); padding: 28px max(16px, calc((100% - 1240px) / 2)) 36px; border-top: 1px solid var(--line); background: var(--bg); color: var(--text); }
-.footer nav { display: flex; flex-wrap: wrap; gap: 0 20px; font: 600 0.9375rem/1.25rem var(--font-text); }
-.footer nav a { display: inline-flex; align-items: center; min-width: var(--target-min); min-height: var(--target-min); color: var(--text); text-decoration: none; }
-@media (hover: hover) { .footer nav a:hover { text-decoration: underline; text-decoration-color: var(--lit); text-underline-offset: 4px; } }
-.footer p { margin: 0; color: var(--text-muted); font-size: 0.8125rem; line-height: 1.25rem; }
-
-@media (min-width: 768px) {
-  .header { min-height: 4.75rem; }
-  .wordmark svg { height: 1.375rem; }
-  .nav { margin-inline-start: 0; }
-  .nav + .account { margin-inline-start: auto; }
+.root > main { flex:1 0 auto; min-width:0 }
+.root :global(.skip-link) { color:var(--bg); background:var(--text) }
+.root :is(a,button,input,select,textarea,summary):focus-visible { outline:2px solid var(--focus); outline-offset:2px }
+.header { border-bottom:1px solid var(--line); color:var(--text) }
+.header a,.footer a { text-decoration:none; display:inline-flex; align-items:center; min-height:44px }
+.top,.nav,.city,.search { display:flex; align-items:center }
+.top { width:min(1160px,100% - 36px); margin:auto; padding:20px 0; gap:18px; flex-wrap:wrap }
+.wordmark svg { width:144px }
+.city { border-left:1px solid #ffffff40; padding-left:16px; gap:5px; font-size:.875rem; font-weight:800; line-height:1.3 }
+.city small { display:block; color:var(--text-muted); font-weight:500 }
+.city svg,.nav [aria-current] svg,.search button { color:var(--accent) }
+.header .saved { justify-content:center; width:44px; border-radius:50%; background:var(--accent); color:var(--bg) }
+.top > :last-child { margin-left:auto }
+.account { font-size:.875rem; font-weight:750; white-space:nowrap }
+.account:hover { color:var(--accent) }
+.search,.city + .account { margin-left:auto }
+.account + .saved { margin-left:0 }
+.search { width:36%; border-radius:14px; border:1px solid var(--line-strong); background:var(--surface) }
+.search input,.search button { background:none; border:0; min-height:44px }
+.search input { color:var(--text); flex:1; min-width:0; padding:0 12px 0 0 }
+.search input::placeholder { color:var(--text-muted); opacity:1 }
+.search button { width:46px; display:grid; place-items:center; order:-1 }
+.nav { justify-content:center; gap:32px; flex-wrap:wrap }
+.nav a { gap:8px; padding:8px 2px 14px; font-weight:700; color:var(--text-muted); border-bottom:3px solid transparent }
+.nav a[aria-current],.nav a:hover { color:var(--text); border-color:var(--accent) }
+.footer { margin-top:36px; padding:22px max(18px, (100% - 1160px)/2) 38px; border-top:1px solid var(--line); color:var(--text-muted); font-size:.875rem }
+.footer nav { display:flex; flex-wrap:wrap; gap:0 20px; color:var(--text) }
+.footer a:hover { text-decoration:underline }
+@media(max-width:850px){
+  .top { padding:12px 0; gap:10px }
+  .wordmark svg { width:clamp(90px,29vw,130px) }
+  .city { font-size:.8125rem; padding-left:9px; gap:2px }
+  .search { width:100%; order:1 }
+  .account { font-size:.8125rem; margin-left:auto }
+  .nav { gap:0; justify-content:space-around }
+  .nav a { flex-direction:column; gap:5px; line-height:1.4; font-size:.75rem; padding:6px 2px 10px }
 }
-
-@media print {
-  .header, .footer { display: none !important; }
-}
+/* One row on the narrowest phones: the pin goes before anything useful does. */
+@media(max-width:359.98px){ .top { gap:8px } .city svg { display:none } }
+@media print { .header,.footer { display:none } .root { background:white } }

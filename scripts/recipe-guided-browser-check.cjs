@@ -35,7 +35,7 @@ async function main() {
         return new Response(JSON.stringify(rows),{status:203,headers:{'content-type':'application/json','content-range':rows.length?'0-'+(rows.length-1)+'/'+rows.length:'*/0'}})
       }
       if (u.origin === 'https://ojptrukzildmkilwponx.supabase.co' && u.pathname === '/rest/v1/catalogue' && (!init.method || init.method === 'GET')) {
-        const all = require(process.env.SOCIFER_TEST_CATALOGUE).map(p=>({id:p.id,category:p.category,name:p.name,brand:p.brand,size_ml:p.sizeMl,price_paise:p.pricePaise})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
+        const all = require(process.env.SOCIFER_TEST_CATALOGUE).map(p=>({id:p.id,category:p.category,name:p.name,brand:p.brand,size_ml:p.sizeMl,price_paise:p.pricePaise,flavour:p.flavour,abv:p.abv})).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0)
         return new Response(JSON.stringify(all),{status:200,headers:{'content-type':'application/json','content-range':'0-'+(all.length-1)+'/'+all.length}})
       }
       fs.appendFileSync(process.env.SOCIFER_TEST_REJECTED,u.origin+u.pathname+' '+(init.method||'GET')+'\n')
@@ -100,6 +100,16 @@ async function main() {
     assert.equal(new URL(page.url()).searchParams.get('budget'),'u1')
     assert.equal(await title.textContent(),'Vodka')
     assert.match(await bottlesTitle.textContent(),/^\d+ vodkas under ₹1,000$/)
+    {
+      await page.getByRole('button',{name:/^Filters/}).click()
+      const vodkas=page.getByRole('dialog',{name:'Filter bottles'})
+      const clean=vodkas.locator('fieldset',{hasText:'Flavour'}).getByRole('button',{name:/^Clean/})
+      const cleanCount=Number((await clean.locator('span').textContent()).trim())
+      await clean.click()
+      assert.equal(await vodkas.locator('fieldset',{hasText:'Strength'}).count(),0,'strength is for beer only')
+      await vodkas.getByRole('button',{name:new RegExp('^Show '+cleanCount+' bottles?$')}).click()
+      assert.match(await bottlesTitle.textContent(),new RegExp('^'+cleanCount+' of \\d+ vodkas under ₹1,000$'))
+    }
     await page.getByRole('button',{name:'₹1,000–2,000',exact:true}).click()
     assert.equal(new URL(page.url()).searchParams.get('budget'),'b2')
     assert.equal(await title.textContent(),'Gin')
@@ -116,17 +126,18 @@ async function main() {
     const high=await prices()
     assert.deepEqual(high,[...high].sort((a,b)=>b-a),'price high to low')
     const total=cheap.length
-    await page.getByRole('button',{name:'Brand and size'}).click()
-    const dialog=page.getByRole('dialog',{name:'Brand and size'})
+    await page.getByRole('button',{name:/^Filters/}).click()
+    const dialog=page.getByRole('dialog',{name:'Filter bottles'})
     await dialog.waitFor()
     const brandButton=dialog.locator('fieldset',{hasText:'Brand'}).getByRole('button').first()
     const brandCount=Number((await brandButton.locator('span').textContent()).trim())
     await brandButton.click()
     await dialog.getByRole('button',{name:new RegExp('^Show '+brandCount+' bottles?$')}).click()
     assert.equal(await bottlesTitle.textContent(),brandCount+' of '+total+' gins at ₹1,000–2,000')
-    assert.match(await page.getByRole('button',{name:/^Brand and size/}).textContent(),/· 1$/)
-    await page.getByRole('button',{name:/^Brand and size/}).click()
+    assert.match(await page.getByRole('button',{name:/^Filters/}).textContent(),/· 1$/)
+    await page.getByRole('button',{name:/^Filters/}).click()
     await dialog.getByRole('button',{name:'Clear',exact:true}).click()
+    assert.equal(await dialog.locator('fieldset',{hasText:'Flavour'}).count(),0,'both gins are citrus: nothing to choose')
     await dialog.getByRole('button',{name:'Close',exact:true}).click()
     assert.equal(await bottlesTitle.textContent(),total+' gins at ₹1,000–2,000')
 
@@ -154,11 +165,11 @@ async function main() {
     assert.equal(await title.textContent(),'Whisky','no brandy from ₹2,000')
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=bitter&budget=u1')
     assert.equal(await title.textContent(),'Beer')
-    await page.getByText('We don’t have beer recipes yet.',{exact:true}).waitFor()
+    assert.equal(await ideaLinks.count(),2,'the two beer recipes')
     assert.match(await bottlesTitle.textContent(),/^\d+ beers under ₹1,000$/)
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&spirit=wine')
-    assert.equal(await ideaLinks.count(),1)
-    assert.ok((await ideaLinks.first().textContent()).includes('Mimosa')) // read the source text
+    assert.equal(await ideaLinks.count(),3,'three wine recipes')
+    for(const text of await page.locator('section[aria-labelledby="ideas-title"] article').allTextContents())assert.match(text,/Wine|Champagne/,'wine cocktails')
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=citrusy&budget=o4&serve=neat&occasion=party')
     await title.waitFor() // old serve and occasion links still open
 
@@ -201,7 +212,7 @@ async function main() {
       await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=herbal,citrusy&feel=light&budget=u1')
       await title.waitFor()
       if(width>=1024){ // the answers stay in view while the results scroll
-        await page.evaluate(()=>scrollTo(0,1200))
+        await page.evaluate(()=>scrollTo(0,620)) // short of the end, where the panel leaves with its column
         const top=await page.getByRole('region',{name:'Your answers'}).evaluate(n=>n.getBoundingClientRect().top)
         assert.ok(await page.evaluate(()=>scrollY>600)&&top>=76&&top<=110,width+' sticky panel at '+top)
         await page.evaluate(()=>scrollTo(0,0))

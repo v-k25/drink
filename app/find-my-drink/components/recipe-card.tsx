@@ -5,10 +5,7 @@ import { DetailPending } from './pending-overlay'
 import styles from '../finder.module.css'
 
 // Recipe card for the listing and the related rail: one link per card, facts
-// from the stored columns only (type/base spirit, ingredient count). The
-// stored original image is preferred when present; otherwise the hand-authored
-// SVG fallback renders decoratively. No save or like controls — Phase 1 is
-// read-only. Facts are kept to two short lines: the spirit, then method,
+// from the stored columns only (type/base spirit, ingredient count). Facts are kept to two short lines: the spirit, then method,
 // ingredient count and time; servings live on the recipe page. The type badge
 // only shows where a list mixes cocktails and mocktails (showType).
 export default function RecipeCard({ row, returnTo, reason, preserveAnchor, asHeading, reviewedBase, showType = true }: { row: RecipeRow; returnTo?: string; reason?: string; preserveAnchor?: boolean; asHeading?: boolean; reviewedBase?: string | null; showType?: boolean }) {

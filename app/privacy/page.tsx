@@ -7,6 +7,8 @@ export default function PrivacyPage() {
   return <InfoPage title="Privacy">
     <h2>Booking updates</h2>
     <p>Joining the launch list sends us your email and city (Jaipur) for booking updates. It doesn’t create an account.</p>
+    <h2>If you run a venue</h2>
+    <p>The form for venues sends us your venue’s name and area, your name and role, your phone number and your question. We use them only to contact you about partnering.</p>
     <h2>On this browser</h2>
     <p>This browser remembers your age confirmation for 30 days, stores saved drinks and your planner draft, and keeps pantry choices and recent suggestions during the session. Clear site data to remove local copies.</p>
     <p>Shared links may include searches and preferences.</p>

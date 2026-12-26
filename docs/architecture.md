@@ -17,6 +17,7 @@ supabase/       migrations: the database, exactly as it is live
 | `server/catalogue.ts` | Reads the drinks catalogue |
 | `server/recipes.ts` | Reads the publishable recipes |
 | `server/waitlist.ts` | Adds an early access sign-up |
+| `server/venues.ts` | Adds a venue's partnership enquiry |
 | `server/accounts.ts` | Supabase Auth: send code, verify, refresh, sign out |
 | `server/age-gate.ts` | The age-check cookie |
 
@@ -33,7 +34,7 @@ companies ─< brands ─< products >─ drink_categories
                           │  └──── flavours
                           └─< product_packs          catalogue (view) = one row per active pack
 
-drinks (recipes)     waitlist_subscribers     profiles ── auth.users
+drinks (recipes)     waitlist_subscribers     venue_enquiries     profiles ── auth.users
 ```
 
 | Table | Holds | Public can | Server can |
@@ -42,6 +43,7 @@ drinks (recipes)     waitlist_subscribers     profiles ── auth.users
 | `catalogue` (view) | The six fields the app needs | Nothing | Read |
 | `drinks` | 79 cocktail and mocktail recipes (sources and rules: `docs/recipe-sources.md`) | Read published ones | Read published ones |
 | `waitlist_subscribers` | Early access emails | Add one, with consent | Add one, with consent |
+| `venue_enquiries` | Venues' partnership enquiries, with a name and phone number | Add one, with consent | – |
 | `profiles` | One row per login | Signed in: their own row | – |
 
 - A **product** is a drink ("Tuborg Strong"). A **pack** is what a shop sells: size, bottle/pint/can, price. Its `sku` is the sheet's JPR id.

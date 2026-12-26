@@ -1,5 +1,15 @@
 # Implementation progress
 
+### Surprise me picks a bottle, two servings per guest, venue form, 2026-12-26
+
+**Released 2026-12-26.** All approved by the user.
+
+- **Surprise me** starts with a bottle: it draws the kind of drink first, then a bottle of that kind, so whisky doesn't dominate. Cocktail and Mocktail are one tap away. It showed only recipes because it dated from when Find a Drink was a recipe browser.
+- **Planner:** two servings per guest instead of three.
+- **Venue form** on `/venues`: venue, area, name and role, phone, an optional question, and consent. It writes to `venue_enquiries` (migration `20261226000003`, applied live), which the site can add to but not read. Read enquiries in Supabase Studio; nothing sends an alert yet. The privacy page covers it.
+
+New check: `scripts/venue-check.cjs`.
+
 ### Bottle pages, recipe links, price ranges and planner fixes, 2026-12-26
 
 **Released 2026-12-26.** From the ranked list in `reports/Drink filters and venue partnering.md`. No backend change.

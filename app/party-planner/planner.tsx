@@ -330,7 +330,7 @@ export default function Planner() {
                     </button>)}
                   </div>
                 </div>)}
-                <p className={styles.hint}>Shopping estimate only, based on three servings per guest: a 330 ml beer, a 150 ml glass of wine or 60 ml of spirit. A 60 ml pour is about two standard drinks. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
+                <p className={styles.hint}>Shopping estimate only, based on two servings per guest: a 330 ml beer, a 150 ml glass of wine or 60 ml of spirit. A 60 ml pour is about two standard drinks. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
               </section>}
             </div>
           </div>

@@ -185,6 +185,22 @@ async function main() {
     for(const id of mocktailIds)assert.ok(id.startsWith('mm-')&&!unresolvedMocktails.includes(id),'reviewed mocktails only')
     for(const key of ['feel','budget'])assert.equal(new URL(page.url()).searchParams.get(key),null,'mocktails drop '+key)
 
+    // Surprise me starts with a bottle, never repeats one, and Back from its page shows the same bottle.
+    await page.goto(origin+'/find-my-drink?mode=random')
+    const randomBottle=page.getByRole('region',{name:'Random bottle'}), drawn=new Set()
+    for(let i=0;i<12;i++){
+      const name=await randomBottle.locator('h2').textContent(), id=new URL(page.url()).searchParams.get('pick')
+      assert.ok(id&&!drawn.has(id),'a new bottle each time: '+name)
+      drawn.add(id)
+      if(i<11){await page.getByRole('button',{name:'Pick for me',exact:true}).click();await page.waitForFunction(old=>new URL(location.href).searchParams.get('pick')!==old,id)}
+    }
+    const lastBottle=await randomBottle.locator('h2').textContent()
+    await page.getByRole('link',{name:'View bottle',exact:true}).click()
+    await page.waitForURL(/\/bottle\//)
+    assert.equal(await page.locator('h1').textContent(),lastBottle)
+    await page.goBack()
+    await randomBottle.locator('h2').waitFor()
+    assert.equal(await randomBottle.locator('h2').textContent(),lastBottle,'Back keeps the bottle')
     await page.evaluate(()=>sessionStorage.clear())
     await page.goto(origin+'/find-my-drink?mode=random&randomDrink=mocktail&drink=cocktail&base=gin&q=no-such-recipe&pick=dn-negroni')
     const seen=new Set(), unresolved=['mm-blood-orange-mocktail','mm-fig-mocktail','mm-quick-cranberry-mocktail','mm-vodka-mocktail']

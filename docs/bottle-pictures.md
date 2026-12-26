@@ -14,6 +14,6 @@
 - JPR_014 Officer's Choice Classic: the label says "Rare". JPR_031 After Dark: the label says "Blue".
 - JPR_086 Old Monk Gold Reserve: the label says 12 years, our name says 7.
 - JPR_036, 058, 059 carry the small star mark of an AI image tool, and several others look AI-redrawn (for example JPR_072, "Haywards 5000 Imported"). Small label text may be wrong.
-- Rights: the pictures show brands' labels. Nobody has confirmed permission to use them.
+- Rights: the pictures show brands' labels. The user approved using them on 2026-12-26; there is no written permission from the brands on file.
 
 **To add or replace one:** save a 300×400 WebP under the pack's id and add the id to `pictures.json`.

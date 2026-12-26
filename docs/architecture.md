@@ -40,7 +40,7 @@ drinks (recipes)     waitlist_subscribers     profiles ── auth.users
 |---|---|---|---|
 | `companies`, `brands`, `drink_categories`, `flavours`, `products`, `product_packs` | The drinks catalogue: 136 drinks in 141 packs | Nothing | Read |
 | `catalogue` (view) | The six fields the app needs | Nothing | Read |
-| `drinks` | 50 cocktail and mocktail recipes | Read published ones | Read published ones |
+| `drinks` | 79 cocktail and mocktail recipes (sources and rules: `docs/recipe-sources.md`) | Read published ones | Read published ones |
 | `waitlist_subscribers` | Early access emails | Add one, with consent | Add one, with consent |
 | `profiles` | One row per login | Signed in: their own row | – |
 

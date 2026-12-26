@@ -217,7 +217,7 @@ export default function Planner() {
         {ready && <>
           <header className={styles.intro}>
             <h1>Party Planner</h1>
-            <p className={styles.lede}>Guests and budget in, a shopping list out. No sign-in.</p>
+            <p className={styles.lede}>Enter the number of guests drinking alcohol and your budget. You can adjust every quantity.</p>
           </header>
           <div className={styles.layout}>
             <section className={styles.party} aria-labelledby="party-title">
@@ -326,7 +326,7 @@ export default function Planner() {
                     </button>)}
                   </div>
                 </div>)}
-                <p className={styles.hint}>Estimate: about 3 drinks a guest. Alcohol only. {PRICE_LABEL}; shops may differ.</p>
+                <p className={styles.hint}>Shopping estimate only, based on three servings per guest. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
               </section>}
             </div>
           </div>

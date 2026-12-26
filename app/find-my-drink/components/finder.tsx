@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { TASTES, discoveryHref, parseDiscovery, rankRecipes, type DiscoveryState, type Taste } from '../discovery'
-import { capitalize, type RecipeRow } from '../recipe'
+import { capitalize, needsUnlistedBottle, type RecipeRow } from '../recipe'
 import { FEELS, HOW_LABELS, answered, howAnswers, profileFor, rankSpirits, reasonSentence, type Spirit } from '../spirit'
 import { BANDS, BAND_INFO, NO_FILTER, SORTS, SORT_LABELS, listBottles, pickSpirit, sizeLabel, type Band, type BottleFilter, type Sort } from '../bottles'
-import { formatMoney, PRICE_LABEL } from '../../party-planner/model'
+import { BottleCard } from './bottle-card'
+import { PRICE_LABEL } from '../../party-planner/model'
 import type { Bottle } from '../../catalogue/bottle'
 import { CloseIcon } from '../../icons'
 import RecipeCard from './recipe-card'
@@ -17,7 +18,6 @@ import styles from '../finder.module.css'
 // Answers live in the URL (replaced, not pushed, so Back leaves the page); sort and the brand and size filter are local.
 
 const PLURAL: Record<Spirit, string> = { gin: 'gins', vodka: 'vodkas', rum: 'rums', whisky: 'whiskies', tequila: 'tequilas', brandy: 'brandies', wine: 'wines', beer: 'beers', liqueur: 'liqueurs' }
-const money = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
 const IDEAS = 3, MOCKTAIL_IDEAS = 6
 // Bottles shown first on a phone; .bottleGridLimited in finder.module.css hides the rest until Show all.
 const PHONE_BOTTLES = 6
@@ -25,18 +25,6 @@ const PHONE_BOTTLES = 6
 function bandPhrase(band: Band) {
   if (band === 'any') return ''
   return band === 'u1' ? ' under ₹1,000' : ' at ' + BAND_INFO[band].label
-}
-
-function BottleCard({ bottle, quiet = false }: { bottle: Bottle; quiet?: boolean }) {
-  return <li className={`${styles.bottle} ${quiet ? styles.bottleQuiet : ''}`}>
-    <span className={styles.bottleArt} aria-hidden="true"><img src={`/images/drinks/${bottle.kind}.svg`} alt="" width={48} height={48} /></span>
-    <span className={styles.bottleText}>
-      <span className={styles.bottleBrand}>{bottle.brand}</span>
-      <strong>{bottle.name}</strong>
-      <span className={styles.bottleSize}>{sizeLabel(bottle.sizeMl)}</span>
-      <b className={styles.bottlePrice}>{money(bottle.pricePaise)}</b>
-    </span>
-  </li>
 }
 
 function FilterDialog({ open, onClose, brands, sizes, filter, onChange, shown }: {
@@ -113,7 +101,7 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
   const lower = shown.name.toLowerCase()
 
   const recipePreferences = { ...view, base: null, method: null, occasion: null, q: '', onlyIngredients: false, cocktailTastes: null, mocktailTastes: null }
-  const cocktails = drinking && shown.recipeBase ? rankRecipes(rows, { ...recipePreferences, base: shown.recipeBase }, 'cocktail').slice(0, IDEAS) : []
+  const cocktails = drinking && shown.recipeBase ? rankRecipes(rows.filter(row => !needsUnlistedBottle(row)), { ...recipePreferences, base: shown.recipeBase }, 'cocktail').slice(0, IDEAS) : []
   const mocktails = drinking ? [] : rankRecipes(rows, recipePreferences, 'mocktail').slice(0, MOCKTAIL_IDEAS)
 
   const filterKey = shown.spirit + ':' + band
@@ -218,7 +206,6 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
             <Link href={drinking ? '/find-my-drink?mode=browse&drink=cocktail' : '/find-my-drink?mode=browse&drink=mocktail'}>See all recipes</Link>
           </div>
           {drinking && !shown.recipeBase && <p className={styles.hint}>We don’t have {lower} recipes yet.</p>}
-          {drinking && shown.spirit === 'wine' && cocktails.length > 0 && <p className={styles.hint}>Our only wine recipe uses champagne.</p>}
           {!drinking && <p className={styles.hint}>Only recipes with a reviewed alcohol-free version.</p>}
           {!drinking && !mocktails.length && <p className={styles.hint}>No matches. Try fewer flavours.</p>}
           {(cocktails.length > 0 || mocktails.length > 0) && <div className={styles.ideaCards}>

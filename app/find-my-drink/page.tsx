@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { eligibilityAccepted } from '../../server/age-gate'
 import { readCatalogue } from '../../server/catalogue'
 import { loadRecipes } from '../../server/recipes'
+import Catalogue from './components/catalogue'
+import { Saved } from './components/saved'
 import Gate from './gate'
 import Browse from './components/browse'
 import Finder from './components/finder'
@@ -11,9 +13,15 @@ import { parseDiscovery, discoveryHref } from './discovery'
 import { buildListingData, type ListingFilters } from './listing'
 import { toBottles, type Bottle } from '../catalogue/bottle'
 
-export const metadata: Metadata = {
-  title: 'Find a Drink | Socifer',
-  description: 'Four quick questions: your spirit, the bottles we list in your budget in Jaipur, and a few cocktails to make with it.',
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const mode = first((await searchParams).mode)
+  if (mode === 'saved') return { title: 'Saved drinks | Socifer' }
+  if (mode === 'bottles') return { title: 'Explore bottles | Socifer', description: 'Compare estimated Jaipur prices by brand, size and category.' }
+  if (mode === 'browse') return { title: 'Cocktail and mocktail recipes | Socifer', description: 'Search by ingredient or drink, filter recipes and follow the steps.' }
+  return {
+    title: 'Find a Drink | Socifer',
+    description: 'Find a spirit, compare estimated Jaipur prices and discover cocktail or mocktail recipes.',
+  }
 }
 
 type SearchParams = { [key: string]: string | string[] | undefined }
@@ -58,6 +66,15 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const eligible = await eligibilityAccepted()
   if (!eligible) return <Gate />
   const params = await searchParams
+  const mode = first(params.mode)
+  if (mode === 'bottles') {
+    return <Shell current="bottles"><Catalogue bottles={await readBottles()} under={first(params.under) === '1500'} /></Shell>
+  }
+  if (mode === 'saved') {
+    const [recipes, bottles] = await Promise.all([loadRecipes(), readBottles()])
+    const rows = recipes.state === 'ok' ? recipes.data.map(({ id, name }) => ({ id, name })) : null
+    return <Shell current="saved"><Saved rows={rows} bottles={bottles} /></Shell>
+  }
   const { filters, cursor } = parseInput(params)
   const discovery = parseDiscovery(params)
   const finder = discovery.mode === 'entry' || discovery.mode === 'guided'

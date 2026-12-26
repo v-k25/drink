@@ -172,7 +172,7 @@ async function main() {
     await plainPage.goto(`${origin}/find-my-drink?mode=browse&drink=mocktail`)
     await plainPage.getByLabel('Search by name or ingredient').fill('grapefruit')
     await plainPage.getByRole('button', { name: 'Search', exact: true }).click()
-    // The 50-recipe catalogue has more than one grapefruit mocktail; every result must match the search.
+    // The catalogue has more than one grapefruit mocktail; every result must match the search.
     const grapefruitCards = await plainPage.locator('article').allInnerTexts()
     assert.ok(grapefruitCards.length >= 1)
     for (const text of grapefruitCards) assert.match(text, /grapefruit/i)

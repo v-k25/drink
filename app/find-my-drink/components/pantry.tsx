@@ -14,7 +14,7 @@ export default function Pantry({ eligibleRows, matchingRows, returnTo }: { eligi
   const vocabulary = pantryVocabulary(eligibleRows)
   const { selected, setSelected, ready, storageBlocked } = usePantrySelection(eligibleRows)
   const [open, setOpen] = useState(false)
-  useEffect(() => { if (ready && (selected.length || window.location.hash === '#use-what-i-have')) setOpen(true) }, [ready])
+  useEffect(() => { if (ready && (selected.length || window.location.hash === '#use-what-i-have' || new URLSearchParams(window.location.search).get('pantry') === 'open')) setOpen(true) }, [ready])
   useEffect(() => {
     if (open && window.location.hash.startsWith('#pantry-recipe-')) {
       try { document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView() } catch { /* Ignore malformed external fragments. */ }

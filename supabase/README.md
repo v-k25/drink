@@ -17,9 +17,10 @@ empty project rebuilds the `public` schema (both checked 2026-12-25). Never edit
 | `20261225000003_access_hardening` | Least-privilege policies and grants, advisor fixes |
 | `20261225000004_drop_planner_products` | Removes the old catalogue |
 | `20261225000005_function_defaults` | New functions are private until granted |
+| `20261226000001_opendrinks_recipes` | 29 Open Drinks recipes; Mimosa's base becomes wine |
 
-The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the recipe
-rows, and 12 column comments on `drinks`.
+The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the 50
+older recipe rows, and 12 column comments on `drinks`.
 
 `planned/booking_phase1.sql` is **not applied** (B11, request-to-book). Its rules are mirrored in `app/bookings/booking.ts` and
 checked by `scripts/booking-check.cjs`. `seed/booking_demo.sql` is test data for it, for a staging database only.

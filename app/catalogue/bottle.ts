@@ -42,3 +42,12 @@ export function toBottles(products: readonly Product[]): Bottle[] {
     return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise }]
   }).sort((a, b) => a.pricePaise - b.pricePaise || (a.id < b.id ? -1 : 1))
 }
+
+// Ids of the cocktails whose base spirit has no bottle in the catalogue. They must not be published (owner, 2026-12-26).
+export function unstocked(recipes: readonly { id: string; alcoholType: string; baseSpirit: string | null }[], products: readonly Product[]): string[] {
+  const stock = new Set(products.map(product => kindOf(product.category)))
+  return recipes.filter(({ alcoholType, baseSpirit }) => {
+    const kind = baseSpirit === null ? null : kindOf(baseSpirit)
+    return alcoholType === 'cocktail' && (kind === null || !stock.has(kind))
+  }).map(({ id }) => id)
+}

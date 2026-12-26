@@ -1,8 +1,78 @@
 # Implementation progress
 
+### Recipes: base-spirit rule and 29 Open Drinks recipes, 2026-12-26
+
+**In the live database since 2026-12-26 (approved; no backup, at the user's request). The site code is not committed or deployed.** Sources, licences and the rule: `docs/recipe-sources.md`.
+
+- Rule: a cocktail stays only if the catalogue has a bottle of its base spirit. All 35 current cocktails pass, so none were removed. 11 of them also need a liqueur, Campari or vermouth, which the catalogue doesn't have: they show when browsing or searching, but not in the filter panel's results or the quiz's ideas.
+- 29 new cocktails, none needing a liqueur: 4 gin, 3 vodka, 6 rum, 4 whisky, 4 tequila, 1 brandy, 5 wine, 2 beer. The total becomes 79. Find a Drink now has beer recipes and more than one wine recipe. Mimosa moves from champagne to wine.
+- Each new recipe has a cropped, credited Wikimedia Commons photo; some show a similar drink.
+- The SQL also lets `drinks.source_name` be `opendrinks`. Run twice on a local copy of the table: 50 to 79 rows, the other 49 rows identical, all 79 readable by visitors.
+
+**Checks:** build, TypeScript, whitespace; guided, spirit, pantry, metric, catalogue, server, live catalogue and planner list/suggest scripts; browser checks for guided, browse, discovery, detail, pantry and Discover; the 29 pages at 320, 390 and 1320px. **Not tested:** the recipes themselves (nobody has made them), a real phone.
+
+**Next:** deploy the site. Until then the deployed version shows the new recipes without photos.
+
+### Discover local release candidate, 2026-12-26
+
+Owner delegated implementation choices after the amber trial. Review the local production build at http://127.0.0.1:3190 while it is running. The app now leads with the tools, search, cocktail picks, ingredient shortcuts, collections and a lower booking notification form. Added a bottle index with price filter and browser-only saved recipes and bottles. The shared header replaces account promotion with Saved. Existing auth routes remain. About, contact, privacy and responsible-use copy are on Home. The compulsory intro and booking walkthrough are gone. No backend, dependency, environment or deployment changes.
+
+Local WebP assets in public/images/discover include illustrative generated visuals for the 50 current recipes and the drinks table, six Burst ingredient images from the existing collection and the existing rooftop photo. Review image and email contact rights/availability before publishing. Prices remain estimates.
+
+Production build via node node_modules/next/dist/bin/next build (pnpm and Corepack unavailable), standalone TypeScript, git diff --check, party-planner-list-check, spirit-check and recipe-guided-check passed. Chromium production checks used isolated fixtures, then the configured read paths. With the Playwright paths from the redesign brief set, run scripts/discover-browser-check.cjs with Node and SOCIFER_PORT set to the running port. Checked 320, 390 and 1320px, age gate, recipe and bottle saves, refresh/removal, ingredient search, finder, planner, price limit, empty results and all 50 image files. Screenshots in output/playwright/discover. The catalogue returned 35 cocktails, 15 mocktails and 80 bottles under ₹1,500 at review time.
+
+Review only. Public indexing remains blocked by robots and metadata. Before release, confirm public access, image permissions, prices, inbox and mail flows and obtain appropriate review of privacy, terms and local alcohol-related content. No live subscriptions, production writes, physical phone or screen-reader tests. Legacy visual tests for the retired landing design were not run.
+
+### Discover dark palette trial, 2026-12-26
+
+Replaced purple in the offline Discover dark theme with amber, cream and charcoal. Updated both preview images. The 390px light homepage screenshot was identical before and after. Chromium checked 16 states in both themes at 320, 390 and 1320px and exercised search, age check, recipe, planner and finder. Four solid colour contrast samples ranged from 5.62 to 15.66. No app changes or style approval.
+
+### District-inspired discovery prototype, 2026-12-26
+
+The owner rejected Terrace, Pop and Cinema. [Discover](../reports/studio/Discover.html) explores a single replacement across the 16 preview states. [District](https://www.district.in/) and [mobile examples](https://mwm.ai/apps/district-movies-events-dining/6670536058) informed the city header, search, category tabs and swipeable shelves. Start with a recipe or ingredient or go directly to the planner. The footer switches theme and preview screen. Drink images are generated illustrations, fruit photos are from the existing Burst collection. Reuses the previous offline fixtures and simulation limits. No app changes or selection.
+
+Chromium checked both themes at 320, 390 and 1320px, including age check to search and detail, recipe steps, planner edits and finder. Standalone TypeScript and whitespace checks ran. Earlier production build and smoke apply to the unchanged app. No physical-device or live service tests.
+
+### Interactive direction study, 2026-12-26
+
+Owner review only. See [research and page decisions](../reports/studio/Plan.md), [comparison](../reports/studio/Compare.html) and [standalone shortlist](../reports/studio/Socifer.html). Terrace, Pop and Cinema each cover 16 screens in light and dark. No style selected or application changes. Fixtures only, no backend calls from the prototypes.
+
+Local Next production build (direct Node fallback since pnpm and Corepack were unavailable), standalone TypeScript, production route smoke and Chromium prototype checks at 320, 390 and 1300px passed. Tested age to shopping list, quantity and guest changes, quiz, search, recipe steps, simulated account flow and shortlist reload. No physical phone, real auth, live data, performance or accessibility certification. Next checkpoint requires the owner's shortlist.
+
+### Photo-led redesign mockups, 2026-12-26
+
+**The plain versions (Clean, Photo, Cards) were rejected as bad designs with no appeal.** New research looked at live sites, and three new looks replace them at the same link: Fresh, Bold and Sunny. No app code changed. Next: the owner picks one.
+
+- Report: `reports/Socifer visual inspiration.md`. Mockups: https://claude.ai/artifact/KtKzAKwLiTqoZZHPzpVMab. Source: `output/redesign-mockups/v3/`; photos and credits: `output/redesign-mockups/photos/` (both git-ignored).
+- 31 free photos were downloaded with the user's approval (Wikimedia Commons and Burst). 14 of 50 recipes have a true photo; the others show an ingredient or a name. The beer glass and can are drawn.
+- Checks: 35 states per look for overflow, cut text, tap size and contrast at 320, 360, 390 and 1280px, in a mix of light and dark; finder to planner to copied list to sign-in in each; the picker page. The contrast flags left are the landing menu in Fresh and Bold, which the script compares with the wrong background; checked by eye.
+- Not tested: a real phone, screen readers, real visitors.
+- Before launch: photo credits, the licence of the "cheers" photo, and photos for the other 36 recipes.
+
+### Simple redesign mockups, 2026-12-26
+
+**The owner rejected all four earlier directions and asked for a simple, modern design with no gimmicks.** Three plain versions replace them at the same link: Clean, Photo and Cards. No app code changed. Next: the owner picks one.
+
+- Link: https://claude.ai/artifact/KtKzAKwLiTqoZZHPzpVMab. Source: `output/redesign-mockups/simple/` (git-ignored).
+- All nine page types, phone and computer layouts, light and dark, with real drinks and the existing planner and finder logic.
+- Checks: 35 states per version for overflow, cut text, tap size and contrast, at 320 to 390px and 1280px in a mix of light and dark; finder to planner to copied list to sign-in in each; the picker page. Photo's menu text over its picture was checked by eye.
+- Not tested: a real phone, screen readers, real visitors.
+
+### Redesign research and mockups, 2026-12-25
+
+**Done, and all four rejected by the owner on 2026-12-26 (see above). No app code changed.** Brief: `docs/redesign-brief.md`. Report: `reports/Socifer redesign directions.md`.
+
+- Four directions, each a working mockup of all nine page types in light and dark: Strike (matchbox labels), Light Desk (stage lamps), The Pour (one glass), The Regulars (paper people). They use the real 141 packs, 50 recipes, and planner and finder logic.
+- Source: `output/redesign-mockups/site/` (git-ignored).
+- Some mockup behaviour is new and needs the owner's yes. The page lists it.
+
+**Checks run** (mockups only, emulated phone): 35 states per direction at 320, 360 and 390px, light and dark, for overflow, cut text, tap size and contrast; finder to planner to copied list to sign-in, once in each direction; the shortlist page. The script can't read text over drawn circles or liquid, so those were checked by eye or calculated.
+
+**Not tested:** a real phone, screen readers, real visitors. Computer-width layouts aren't designed.
+
 ### New drinks database and backend rebuild, 2026-12-25
 
-**Done on the live database and in this checkout. Not committed, not deployed.** How it works: `docs/architecture.md`. Spreadsheet findings: `docs/drinks-database-plan.md`.
+**Done and deployed to production, 2026-12-25 (PR #11).** How it works: `docs/architecture.md`. Spreadsheet findings: `docs/drinks-database-plan.md`.
 
 - **Drinks.** The owner's sheet replaces `planner_products`: 136 drinks in 141 packs, in six tables read through the `catalogue` view. All 141 match the sheet on 13 fields, allowing for the listed fixes. The old table, its import scripts, `catalogue.json` and the name clean-up are gone. `drinks`, `profiles`, `waitlist_subscribers` and the logins are unchanged (row counts and checksums).
 - **Speed.** Each dataset is one request, saved for five minutes. The old catalogue read was never saved, so it went to Tokyo on every visit.
@@ -23,7 +93,9 @@ Advisors: one warning left, leaked-password protection. The site has no password
 
 **Checks actually run,** on the final build: `next build`, `tsc --noEmit`, all 16 logic checks (`live-catalogue-check` against the live database) and all 10 browser checks: PASS. A browser pass over nine pages with the content policy on found no violations. All ten migrations were replayed on an empty database and the result compared with live.
 
-**Not run:** a real email sign-in, and anything on Vercel.
+**Tested after the deploy.** On Vercel: Party Planner, Find a Drink, the recipe list, a recipe and sign-in load with the new catalogue, with no page errors; a page takes about 90 to 170 ms. Locally against the live database: age check, planner, finder, recipes, create account, wrong code, right code, session renewal, sign out, sign in again, and joining early access once and twice. The test account and sign-up were deleted, and the checksums match those from before.
+
+**Not tested:** that the code email arrives. The test read each code from Supabase instead.
 
 ### Phone pass across the site, 2026-11-05
 

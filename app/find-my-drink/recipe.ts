@@ -60,6 +60,14 @@ export function imageFor(
   return { src: artFor(baseSpirit), alt: '' }
 }
 
+// Cocktails that also need a liqueur, Campari or vermouth, which the catalogue doesn't list (owner, 2026-12-26): people
+// find them by browsing or searching, but filters and quiz suggestions leave them out. Bitters don't count.
+// When the catalogue gains one of these, remove its word here; scripts/recipe-guided-check.cjs fails as a reminder.
+export const UNLISTED_BOTTLES = ['campari', 'vermouth', 'cointreau', 'triple sec', 'liqueur', 'schnapps', 'creme de', 'chartreuse', 'kahlua'] as const
+export function needsUnlistedBottle(row: Pick<RecipeRow, 'alcoholType' | 'ingredients'>): boolean {
+  return row.alcoholType === 'cocktail' && row.ingredients.some(line => UNLISTED_BOTTLES.some(word => line.toLowerCase().includes(word)))
+}
+
 // Type line from the stored alcohol_type and base_spirit columns; never inferred.
 export function typeLabel(alcoholType: 'cocktail' | 'mocktail', baseSpirit: string | null): string {
   const label = alcoholType === 'mocktail' ? 'Mocktail' : 'Cocktail'

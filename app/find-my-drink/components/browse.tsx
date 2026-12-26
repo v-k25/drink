@@ -34,7 +34,7 @@ export default function Browse({ state, data, filters, cursor, eligibleRows }: {
     {data.methodChips.length > 0 && <div className={styles.facetGroup} role="group" aria-label="Method"><p className={styles.chipLabel}>Method</p><div className={styles.categoryStrip}>{data.methodChips.map(chip => <FilterChoice key={chip.name} href={hrefWith(filters, { method: filters.method === chip.name ? null : chip.name })} className={filters.method === chip.name ? styles.filterActive : styles.filter} current={filters.method === chip.name}>{capitalize(chip.name)} ({chip.count})</FilterChoice>)}</div></div>}
     <div className={styles.facetGroup} role="group" aria-label="Max ingredients"><p className={styles.chipLabel}>Max ingredients</p><div className={styles.categoryStrip}>{data.maxChips.map(chip => <FilterChoice key={chip.value} href={hrefWith(filters, { maxIngredients: filters.maxIngredients === chip.value ? null : chip.value })} className={filters.maxIngredients === chip.value ? styles.filterActive : styles.filter} current={filters.maxIngredients === chip.value}>Up to {chip.value} ({chip.count})</FilterChoice>)}</div></div>
   </div>
-  return <Shell>
+  return <Shell current="recipes">
     <div className={styles.listingHead}>
       <Link className={styles.backLink} href="/find-my-drink"><ArrowLeftIcon size={18} />All ways to find a drink</Link>
       <h1>{hasLibrary && data ? `All ${data.eligibleTotal} recipes` : 'All recipes'}</h1>

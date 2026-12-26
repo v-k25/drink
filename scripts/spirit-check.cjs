@@ -71,7 +71,7 @@ for (const p of s.PROFILES) {
   const items = d.rankRecipes(rows, { ...d.parseDiscovery({ mode: 'guided', drink: 'cocktail' }), base: p.recipeBase }, 'cocktail')
   assert.ok(items.length >= 1, p.spirit + ' has cocktails')
 }
-assert.deepEqual(s.PROFILES.filter(p => !p.recipeBase).map(p => p.spirit), ['beer', 'liqueur'])
+assert.deepEqual(s.PROFILES.filter(p => !p.recipeBase).map(p => p.spirit), ['liqueur'])
 
 // URL state: answers round-trip, party stays out of the reviewed recipe occasions, legacy URLs still parse.
 const state = d.parseDiscovery({ mode: 'guided', drink: 'cocktail', taste: 'herbal,citrusy', feel: 'light', serve: 'mixer', occasion: 'party', spirit: 'vodka' })

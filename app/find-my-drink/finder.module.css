@@ -6,7 +6,7 @@
    Text sizes and line heights are rem so a 200% text setting scales them; widths, borders and tap targets stay in px.
    Old global rules (footer, section[id] scroll margin, button:disabled opacity, heading colour) are overridden here. */
 
-.shell { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-text); font-size: 1rem; line-height: 1.5rem; }
+.shell { min-height: 100vh; color: var(--text); font-family: var(--font-text); font-size: 1rem; line-height: 1.5rem; }
 .shell :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bg); }
 .shell section[id] { scroll-margin-top: 96px; }
 :global(html):has(.shell) { scroll-padding-top: 96px; }
@@ -180,7 +180,7 @@
 .detailBody { --detail-pad: 16px; max-width: 1272px; margin: 0 auto; padding: var(--space-2) var(--detail-pad) var(--space-7); }
 .detailPage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "back" "hero" "title" "make" "source" "related" "foot"; column-gap: var(--space-8); align-items: start; }
 .detailPage .backLink { grid-area: back; }
-.heroImage { grid-area: hero; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--radius-lg); object-fit: cover; background: var(--surface-raised); }
+.heroImage { grid-area: hero; display: block; width: 100%; height: auto; aspect-ratio: 1.25; border-radius: var(--radius-lg); object-fit: cover; background: var(--surface-raised); }
 .titleBlock { grid-area: title; display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; min-width: 0; }
 .typeLine { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .titleBlock h1 { font-size: min(clamp(2rem, 1.4rem + 2.6vw, 3.25rem), 11vw); }
@@ -396,3 +396,14 @@
   .listing .resultsPanel > .pantry:has(.pantryToggle[aria-expanded="true"]) { grid-area: auto; grid-column: 1 / -1; }
   .listing .filterPanel .mobileFilters, .pantryToggle { justify-content: center; width: 100%; padding-inline: 8px; }
 }
+
+.save { background:none; color:var(--lit-text); border:1px solid var(--line-strong); border-radius:var(--radius-md); font:700 .875rem var(--font-text); min-height:44px; padding:8px 12px; }
+.save[aria-pressed=true] { background:var(--lit-bg); border-color:var(--lit); }
+.bottleText .save { grid-column:1/-1; margin-top:6px; justify-self:start; }
+.savedRow { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:10px; border-bottom:1px solid var(--line); }
+.savedRow a { min-width:0; overflow-wrap:anywhere; }
+.savedRow button { flex:none; }
+.bottle, .imgWrap { border-radius:var(--radius-lg); overflow:hidden; }
+
+.questions, .spiritPanel { border-radius:var(--radius-lg); }
+.resultBarAction { border-radius:var(--radius-md); }

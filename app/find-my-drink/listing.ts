@@ -1,4 +1,4 @@
-import type { PreparationMethod, RecipeRow } from './recipe'
+import { needsUnlistedBottle, type PreparationMethod, type RecipeRow } from './recipe'
 
 // Browse all recipes: search, filters, counts and keyset pagination over the rows from server/recipes.ts. Pure: no I/O.
 
@@ -29,7 +29,9 @@ export type ListingData = {
 
 function matches(row: RecipeRow, filters: ListingFilters): boolean {
   const needle = filters.q.toLowerCase()
-  return (!needle || row.name.toLowerCase().includes(needle) || row.ingredients.some(ingredient => ingredient.toLowerCase().includes(needle))) &&
+  // Search and the All, Cocktails and Mocktails tabs show everything; the filter panel shows only what people can buy the bottles for.
+  const filtering = filters.types.length > 0 || filters.method !== null || filters.maxIngredients !== null
+  return !(filtering && needsUnlistedBottle(row)) && (!needle || row.name.toLowerCase().includes(needle) || row.ingredients.some(ingredient => ingredient.toLowerCase().includes(needle))) &&
     (filters.drinkType === 'all' || row.alcoholType === filters.drinkType) &&
     (filters.types.length === 0 || filters.types.includes(row.baseSpirit ?? '')) &&
     (filters.method === null || row.preparationMethod === filters.method) &&

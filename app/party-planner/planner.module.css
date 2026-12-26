@@ -4,7 +4,7 @@
    Lit states (BT8): chosen chips and bottles light up with the lit tokens; the budget meter fills pink while within budget.
    Headings are Archivo in capitals. Text sizes are rem so 200% text scales; widths, borders and tap targets stay in px. */
 
-.shell { min-height: 100vh; background: var(--bg); color: var(--text); font-family: var(--font-text); font-size: 1rem; line-height: 1.5rem; }
+.shell { min-height: 100vh; color: var(--text); font-family: var(--font-text); font-size: 1rem; line-height: 1.5rem; }
 .shell :is(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; box-shadow: 0 0 0 2px var(--bg); }
 :global(html):has(.shell) { scroll-padding-top: 96px; scroll-padding-bottom: 120px; }
 .printOnly { display: none; font-family: var(--font-text); }
@@ -194,3 +194,6 @@
   .optionText { flex: 1 1 auto; grid-template-rows: auto auto 1fr; }
   .optionText b { align-self: end; }
 }
+
+.party, .listPanel { border-radius:var(--radius-lg); }
+.stepper, .money { border-radius:var(--radius-md); }

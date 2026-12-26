@@ -154,11 +154,11 @@ async function main() {
     assert.equal(await title.textContent(),'Whisky','no brandy from ₹2,000')
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=bitter&budget=u1')
     assert.equal(await title.textContent(),'Beer')
-    await page.getByText('We don’t have beer recipes yet.',{exact:true}).waitFor()
+    assert.equal(await ideaLinks.count(),2,'the two beer recipes')
     assert.match(await bottlesTitle.textContent(),/^\d+ beers under ₹1,000$/)
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&spirit=wine')
-    assert.equal(await ideaLinks.count(),1)
-    assert.ok((await ideaLinks.first().textContent()).includes('Mimosa')) // read the source text
+    assert.equal(await ideaLinks.count(),3,'three wine recipes')
+    for(const text of await page.locator('section[aria-labelledby="ideas-title"] article').allTextContents())assert.match(text,/Wine|Champagne/,'wine cocktails')
     await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=citrusy&budget=o4&serve=neat&occasion=party')
     await title.waitFor() // old serve and occasion links still open
 

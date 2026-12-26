@@ -1,5 +1,17 @@
 # Implementation progress
 
+### Discover UI fixes, 2026-12-26
+
+**Built and tested locally; not committed or deployed.** On top of commit c9f9c7e.
+
+- **Home:** the AI-watermarked rooftop picture is replaced by the licensed champagne photo already in the repo. The legal text moved to `/about`, `/privacy` and `/terms` (same wording, split by topic); footer, sign-up and launch-form links point there.
+- **Pictures:** all 50 generated pictures compared with their recipes. Nine didn't match and are now credited Wikimedia Commons photos; five of those show a similar drink. New orange and lemon tiles.
+- **Bottles:** one line per bottle (name, size, price, heart). Explore bottles groups by kind with See all, so the repeated icon appears once per group. 390px page height 3,237px, from 4,300 to 4,800px before.
+- **Old style:** capitals and square corners removed from the age check, tools, cook mode, account pages and 404. "Find My Drink" is "Find a drink" on the age check.
+- **Header:** Sign in / Account is back, on one row at 320px.
+
+**Checks:** build, TypeScript, whitespace; the recipe, catalogue, planner and Discover scripts; 12 pages and both age checks at 320, 390 and 1320px for overflow, small targets, leftover capitals and square boxes. **Not tested:** a real phone, or a sign-in code arriving by email.
+
 ### Recipes: base-spirit rule and 29 Open Drinks recipes, 2026-12-26
 
 **In the live database since 2026-12-26 (approved; no backup, at the user's request). The site code is not committed or deployed.** Sources, licences and the rule: `docs/recipe-sources.md`.

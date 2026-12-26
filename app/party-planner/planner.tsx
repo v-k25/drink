@@ -207,7 +207,7 @@ export default function Planner() {
           <div className={styles.actions}><button type="button" className={styles.primary} disabled={retrying} aria-busy={retrying} onClick={() => void retryCatalogue()}>{retrying && <span className="sf-spinner" aria-hidden="true" />}Try again{retrying && <span className={styles.srOnly}> (trying again…)</span>}</button></div>
         </div>}
         {!checkingGate && !unavailable && !products && <div className={styles.gate}>
-          <AgeCheck lines={['Party', 'Planner']} headingRef={heading} checked={eligible} onCheckedChange={setEligible} continueLabel="Continue to planner" busy={busy} busyLabel="loading…" message={message || undefined} onContinue={() => void run(async () => {
+          <AgeCheck title="Party planner" headingRef={heading} checked={eligible} onCheckedChange={setEligible} continueLabel="Continue to planner" busy={busy} busyLabel="loading…" message={message || undefined} onContinue={() => void run(async () => {
             const confirmation = await confirmEligibility(eligible)
             if (!confirmation.ok) { setMessage(confirmation.error || 'Please confirm eligibility.'); return }
             if (!(await loadCatalogue())) setMessage('The drinks catalogue could not load. Try again; your choices are safe.')

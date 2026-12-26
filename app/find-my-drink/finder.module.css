@@ -13,13 +13,13 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* Headings. The viewport cap keeps them on screen at a 200% text setting. */
-.shell :is(h1, h2, h3) { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; color: inherit; overflow-wrap: anywhere; }
+.shell :is(h1, h2, h3) { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -.01em; line-height: 1; color: inherit; overflow-wrap: anywhere; }
 .shell h1 { font-size: min(clamp(2rem, 1.4rem + 2.4vw, 2.75rem), 11vw); }
 .shell h2 { font-size: min(1.5rem, 9vw); }
 .shell h3 { font-size: 1.125rem; line-height: 1.15; }
 .shell :is(h1, h2, h3):focus { outline: none; }
 .hint { margin: 0; color: var(--text-muted); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; }
-.eyebrow { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; }
 .lede { margin: 0; color: var(--text-muted); font-size: 1.0625rem; line-height: 1.625rem; }
 
 /* Buttons and chips (same look as the Party Planner). */
@@ -95,7 +95,7 @@
 .imgWrap { position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: radial-gradient(60% 45% at 50% 55%, color-mix(in srgb, var(--highlight) 30%, transparent), transparent 70%), var(--surface-raised); overflow: hidden; margin-bottom: var(--space-2); }
 .imgWrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .tag { position: absolute; left: 10px; bottom: 13px; display: inline-flex; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bg); color: var(--text); font: 700 0.75rem/1rem var(--font-text); }
-.shell .cardName { margin: 0; font-family: var(--font-display); font-size: min(1rem, 4.4vw); font-weight: 800; line-height: 1.15; text-transform: uppercase; overflow-wrap: anywhere; }
+.shell .cardName { margin: 0; font-family: var(--font-display); font-size: min(1rem, 4.4vw); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .cardName a { display: flex; align-items: center; min-height: var(--target-min); color: var(--text); text-decoration: none; }
 .cardName a::after { content: ""; position: absolute; inset: 0; }
 .cardMeta, .cardFacts { display: block; color: var(--text-muted); font-size: 0.875rem; line-height: 1.25rem; overflow-wrap: anywhere; }
@@ -133,7 +133,7 @@
 .filterFallback > :not(summary) { margin-inline: var(--space-4); }
 .facetContent { display: grid; gap: var(--space-4); }
 .facetGroup { display: grid; gap: var(--space-2); }
-.chipLabel { margin: 0; color: var(--detail); font: 700 0.75rem/1rem var(--font-text); letter-spacing: .14em; text-transform: uppercase; }
+.chipLabel { margin: 0; color: var(--detail); font: 700 0.75rem/1rem var(--font-text); }
 .categoryStrip { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .filterCount { margin: 0 0 var(--space-3); color: var(--text-muted); font-size: 0.875rem; }
 .discovery { display: grid; gap: var(--space-6); }
@@ -182,13 +182,13 @@
 .detailPage .backLink { grid-area: back; }
 .heroImage { grid-area: hero; display: block; width: 100%; height: auto; aspect-ratio: 1.25; border-radius: var(--radius-lg); object-fit: cover; background: var(--surface-raised); }
 .titleBlock { grid-area: title; display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; min-width: 0; }
-.typeLine { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.typeLine { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; }
 .titleBlock h1 { font-size: min(clamp(2rem, 1.4rem + 2.6vw, 3.25rem), 11vw); }
 .descriptionWrap { display: grid; justify-items: start; }
 .description { margin: 0; max-width: 56ch; font-size: 1.0625rem; line-height: 1.625rem; overflow-wrap: anywhere; }
 .specChips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
 .specChip { display: block; min-height: var(--target-min); padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); font-size: 0.9375rem; font-weight: 700; line-height: 1.25rem; overflow-wrap: anywhere; }
-.specChip small { display: block; color: var(--detail); font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.specChip small { display: block; color: var(--detail); font-size: 0.75rem; font-weight: 700; }
 .detailJumps { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 .detailJumps .filter { border-radius: var(--radius-md); }
 .makeSection { grid-area: make; margin-top: var(--space-7); min-width: 0; }
@@ -240,21 +240,21 @@
 :global(html):has(.cook[open]) { overflow: hidden; }
 .cook :is(a, button, summary, input):focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; box-shadow: none; }
 .cookBar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); min-height: 64px; padding: 8px 16px; }
-.shell .cookName { flex: 1 1 8rem; min-width: 0; margin: 0; font: 800 1rem/1.2 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.shell .cookName { flex: 1 1 8rem; min-width: 0; margin: 0; font: 800 1rem/1.2 var(--font-display); overflow-wrap: anywhere; }
 .cookTools { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 .cookTool { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-width: var(--target-min); min-height: var(--target-min); padding: 0 14px; border: 1px solid var(--on-bar-muted); border-radius: var(--radius-md); background: transparent; color: var(--on-bar); font: 700 0.875rem/1.25rem var(--font-text); cursor: pointer; }
 @media (hover: hover) { .cookTool:hover { background: rgb(255 255 255 / 10%); border-color: var(--lit); } }
 .cookTool[aria-pressed="true"] { background: var(--lit-bg); border-color: var(--lit); color: var(--lit-text); }
 .cookClose { padding: 0; font-size: 1.25rem; }
 .cookProgress { display: grid; gap: 2px; padding: 8px 16px 0; }
-.stepCounter { margin: 0; color: var(--detail); font: 800 0.8125rem/1.125rem var(--font-text); letter-spacing: .12em; text-transform: uppercase; }
+.stepCounter { margin: 0; color: var(--detail); font: 800 0.8125rem/1.125rem var(--font-text); }
 .segments { display: flex; gap: 6px; }
 .segment { display: flex; align-items: center; flex: 1 1 0; min-width: 0; min-height: var(--target-min); padding: 0; border: 0; background: none; cursor: pointer; }
 .segment span { display: block; width: 100%; height: 4px; background: var(--on-bar-muted); opacity: .5; }
 .segment[data-done="true"] span { background: var(--lit); opacity: 1; }
 .cookCentre { display: grid; flex: 1 1 auto; place-content: center; min-height: 0; padding: var(--space-5) 20px; overflow-y: auto; }
 .stepStage { max-width: 28ch; }
-.stepText { margin: 0; font: 800 min(clamp(1.5rem, .9rem + 2.8vw, 2.5rem), 8.5vw)/1.15 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.stepText { margin: 0; font: 800 min(clamp(1.5rem, .9rem + 2.8vw, 2.5rem), 8.5vw)/1.15 var(--font-display); overflow-wrap: anywhere; }
 .nextUp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 36ch; margin: var(--space-5) 0 0; overflow: hidden; color: var(--on-bar-muted); font-size: 1rem; line-height: 1.5rem; }
 .cookIngredients { border-top: 1px solid var(--on-bar-muted); padding: 0 16px; }
 .cookIngredients summary { display: flex; align-items: center; min-height: 48px; font-weight: 800; cursor: pointer; }
@@ -278,7 +278,7 @@
 .finderLayout { display: grid; gap: var(--space-6); min-width: 0; }
 .questions { display: grid; gap: var(--space-5); align-content: start; min-width: 0; padding: var(--space-5) 20px; border: 1px solid var(--line); background: var(--surface); }
 .question { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-3); }
-.question legend { padding: 0; margin-bottom: var(--space-3); color: var(--detail); font: 700 0.8125rem/1.25rem var(--font-text); letter-spacing: .08em; text-transform: uppercase; }
+.question legend { padding: 0; margin-bottom: var(--space-3); color: var(--detail); font: 700 0.8125rem/1.25rem var(--font-text); }
 .answerPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
 .answerPair .filter { justify-content: center; text-align: center; }
 .howChoices { display: grid; gap: var(--space-2); }
@@ -288,7 +288,7 @@
 @media (hover: hover) { .moreWays a:hover, .ideasHead a:hover { text-decoration-color: var(--lit); color: var(--lit-text); } }
 .finderResults { display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
 
-.spiritPanel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-5); padding: var(--space-5); border: 1px solid var(--text); background: var(--surface); }
+.spiritPanel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4) var(--space-5); padding: var(--space-5); border: 1px solid var(--line-strong); background: var(--surface); }
 .spiritPanel > div { display: grid; gap: var(--space-1); flex: 1 1 260px; min-width: 0; }
 .spiritPanel h2 { font-size: min(2rem, 10vw); line-height: 1.1; }
 .spiritWhy { margin: 0; color: var(--text-muted); }
@@ -305,25 +305,18 @@
 .sortLabel { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font: 600 0.875rem/1.25rem var(--font-text); }
 .sortLabel select { min-height: var(--target-min); padding: 0 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: 600 0.9375rem/1.25rem var(--font-text); }
 @media (hover: hover) { .sortLabel select:hover { border-color: var(--lit); } }
-.bottleGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.bottle { display: flex; min-width: 0; border: 1px solid var(--line); background: var(--surface); }
-.bottleArt { display: grid; place-items: center; flex: 0 0 88px; min-height: 120px; border-right: 1px solid var(--line); background: var(--surface-raised); }
-.bottleText { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 14px 16px 16px; }
-.bottleBrand { color: var(--detail); font: 700 0.75rem/1rem var(--font-text); letter-spacing: .08em; text-transform: uppercase; overflow-wrap: anywhere; }
-.bottleText strong { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
-.bottleSize { color: var(--text-muted); font-size: 0.875rem; line-height: 1.25rem; }
-.bottlePrice { margin-top: var(--space-1); font-size: 1.125rem; line-height: 1.5rem; font-variant-numeric: tabular-nums lining-nums; }
+.bottleGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-2) var(--space-3); margin: 0; padding: 0; list-style: none; }
+.bottle { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); min-width: 0; min-height: 64px; padding: 6px 6px 6px 16px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.bottleText { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.bottleText strong { font-size: 0.9375rem; line-height: 1.25rem; }
+.bottleText span { color: var(--text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
+.bottlePrice { font-size: 1rem; line-height: 1.5rem; font-variant-numeric: tabular-nums lining-nums; }
 .bottleQuiet { background: var(--bg); }
-.bottleQuiet .bottleBrand { color: var(--text-muted); }
-.bottleQuiet .bottleArt { background: var(--surface); opacity: .7; }
-.shell .overTitle { margin-top: var(--space-3); color: var(--text-muted); font: 700 0.8125rem/1.25rem var(--font-text); letter-spacing: .08em; }
+.shell .overTitle { margin-top: var(--space-3); color: var(--text-muted); font: 700 0.8125rem/1.25rem var(--font-text); }
 .emptyNote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; padding: var(--space-5); border: 1px dashed var(--line-strong); color: var(--text-muted); }
 .bottleFilterGroup { min-width: 0; margin: 0 0 var(--space-4); padding: 0; border: 0; }
-.bottleFilterGroup legend { padding: 0; margin-bottom: var(--space-2); color: var(--detail); font: 700 0.8125rem/1.25rem var(--font-text); letter-spacing: .08em; text-transform: uppercase; }
+.bottleFilterGroup legend { padding: 0; margin-bottom: var(--space-2); color: var(--detail); font: 700 0.8125rem/1.25rem var(--font-text); }
 @media (min-width: 600px) {
-  .bottleGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bottle { flex-direction: column; }
-  .bottleArt { flex: none; min-height: 0; aspect-ratio: 4 / 3; border-right: 0; border-bottom: 1px solid var(--line); }
   .ideaCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 768px) { .finder { padding: var(--space-6) 32px var(--space-7); } .questions { padding: var(--space-5); } }
@@ -333,12 +326,12 @@
   /* The answers stay in view while the results scroll (owner, 2026-11-03), just under the sticky tool header.
      A tall panel (200% text, short window) scrolls inside itself instead of hiding its last answers. */
   .questions { position: sticky; top: calc(4.75rem + var(--space-5)); max-height: calc(100dvh - 4.75rem - 2 * var(--space-5)); overflow-y: auto; overscroll-behavior: contain; }
-  .ideaCards, .bottleGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ideaCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media print {
   .shell { background: #fff; color: #000; }
-  .imgWrap::after, .cook, .backLink, .detailJumps, .related, .sourceContext, .heroImage, .moreText, .gatherBar, .discoveryControls, .filterPanel, .questions, .bottleTools, .bottleArt { display: none !important; }
+  .imgWrap::after, .cook, .backLink, .detailJumps, .related, .sourceContext, .heroImage, .moreText, .gatherBar, .discoveryControls, .filterPanel, .questions, .bottleTools { display: none !important; }
   .detailBody { padding: 0; }
   .detailPage, .making { display: block; }
   .descriptionClamp { display: block; overflow: visible; }
@@ -355,7 +348,7 @@
 @media (max-width: 1023.98px) {
   .resultBar { position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-inline: -16px; padding: 10px 16px; border-top: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--text); text-decoration: none; }
   .resultBarText { display: grid; min-width: 0; }
-  .resultBarText small { color: var(--detail); font: 700 0.75rem/1rem var(--font-text); letter-spacing: .08em; text-transform: uppercase; }
+  .resultBarText small { color: var(--detail); font: 700 0.75rem/1rem var(--font-text); }
   .resultBarText strong { font-size: 1rem; line-height: 1.375rem; overflow-wrap: anywhere; }
   .resultBarAction { display: inline-flex; flex: none; align-items: center; min-height: var(--target-min); padding: 0 16px; background: var(--accent); color: var(--on-accent); font: 800 0.9375rem/1.25rem var(--font-text); }
   .ideaCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -376,16 +369,6 @@
   .typeControl { gap: 6px; }
   .typeOption, .typeActive { flex: 1 1 auto; justify-content: center; gap: 4px; padding: 0 8px; font-size: 0.875rem; white-space: nowrap; }
 }
-@media screen and (max-width: 599.98px) {
-  .bottle { align-items: stretch; }
-  .bottleArt { flex: 0 0 56px; min-height: 64px; }
-  .bottleArt img { width: 32px; height: 32px; }
-  .bottleText { flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 var(--space-3); padding: 8px 12px; }
-  .bottleBrand { display: none; }
-  .bottleText strong { grid-column: 1; line-height: 1.25; }
-  .bottleSize { grid-column: 1; }
-  .bottlePrice { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
-}
 @media screen and (max-width: 359.98px) { .shell .cardName { font-size: 0.78rem; } }
 /* Filters and Use what I have share a row above the results while the filters are a sheet. */
 @media (max-width: 799.98px) {
@@ -399,11 +382,26 @@
 
 .save { background:none; color:var(--lit-text); border:1px solid var(--line-strong); border-radius:var(--radius-md); font:700 .875rem var(--font-text); min-height:44px; padding:8px 12px; }
 .save[aria-pressed=true] { background:var(--lit-bg); border-color:var(--lit); }
-.bottleText .save { grid-column:1/-1; margin-top:6px; justify-self:start; }
+.save { display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; }
+.save svg { flex:none; }
+.saveCompact { width:44px; padding:0; border-color:transparent; }
+.saveCompact[aria-pressed=true] { background:none; border-color:transparent; }
+@media (hover:hover) { .saveCompact:hover { background:var(--surface-raised); } }
 .savedRow { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:10px; border-bottom:1px solid var(--line); }
 .savedRow a { min-width:0; overflow-wrap:anywhere; }
 .savedRow button { flex:none; }
-.bottle, .imgWrap { border-radius:var(--radius-lg); overflow:hidden; }
 
 .questions, .spiritPanel { border-radius:var(--radius-lg); }
 .resultBarAction { border-radius:var(--radius-md); }
+.imgWrap { border-radius:var(--radius-lg); }
+.sortLabel select, .emptyNote, .stateGlyph { border-radius:var(--radius-md); }
+.stepsList li::before { border-radius:50%; }
+.gatherBar, .segment span { border-radius:var(--radius-pill); }
+
+/* Explore bottles: one short group per kind of drink until someone picks a kind or searches. */
+.kindGroup { display:grid; gap:var(--space-2); min-width:0; }
+.kindHead { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
+.kindHead h2 { display:flex; align-items:center; gap:var(--space-2); font-size:1.1875rem; }
+.kindHead button { min-height:var(--target-min); padding:0; border:0; background:none; color:var(--accent); font:750 .875rem/1.25rem var(--font-text); cursor:pointer; }
+@media (hover:hover) { .kindHead button:hover { text-decoration:underline; text-underline-offset:4px; } }
+.finder [role=status]:focus { outline:none; }

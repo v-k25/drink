@@ -4,15 +4,12 @@ import { sizeLabel } from '../bottles'
 import { Save } from './save'
 import styles from '../finder.module.css'
 
+// One line per bottle: name, brand (when the name doesn't already say it) and size, price, save.
 export function BottleCard({ bottle, quiet = false }: { bottle: Bottle; quiet?: boolean }) {
+  const brand = bottle.name.toLowerCase().includes(bottle.brand.toLowerCase()) ? '' : bottle.brand + ' · '
   return <li className={`${styles.bottle} ${quiet ? styles.bottleQuiet : ''}`}>
-    <span className={styles.bottleArt} aria-hidden="true"><img src={`/images/drinks/${bottle.kind}.svg`} alt="" width={48} height={48} /></span>
-    <span className={styles.bottleText}>
-      <span className={styles.bottleBrand}>{bottle.brand}</span>
-      <strong>{bottle.name}</strong>
-      <span className={styles.bottleSize}>{sizeLabel(bottle.sizeMl)}</span>
-      <b className={styles.bottlePrice}>{formatMoney(bottle.pricePaise).replace(/\.00$/, '')}</b>
-      <Save id={'bottle:' + bottle.id} name={bottle.name} />
-    </span>
+    <span className={styles.bottleText}><strong>{bottle.name}</strong><span>{brand}{sizeLabel(bottle.sizeMl)}</span></span>
+    <b className={styles.bottlePrice}>{formatMoney(bottle.pricePaise).replace(/\.00$/, '')}</b>
+    <Save id={'bottle:' + bottle.id} name={`${bottle.name}, ${sizeLabel(bottle.sizeMl)}`} compact />
   </li>
 }

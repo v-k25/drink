@@ -52,7 +52,8 @@ for (const filters of [{ types: everyBase }, { method: 'shake' }, { method: 'sti
 for (const chip of listed({}).spiritChips) assert.equal(chip.count, listed({ types: [chip.name] }).total, chip.name + ': the count is what you get')
 // Every licensed photo is there and credited.
 const credits = require('../app/find-my-drink/photo-credits.json')
-assert.deepEqual(Object.keys(credits).sort(), rows.filter(r => r.id.startsWith('od-')).map(r => r.id).sort())
+for (const r of rows) if (r.id.startsWith('od-')) assert.ok(credits[r.id], r.id + ' has a credit')
+for (const id of Object.keys(credits)) assert.ok(row(id), id + ' is a recipe')
 for (const [id, c] of Object.entries(credits)) {
   assert.ok(c.author && c.licence && /^https?:/.test(c.licenceUrl) && c.page.startsWith('https://commons.wikimedia.org/'), id + ' credit')
   assert.ok(fs.existsSync(path.join(root, 'public/images/discover', id + '.webp')), id + ' image')

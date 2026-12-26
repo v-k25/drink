@@ -25,6 +25,6 @@ Downloaded with the owner's approval from Unsplash (free library, https://unspla
 
 | Local file | Photographer | Source page | Used in |
 | --- | --- | --- | --- |
-| `planner-1200.{avif,webp}` | Alexander Naglestad | https://unsplash.com/photos/champagne-pouring-into-celebration-flutes-xzKtOI1Cnxo | Party Planner card |
+| `planner-1200.{avif,webp}` | Alexander Naglestad | https://unsplash.com/photos/champagne-pouring-into-celebration-flutes-xzKtOI1Cnxo | Party planner banner on Home (credited on `/terms`) |
 | `drink-1200.{avif,webp}` | mediha ekici | https://unsplash.com/photos/three-colorful-cocktails-arranged-on-a-dark-reflective-surface-RQIq-yBMPAA | Find My Drink card |
 | `club-1200.{avif,webp}` | Davide Brocca | https://unsplash.com/photos/a-dj-in-front-of-spotlights-on-a-stage-Xwq-AS-rIs8 | "Run a club in Jaipur?" block |

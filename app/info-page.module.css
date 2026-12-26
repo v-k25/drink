@@ -1,0 +1,8 @@
+/* Same 1160px content edge as the header; the text column stays readable. */
+.page { width: min(1160px, 100% - 36px); margin: 0 auto; padding: clamp(24px, 5vw, 56px) 0 0; overflow-wrap: anywhere; }
+.page:focus { outline: none; }
+.page > * { max-width: 42rem; }
+.page h1 { margin: 0; font-size: min(2.25rem, 9vw); font-weight: 800; }
+.page h2 { margin: 28px 0 0; font-size: 1.1875rem; font-weight: 750; scroll-margin-top: 20px; }
+.page p { margin: 10px 0 0; color: var(--text-muted); line-height: 1.625rem; }
+.page a { color: var(--accent); text-underline-offset: 4px; }

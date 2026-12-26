@@ -58,7 +58,7 @@ export default function EarlyAccessForm() {
             <input type="hidden" name="interests" value="jaipur" />
             <label className={`sf-choice${errors?.consent ? ` ${styles.invalid}` : ''}`}>
               <input id="consent" type="checkbox" name="consent" required checked={consent} onChange={e => { setConsent(e.target.checked); if (clientErrors?.consent) setClientErrors(current => current && { ...current, consent: undefined }) }} aria-invalid={Boolean(errors?.consent)} aria-describedby={errors?.consent ? 'consent-note consent-error' : 'consent-note'} />
-              <span><b>I agree to receive Socifer early-access and launch updates by email.</b><small id="consent-note">See the <a href="#privacy">privacy note</a>.</small></span>
+              <span><b>I agree to receive Socifer early-access and launch updates by email.</b><small id="consent-note">See the <a href="/privacy">privacy note</a>.</small></span>
             </label>
             {errors?.consent && <p id="consent-error" className={styles.error}><AlertIcon size={18} />{errors.consent}</p>}
           </div>

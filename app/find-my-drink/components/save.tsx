@@ -30,7 +30,8 @@ export function useSaved() {
   return { saved, error, setError }
 }
 
-export function Save({ id, name }: { id: string; name: string }) {
+// Compact is the heart alone, for lists.
+export function Save({ id, name, compact = false }: { id: string; name: string; compact?: boolean }) {
   const { saved, error, setError } = useSaved()
   if (error) return <small role="status">Can’t save in this browser.</small>
   const active = saved?.includes(id) ?? false
@@ -41,5 +42,5 @@ export function Save({ id, name }: { id: string; name: string }) {
       window.dispatchEvent(new Event(changed))
     } catch { setError(true) }
   }
-  return <button className={styles.save} type="button" disabled={!saved} aria-pressed={active} aria-label={`Save ${name}`} onClick={toggle}>{active ? '♥ Saved' : '♡ Save'}</button>
+  return <button className={`${styles.save} ${compact ? styles.saveCompact : ''}`.trim()} type="button" disabled={!saved} aria-pressed={active} aria-label={`Save ${name}`} onClick={toggle}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M12 21 3.5 12C-2 5 7 0 12 7c5-7 14-2 8.5 5Z" /></svg>{!compact && (active ? 'Saved' : 'Save')}</button>
 }

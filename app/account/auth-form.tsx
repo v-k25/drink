@@ -92,7 +92,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <label className={`sf-choice${errorFor('consent') ? ` ${styles.invalid}` : ''}`}>
             <input type="checkbox" name="consent" aria-invalid={Boolean(errorFor('consent'))} aria-describedby={errorFor('consent') ? 'consent-error' : undefined}
               onChange={() => clientError?.field === 'consent' && setClientError(null)} />
-            <span><b>I’m 21 or older and agree to the privacy note.</b><small><Link href="/#privacy">Read the privacy note</Link></small></span>
+            <span><b>I’m 21 or older and agree to the privacy note.</b><small><Link href="/privacy">Read the privacy note</Link></small></span>
           </label>
           {fieldError('consent', 'consent-error')}
         </div>}

@@ -21,7 +21,7 @@ export default function Gate() {
     <ToolHeader current={current} />
     <main id="main" tabIndex={-1}>
       <h1 className={styles.srOnly}>Find a Drink</h1>
-      <AgeCheck lines={current === 'saved' ? ['Saved', 'drinks'] : current === 'bottles' ? ['Explore', 'bottles'] : current === 'recipes' ? ['Drink', 'recipes'] : ['Find', 'My Drink']} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" message={message} form={{ action: acceptEligibilityForm, next }} />
+      <AgeCheck title={current === 'saved' ? 'Saved drinks' : current === 'bottles' ? 'Bottles' : current === 'recipes' ? 'Recipes' : 'Find a drink'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" message={message} form={{ action: acceptEligibilityForm, next }} />
     </main>
     <ToolFooter />
   </div>

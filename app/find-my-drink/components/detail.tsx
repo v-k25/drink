@@ -27,7 +27,7 @@ export function DetailUnavailable() {
 
 export default function Detail({ recipe, related, returnTo }: { recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
   const resultsHref = safeResultsHref(returnTo)
-  // Licensed photos (the od- recipes) must name the photographer and the licence.
+  // Licensed photos must name the photographer and the licence.
   const photo = (credits as Record<string, PhotoCredit>)[recipe.id]
   // Metric display lines: each source line rewritten metric-first where it can be safely converted; stored quantities are never rewritten.
   const metric = metricIngredients(recipe.ingredients)

@@ -201,7 +201,7 @@ async function main() {
       await page.goto(origin+'/find-my-drink?mode=guided&drink=cocktail&taste=herbal,citrusy&feel=light&budget=u1')
       await title.waitFor()
       if(width>=1024){ // the answers stay in view while the results scroll
-        await page.evaluate(()=>scrollTo(0,1200))
+        await page.evaluate(()=>scrollTo(0,620)) // short of the end, where the panel leaves with its column
         const top=await page.getByRole('region',{name:'Your answers'}).evaluate(n=>n.getBoundingClientRect().top)
         assert.ok(await page.evaluate(()=>scrollY>600)&&top>=76&&top<=110,width+' sticky panel at '+top)
         await page.evaluate(()=>scrollTo(0,0))

@@ -1,4 +1,73 @@
 {
+  "dn-bay-breeze": {
+    "title": "Cocktail with vodka",
+    "author": "Wendy from Minneapolis, MN",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cocktail_with_vodka.jpg",
+    "shows": "a similar vodka drink"
+  },
+  "dn-gin-and-tonic": {
+    "title": "Gin and tonic with lime",
+    "author": "NotFromUtrecht",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gin_and_tonic_with_lime.jpg"
+  },
+  "dn-madras": {
+    "title": "Woo Woo",
+    "author": "Stuart Webster from Southampton, England",
+    "licence": "CC BY 2.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Woo_Woo.jpg",
+    "shows": "another vodka and cranberry drink"
+  },
+  "dn-margarita": {
+    "title": "15-09-26-RalfR-WLC-0247",
+    "author": "Ralf Roletschek",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0247.jpg"
+  },
+  "dn-rum-and-coke-1": {
+    "title": "Glass cola",
+    "author": "pic_p_ter",
+    "licence": "Public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File:Glass_cola.jpg",
+    "shows": "a cola with lemon"
+  },
+  "dn-stinger": {
+    "title": "Stinger Cocktail",
+    "author": "Will Shenton",
+    "licence": "CC BY-SA 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Stinger_Cocktail.jpg"
+  },
+  "mm-coconut-water-mocktail": {
+    "title": "Splash cocktail amaretto orange juice",
+    "author": "Letartean",
+    "licence": "CC BY 3.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Splash_cocktail_amaretto_orange_juice.JPG",
+    "shows": "an orange juice drink"
+  },
+  "mm-pineapple-coconut-mocktail": {
+    "title": "Pineapple juice in glass",
+    "author": "B722N",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pineapple_juice_in_glass.jpg",
+    "shows": "pineapple juice"
+  },
+  "mm-vodka-mocktail": {
+    "title": "Apple juice glass",
+    "author": "JeanBono",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Apple_juice_glass.jpg",
+    "shows": "apple juice"
+  },
   "od-basil-smash": {
     "title": "Gin Basil Smash",
     "author": "Erich Wagner (www.eventografie.de)",

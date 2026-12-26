@@ -21,9 +21,11 @@ data and the taste and pantry reviews together. The SQL lands in `supabase/plann
 Open Drinks credits to another recipe site were left out. For two we kept, the source's link is only to a syrup page
 (Kokum Sting) or a photo (Mulled Wine).
 
-**Photos** of the `od-` recipes are from Wikimedia Commons (CC BY or CC BY-SA), cropped and resized. The photographer and
+**Photos** of the `od-` recipes, and of nine older ones whose generated picture didn't match the recipe, are from
+Wikimedia Commons (CC BY, CC BY-SA or public domain), cropped and resized. The photographer and
 licence are in `app/find-my-drink/photo-credits.json` and must stay visible on the recipe page. `shows` marks a photo of a
-similar drink. The cropped CC BY-SA photos stay under the same licence.
+similar drink. The cropped CC BY-SA photos stay under the same licence. The other 41 pictures are generated. Credits for
+the photos on Home are on `/terms`.
 
 ## Open Drinks licence
 

@@ -16,7 +16,7 @@ export function Saved({ rows, bottles }: { rows: Pick<RecipeRow,'id' | 'name'>[]
     <h1>Saved drinks</h1>
     <p>Saved on this browser only. Clearing site data removes your list.</p>
     {error ? <p role="alert">Can’t read saved drinks in this browser.</p> : saved && <>
-      {!saved.length && <p>Tap ♡ Save on a recipe or bottle to keep it here.</p>}
+      {!saved.length && <p>Tap the heart on a recipe or bottle to keep it here.</p>}
       {!rows && <p>Recipes are unavailable right now.</p>}
       {!bottles && <p>Bottles are unavailable right now.</p>}
       {recipes?.map(row => <div className={styles.savedRow} key={row.id}>

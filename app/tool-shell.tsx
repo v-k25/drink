@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { archivo, manrope } from './fonts'
 import { Wordmark } from './logo'
 import { SearchIcon } from './find-my-drink/components/icons'
+import AccountLink from './account/account-link'
 import NavPending from './nav-pending'
 import styles from './tool-shell.module.css'
 
@@ -31,6 +32,7 @@ export function ToolHeader({ current }: { current?: ToolName | 'saved' }) {
         <input type="search" name="q" maxLength={80} placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" />
         <button aria-label="Search"><SearchIcon /></button>
       </form>}
+      <AccountLink className={styles.account} />
       <Link href="/find-my-drink?mode=saved" className={styles.saved} aria-label="Saved drinks" aria-current={current === 'saved' ? 'page' : undefined}><Icon path="M12 21 3.5 12C-2 5 7 0 12 7c5-7 14-2 8.5 5Z" /><NavPending /></Link>
     </div>
     <nav className={styles.nav} aria-label="Explore">
@@ -43,11 +45,11 @@ export function ToolFooter() {
   return <footer className={styles.footer} data-tool-footer>
     <nav aria-label="Footer navigation">
       <Link href="/">Home</Link>
-      <Link href="/#about">About</Link>
+      <Link href="/about">About</Link>
       <Link href="/#early-access">Booking updates</Link>
-      <Link href="/#privacy">Privacy</Link>
-      <Link href="/#responsible-use">Terms &amp; responsible use</Link>
-      <Link href="/#for-venues">Contact &amp; venues</Link>
+      <Link href="/privacy">Privacy</Link>
+      <Link href="/terms">Terms &amp; responsible use</Link>
+      <Link href="/about#contact">Contact &amp; venues</Link>
     </nav>
     <p>For adults. Drink responsibly and never drink and drive.</p>
   </footer>

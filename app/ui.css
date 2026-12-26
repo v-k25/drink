@@ -169,7 +169,7 @@ fieldset.sf-fieldset legend { font: 600 0.9375rem/1.25rem var(--font-text); marg
 
 /* Age check */
 .sf-age { max-width: 400px; padding: var(--space-6) var(--space-5) var(--space-5); background: var(--surface); border-radius: var(--radius-lg); text-align: left; }
-.sf-age .mark { font: 800 2.75rem/.95 var(--font-display); letter-spacing: -.01em; text-transform: uppercase; color: var(--text); }
+.sf-age .mark { margin: 0; font: 800 2rem/1.15 var(--font-display); letter-spacing: -.035em; color: var(--text); }
 
 /* Loading screen (LoadingScreen in app/logo.tsx), "Pour": the logo's O on black, dim, filling with pink like a drink being
    poured: the level rises for 1.9s with a wave on top, holds, drains, and pours again (2.8s a round). .sf-nav-loading covers

@@ -60,10 +60,10 @@ assert.ok(l.optionsFor(bottles, 'vodka').every(bottle => !/infused|flavou?r/i.te
 assert.ok(l.optionsFor(bottles, 'beer').every(bottle => bottle.sizeMl === 650))
 assert.deepEqual(l.optionsFor([], 'gin'), [])
 
-// Quantities: about three drinks a guest split across the chips, in whole bottles.
+// Quantities: two drinks a guest split across the chips, in whole bottles.
 const rum750 = l.optionsFor(bottles, 'rum')[1]
-assert.equal(l.suggestedQuantity(20, 3, rum750), Math.ceil(20 * 3 / 3 * 60 / 750)) // 20 drinks of 60 ml: 2 bottles
-assert.equal(l.suggestedQuantity(20, 3, l.optionsFor(bottles, 'beer')[1]), Math.ceil(20 * 330 / 650)) // 11 bottles
+assert.equal(l.suggestedQuantity(20, 3, rum750), Math.ceil(20 * 2 / 3 * 60 / 750)) // 13.3 drinks of 60 ml: 2 bottles
+assert.equal(l.suggestedQuantity(20, 3, l.optionsFor(bottles, 'beer')[1]), Math.ceil(20 * 2 / 3 * 330 / 650)) // 7 bottles
 assert.equal(l.suggestedQuantity(1, 8, rum750), 1, 'at least one bottle')
 
 // The list: middle options by default, line total = bottles × price, total = sum of lines.

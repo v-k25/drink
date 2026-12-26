@@ -81,9 +81,9 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const { filters, cursor } = parseInput(params)
   const discovery = parseDiscovery(params)
   const finder = discovery.mode === 'entry' || discovery.mode === 'guided'
-  const [outcome, bottles] = await Promise.all([loadRecipes(), finder || (filters.q && !cursor) ? readBottles() : null])
+  const [outcome, bottles] = await Promise.all([loadRecipes(), finder || discovery.mode === 'random' || (filters.q && !cursor) ? readBottles() : null])
   if (discovery.mode === 'random' && outcome.state === 'ok' && outcome.data.length > 0) {
-    return <Shell><Guided key={discoveryHref(discovery)} rows={outcome.data} initial={discovery} /></Shell>
+    return <Shell><Guided key={discoveryHref(discovery)} rows={outcome.data} bottles={bottles} initial={discovery} /></Shell>
   }
   // Find a Drink (tools redesign): the four questions and live results. Bottles are optional: if the catalogue is down,
   // the spirit and cocktail ideas still show and the bottle grid says so.

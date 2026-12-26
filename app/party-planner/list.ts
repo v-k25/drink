@@ -19,9 +19,9 @@ export const DRINK_STYLES = ['mixer', 'neat'] as const
 export type DrinkStyle = typeof DRINK_STYLES[number]
 export const DRINK_STYLE_LABELS: Record<DrinkStyle, string> = { mixer: 'With a mixer', neat: 'Neat or on ice' }
 
-// About three drinks a guest, split evenly across the chosen categories. One drink is a 330 ml beer,
+// Two drinks a guest (user, 2026-12-26; it was three), split evenly across the chosen categories. One drink is a 330 ml beer,
 // a 150 ml glass of wine, a 60 ml spirit pour or one ready-to-drink bottle (the SERVING_ML values in suggest.ts).
-export const DRINKS_PER_GUEST = 3
+export const DRINKS_PER_GUEST = 2
 const SERVING_ML: Record<Chip, number> = { beer: 330, wine: 150, rum: 60, vodka: 60, whisky: 60, gin: 60, tequila: 60, rtd: 275 }
 // The size the options are chosen from, when the catalogue has at least three of them.
 const STANDARD_ML: Record<Chip, number> = { beer: 650, wine: 750, rum: 750, vodka: 750, whisky: 750, gin: 750, tequila: 750, rtd: 275 }

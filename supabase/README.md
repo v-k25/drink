@@ -19,6 +19,7 @@ empty project rebuilds the `public` schema (both checked 2026-12-25). Never edit
 | `20261225000005_function_defaults` | New functions are private until granted |
 | `20261226000001_opendrinks_recipes` | 29 Open Drinks recipes; Mimosa's base becomes wine |
 | `20261226000002_catalogue_flavour_abv` | Flavour and alcohol % in the `catalogue` view |
+| `20261226000003_venue_enquiries` | `venue_enquiries`, insert only |
 
 The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the 50
 older recipe rows, and 12 column comments on `drinks`.

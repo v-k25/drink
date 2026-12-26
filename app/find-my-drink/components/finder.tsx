@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { TASTES, discoveryHref, parseDiscovery, rankRecipes, type DiscoveryState, type Taste } from '../discovery'
 import { capitalize, needsUnlistedBottle, type RecipeRow } from '../recipe'
 import { FEELS, HOW_LABELS, answered, howAnswers, profileFor, rankSpirits, reasonSentence, type Spirit } from '../spirit'
-import { BANDS, BAND_INFO, NO_FILTER, SORTS, SORT_LABELS, listBottles, pickSpirit, sizeLabel, type Band, type BottleFilter, type Sort } from '../bottles'
+import { BANDS, BAND_INFO, NO_FILTER, SORTS, SORT_LABELS, STRENGTH_LABELS, flavourLabel, listBottles, pickSpirit, sizeLabel, type Band, type BottleFilter, type BottleListing, type Sort } from '../bottles'
 import { BottleCard } from './bottle-card'
 import { PRICE_LABEL } from '../../party-planner/model'
 import type { Bottle } from '../../catalogue/bottle'
@@ -15,7 +15,7 @@ import styles from '../finder.module.css'
 
 // Find a Drink (tools redesign, TR3): four questions on one page, and results that update as you answer.
 // 1 your spirit and why, 2 every bottle we list of that spirit in the budget, 3 cocktail ideas with it from the recipes.
-// Answers live in the URL (replaced, not pushed, so Back leaves the page); sort and the brand and size filter are local.
+// Answers live in the URL (replaced, not pushed, so Back leaves the page); sort and the bottle filters are local.
 
 const PLURAL: Record<Spirit, string> = { gin: 'gins', vodka: 'vodkas', rum: 'rums', whisky: 'whiskies', tequila: 'tequilas', brandy: 'brandies', wine: 'wines', beer: 'beers', liqueur: 'liqueurs' }
 const IDEAS = 3, MOCKTAIL_IDEAS = 6
@@ -27,8 +27,8 @@ function bandPhrase(band: Band) {
   return band === 'u1' ? ' under ₹1,000' : ' at ' + BAND_INFO[band].label
 }
 
-function FilterDialog({ open, onClose, brands, sizes, filter, onChange, shown }: {
-  open: boolean; onClose: () => void; brands: { brand: string; count: number }[]; sizes: { sizeMl: number; count: number }[]
+function FilterDialog({ open, onClose, kind, listing: { brands, sizes, flavours, strengths }, filter, onChange, shown }: {
+  open: boolean; onClose: () => void; kind: Spirit; listing: BottleListing
   filter: BottleFilter; onChange: (filter: BottleFilter) => void; shown: number
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -40,7 +40,13 @@ function FilterDialog({ open, onClose, brands, sizes, filter, onChange, shown }:
   }, [open])
   const toggle = <T,>(list: readonly T[], value: T) => list.includes(value) ? list.filter(item => item !== value) : [...list, value]
   return <dialog ref={dialog} className={styles.filterDialog} aria-labelledby="bottle-filter-title" onClose={onClose}>
-    <div className={styles.dialogHeading}><h2 id="bottle-filter-title">Brand and size</h2><button type="button" className={styles.dialogClose} aria-label="Close" onClick={onClose}><CloseIcon size={22} /></button></div>
+    <div className={styles.dialogHeading}><h2 id="bottle-filter-title">Filter bottles</h2><button type="button" className={styles.dialogClose} aria-label="Close" onClick={onClose}><CloseIcon size={22} /></button></div>
+    {flavours.length > 1 && <fieldset className={styles.bottleFilterGroup}><legend>Flavour</legend><div className={styles.guideChoices}>
+      {flavours.map(item => <button type="button" key={item.flavour} className={styles.filter} aria-pressed={filter.flavours.includes(item.flavour)} onClick={() => onChange({ ...filter, flavours: toggle(filter.flavours, item.flavour) })}>{flavourLabel(item.flavour, kind)} <span className={styles.count}>{item.count}</span></button>)}
+    </div></fieldset>}
+    {strengths.length > 1 && <fieldset className={styles.bottleFilterGroup}><legend>Strength</legend><div className={styles.guideChoices}>
+      {strengths.map(item => <button type="button" key={item.strength} className={styles.filter} aria-pressed={filter.strengths.includes(item.strength)} onClick={() => onChange({ ...filter, strengths: toggle(filter.strengths, item.strength) })}>{STRENGTH_LABELS[item.strength]} <span className={styles.count}>{item.count}</span></button>)}
+    </div></fieldset>}
     {sizes.length > 1 && <fieldset className={styles.bottleFilterGroup}><legend>Size</legend><div className={styles.guideChoices}>
       {sizes.map(item => <button type="button" key={item.sizeMl} className={styles.filter} aria-pressed={filter.sizes.includes(item.sizeMl)} onClick={() => onChange({ ...filter, sizes: toggle(filter.sizes, item.sizeMl) })}>{sizeLabel(item.sizeMl)} <span className={styles.count}>{item.count}</span></button>)}
     </div></fieldset>}
@@ -107,7 +113,7 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
   const filterKey = shown.spirit + ':' + band
   const activeFilter = filter.key === filterKey ? filter.value : NO_FILTER
   const listing = bottles ? listBottles(bottles, shown.spirit, band, sort, activeFilter) : null
-  const filterCount = activeFilter.brands.length + activeFilter.sizes.length
+  const filterCount = Object.values(activeFilter).reduce((sum, list) => sum + list.length, 0)
   const closeFilter = () => { setFilterOpen(false); filterTrigger.current?.focus() }
   const countLine = listing ? (listing.bottles.length < listing.total ? `${listing.bottles.length} of ` : '') + `${listing.total} ${listing.total === 1 ? lower : PLURAL[shown.spirit]}${bandPhrase(band)}` : ''
 
@@ -182,13 +188,13 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
                   {SORTS.map(id => <option key={id} value={id}>{SORT_LABELS[id]}</option>)}
                 </select>
               </label>
-              <button type="button" ref={filterTrigger} className={styles.secondary} aria-haspopup="dialog" aria-expanded={filterOpen} onClick={() => setFilterOpen(true)}>Brand and size{filterCount ? ' · ' + filterCount : ''}</button>
+              <button type="button" ref={filterTrigger} className={styles.secondary} aria-haspopup="dialog" aria-expanded={filterOpen} onClick={() => setFilterOpen(true)}>Filters{filterCount ? ' · ' + filterCount : ''}</button>
             </div>}
           </div>
           <p className={styles.srOnly} role="status" aria-live="polite">{countLine}</p>
           {!listing && <p className={styles.emptyNote}>Bottle prices aren’t loading right now. Try again in a minute.</p>}
           {listing && !listing.total && <p className={styles.emptyNote}>No bottles in this range. Try the next budget up.</p>}
-          {listing && listing.total > 0 && !listing.bottles.length && <p className={styles.emptyNote}>Nothing matches that brand and size. <button type="button" className={styles.backLink} onClick={() => setFilter({ key: filterKey, value: NO_FILTER })}>Clear</button></p>}
+          {listing && listing.total > 0 && !listing.bottles.length && <p className={styles.emptyNote}>Nothing matches those filters. <button type="button" className={styles.backLink} onClick={() => setFilter({ key: filterKey, value: NO_FILTER })}>Clear</button></p>}
           {listing && listing.bottles.length > 0 && <ul className={`${styles.bottleGrid} ${listing.bottles.length > PHONE_BOTTLES && allBottlesFor !== filterKey ? styles.bottleGridLimited : ''}`.trim()}>{listing.bottles.map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>}
           {listing && listing.bottles.length > PHONE_BOTTLES && <button type="button" className={`${styles.secondary} ${styles.showAll}`} aria-expanded={allBottlesFor === filterKey} onClick={() => setAllBottlesFor(allBottlesFor === filterKey ? '' : filterKey)}>{allBottlesFor === filterKey ? 'Show fewer' : `Show all ${listing.bottles.length} ${PLURAL[shown.spirit]}`}</button>}
           {listing && listing.justOver.length > 0 && <>
@@ -196,7 +202,7 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
             <ul className={styles.bottleGrid}>{listing.justOver.map(bottle => <BottleCard key={bottle.id} bottle={bottle} quiet />)}</ul>
           </>}
           <p className={styles.hint}>{PRICE_LABEL}; shops may differ.</p>
-          {listing && <FilterDialog open={filterOpen} onClose={closeFilter} brands={listing.brands} sizes={listing.sizes} filter={activeFilter}
+          {listing && <FilterDialog open={filterOpen} onClose={closeFilter} kind={shown.spirit} listing={listing} filter={activeFilter}
             onChange={value => setFilter({ key: filterKey, value })} shown={listing.bottles.length} />}
         </section>}
 

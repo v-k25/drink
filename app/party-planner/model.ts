@@ -5,6 +5,8 @@ export type Product = {
   brand: string
   sizeMl: number
   pricePaise: number
+  flavour: string // main flavour, a slug from the flavours table
+  abv: number // alcohol %, by volume
 }
 
 export type PlannerInput = {

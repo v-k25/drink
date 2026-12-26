@@ -1,4 +1,4 @@
-import type { Bottle } from '../catalogue/bottle'
+import type { Bottle, Kind } from '../catalogue/bottle'
 import type { SpiritMatch, Spirit } from './spirit'
 
 // Find a Drink's main result (tools redesign, TR2): the stocked bottles of the picked spirit within a budget band.
@@ -41,8 +41,25 @@ export function pickSpirit(matches: readonly SpiritMatch[], bottles: readonly Bo
   return { top: stocked[0], alternative: stocked[1] ?? null, stocked: true }
 }
 
-export type BottleFilter = { brands: readonly string[]; sizes: readonly number[] }
-export const NO_FILTER: BottleFilter = { brands: [], sizes: [] }
+// Beer comes in two clear groups, 4.5–5% and 7–8%. Other drinks sit too close together for a strength filter to help.
+export const STRENGTHS = ['mild', 'strong'] as const
+export type Strength = typeof STRENGTHS[number]
+export const STRENGTH_LABELS: Record<Strength, string> = { mild: 'Mild, up to 5%', strong: 'Strong, 7% and up' }
+export const strengthOf = (bottle: Bottle): Strength | null => bottle.kind !== 'beer' ? null : bottle.abv < 6 ? 'mild' : 'strong'
+
+// The sheet's "grain" means clean and neutral. That reads right on a whisky, but not on a rum or vodka.
+export const flavourLabel = (flavour: string, kind: Kind) => flavour === 'grain' && kind !== 'whisky' ? 'Clean' : flavour.charAt(0).toUpperCase() + flavour.slice(1).replaceAll('-', ' ')
+
+const count = <K>(keys: readonly K[]) => [...new Set(keys)].map(key => ({ key, count: keys.filter(k => k === key).length }))
+export type FlavourCount = { flavour: string; count: number }
+export type StrengthCount = { strength: Strength; count: number }
+export const countFlavours = (list: readonly Bottle[]): FlavourCount[] =>
+  count(list.map(bottle => bottle.flavour)).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)).map(({ key, count }) => ({ flavour: key, count }))
+export const countStrengths = (list: readonly Bottle[]): StrengthCount[] =>
+  STRENGTHS.map(strength => ({ strength, count: list.filter(bottle => strengthOf(bottle) === strength).length })).filter(item => item.count > 0)
+
+export type BottleFilter = { brands: readonly string[]; sizes: readonly number[]; flavours: readonly string[]; strengths: readonly Strength[] }
+export const NO_FILTER: BottleFilter = { brands: [], sizes: [], flavours: [], strengths: [] }
 
 const median = (values: number[]) => {
   if (!values.length) return 0
@@ -61,28 +78,33 @@ export function sortBottles(list: readonly Bottle[], sort: Sort, band: Band): Bo
 
 export type BottleListing = {
   bottles: Bottle[]
-  // Before the brand and size filter, for its counts and the "N of M" line.
+  // Before the filters, for their counts and the "N of M" line.
   total: number
   // The cheapest few bottles of the same spirit above the band (none for ₹4,000+ and No limit). Not filtered.
   justOver: Bottle[]
   brands: { brand: string; count: number }[]
   sizes: { sizeMl: number; count: number }[]
+  flavours: FlavourCount[]
+  strengths: StrengthCount[]
 }
 
 export function listBottles(all: readonly Bottle[], spirit: Spirit, band: Band, sort: Sort = 'recommended', filter: BottleFilter = NO_FILTER): BottleListing {
   const mine = ofSpirit(all, spirit)
   const banded = mine.filter(bottle => inBand(bottle, band))
-  const count = <K>(keys: K[]) => [...new Set(keys)].map(key => ({ key, count: keys.filter(k => k === key).length }))
   const brands = count(banded.map(bottle => bottle.brand)).sort((a, b) => b.count - a.count || a.key.localeCompare(b.key)).map(({ key, count }) => ({ brand: key, count }))
   const sizes = count(banded.map(bottle => bottle.sizeMl)).sort((a, b) => a.key - b.key).map(({ key, count }) => ({ sizeMl: key, count }))
+  const flavours = countFlavours(banded), strengths = countStrengths(banded)
   // Filters only apply to values still on offer, so a stale brand from another spirit can't empty the grid.
   const brandSet = new Set(filter.brands.filter(brand => brands.some(item => item.brand === brand)))
   const sizeSet = new Set(filter.sizes.filter(size => sizes.some(item => item.sizeMl === size)))
-  const filtered = banded.filter(bottle => (!brandSet.size || brandSet.has(bottle.brand)) && (!sizeSet.size || sizeSet.has(bottle.sizeMl)))
+  const flavourSet = new Set(filter.flavours.filter(flavour => flavours.some(item => item.flavour === flavour)))
+  const strengthSet = new Set<Strength | null>(filter.strengths.filter(strength => strengths.some(item => item.strength === strength)))
+  const filtered = banded.filter(bottle => (!brandSet.size || brandSet.has(bottle.brand)) && (!sizeSet.size || sizeSet.has(bottle.sizeMl))
+    && (!flavourSet.size || flavourSet.has(bottle.flavour)) && (!strengthSet.size || strengthSet.has(strengthOf(bottle))))
   const max = BAND_INFO[band].maxPaise
   const justOver = max === Number.MAX_SAFE_INTEGER ? [] : mine.filter(bottle => bottle.price750Paise >= max)
     .sort((a, b) => a.price750Paise - b.price750Paise || byId(a, b)).slice(0, JUST_OVER)
-  return { bottles: sortBottles(filtered, sort, band), total: banded.length, justOver, brands, sizes }
+  return { bottles: sortBottles(filtered, sort, band), total: banded.length, justOver, brands, sizes, flavours, strengths }
 }
 
 // "750 ml", "1 litre". Beer and RTD show their own sizes.

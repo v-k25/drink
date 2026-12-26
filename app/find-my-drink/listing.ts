@@ -1,3 +1,4 @@
+import { TASTES, reviewedDiscovery, type Taste } from './discovery'
 import { needsUnlistedBottle, type PreparationMethod, type RecipeRow } from './recipe'
 
 // Browse all recipes: search, filters, counts and keyset pagination over the rows from server/recipes.ts. Pure: no I/O.
@@ -10,6 +11,7 @@ export type ListingFilters = {
   drinkType: 'all' | 'cocktail' | 'mocktail'
   method: PreparationMethod | null
   maxIngredients: number | null
+  tastes?: readonly Taste[] // a recipe must have every picked taste
   picks?: string[] // restored choices; always intersected with the filtered eligible pool
 }
 
@@ -24,18 +26,21 @@ export type ListingData = {
   typeChips: { value: ListingFilters['drinkType']; count: number }[]
   methodChips: { name: PreparationMethod; count: number }[]
   maxChips: { value: 3 | 5; count: number }[]
+  tasteChips: { name: Taste; count: number }[]
   nextCursor: { name: string; id: string } | null
 }
 
-function matches(row: RecipeRow, filters: ListingFilters): boolean {
+function matches(row: RecipeRow, filters: ListingFilters, tastesOf: ReadonlyMap<string, readonly Taste[]>): boolean {
+  const tastes = filters.tastes ?? []
   const needle = filters.q.toLowerCase()
   // Search and the All, Cocktails and Mocktails tabs show everything; the filter panel shows only what people can buy the bottles for.
-  const filtering = filters.types.length > 0 || filters.method !== null || filters.maxIngredients !== null
+  const filtering = filters.types.length > 0 || filters.method !== null || filters.maxIngredients !== null || tastes.length > 0
   return !(filtering && needsUnlistedBottle(row)) && (!needle || row.name.toLowerCase().includes(needle) || row.ingredients.some(ingredient => ingredient.toLowerCase().includes(needle))) &&
     (filters.drinkType === 'all' || row.alcoholType === filters.drinkType) &&
     (filters.types.length === 0 || filters.types.includes(row.baseSpirit ?? '')) &&
     (filters.method === null || row.preparationMethod === filters.method) &&
-    (filters.maxIngredients === null || row.ingredients.length <= filters.maxIngredients)
+    (filters.maxIngredients === null || row.ingredients.length <= filters.maxIngredients) &&
+    tastes.every(taste => tastesOf.get(row.id)?.includes(taste))
 }
 
 function comparePair(nameA: string, idA: string, nameB: string, idB: string): number {
@@ -44,7 +49,9 @@ function comparePair(nameA: string, idA: string, nameB: string, idB: string): nu
 }
 
 export function buildListingData(all: RecipeRow[], filters: ListingFilters, cursor: { name: string; id: string } | null): ListingData {
-  const matchingRows = all.filter(row => matches(row, filters)).sort((a, b) => comparePair(a.name, a.id, b.name, b.id))
+  // Tastes come from the reviewed records, so a recipe that changed since its review drops out of this filter.
+  const tastesOf = new Map(all.map(row => [row.id, reviewedDiscovery(row)?.tastes ?? []]))
+  const matchingRows = all.filter(row => matches(row, filters, tastesOf)).sort((a, b) => comparePair(a.name, a.id, b.name, b.id))
   const restored = [...new Set(filters.picks ?? [])].map(id => matchingRows.find(row => row.id === id)).filter((row): row is RecipeRow => row !== undefined).slice(0, 3)
   const choices = restored.length ? restored : [...matchingRows].sort((a, b) => Number(b.featured) - Number(a.featured) || comparePair(a.name, a.id, b.name, b.id)).slice(0, 3)
   const chosen = new Set(choices.map(row => row.id))
@@ -58,7 +65,7 @@ export function buildListingData(all: RecipeRow[], filters: ListingFilters, curs
   const shownTotal = choices.length + start + pageRows.length
   const last = pageRows.at(-1)
   const nextCursor = last && shownTotal < matchingRows.length ? { name: last.name, id: last.id } : null
-  const countWith = (overrides: Partial<ListingFilters>) => all.filter(row => matches(row, { ...filters, ...overrides })).length
+  const countWith = (overrides: Partial<ListingFilters>) => all.filter(row => matches(row, { ...filters, ...overrides }, tastesOf)).length
   const spirits = [...new Set(all.map(row => row.baseSpirit).filter((spirit): spirit is string => spirit !== null))].sort()
   const methods = [...new Set(all.map(row => row.preparationMethod).filter((method): method is PreparationMethod => method !== null))].sort()
   return {
@@ -68,6 +75,7 @@ export function buildListingData(all: RecipeRow[], filters: ListingFilters, curs
     typeChips: (['all', 'mocktail', 'cocktail'] as const).map(value => ({ value, count: countWith({ drinkType: value }) })),
     methodChips: methods.map(name => ({ name, count: countWith({ method: name }) })),
     maxChips: ([3, 5] as const).map(value => ({ value, count: countWith({ maxIngredients: value }) })),
+    tasteChips: TASTES.map(name => ({ name, count: countWith({ tastes: [...new Set([...(filters.tastes ?? []), name])] }) })),
     nextCursor,
   }
 }

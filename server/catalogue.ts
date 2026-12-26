@@ -7,7 +7,7 @@ import { cached, completeRows, COUNTED, MAX_ROWS, supabase } from './supabase'
 // The Jaipur drinks catalogue: the `catalogue` view over products and product_packs, closed to the public.
 // Any problem fails the whole read, so the tools say "unavailable" instead of showing part of a list or a wrong price.
 
-const COLUMNS = ['id', 'category', 'name', 'brand', 'size_ml', 'price_paise'] as const
+const COLUMNS = ['id', 'category', 'name', 'brand', 'size_ml', 'price_paise', 'flavour', 'abv'] as const
 const PATH = `/rest/v1/catalogue?select=${COLUMNS.join(',')}&order=id.asc&limit=${MAX_ROWS}`
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.length > 0
@@ -16,8 +16,9 @@ const isPositiveInteger = (value: unknown): value is number => Number.isSafeInte
 function toProduct(row: unknown): Product {
   const r = (row ?? {}) as Record<typeof COLUMNS[number], unknown>
   if (!isText(r.id) || !isText(r.category) || !isText(r.name) || !isText(r.brand)
-    || !isPositiveInteger(r.size_ml) || !isPositiveInteger(r.price_paise)) throw new Error('unexpected row')
-  return { id: r.id, category: r.category, name: r.name, brand: r.brand, sizeMl: r.size_ml, pricePaise: r.price_paise }
+    || !isPositiveInteger(r.size_ml) || !isPositiveInteger(r.price_paise)
+    || !isText(r.flavour) || typeof r.abv !== 'number' || !(r.abv > 0 && r.abv <= 75)) throw new Error('unexpected row')
+  return { id: r.id, category: r.category, name: r.name, brand: r.brand, sizeMl: r.size_ml, pricePaise: r.price_paise, flavour: r.flavour, abv: r.abv }
 }
 
 export const readCatalogue = cache(async (): Promise<Product[]> => {

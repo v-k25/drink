@@ -1,11 +1,21 @@
 # Implementation progress
 
+### Flavour, strength and taste filters, 2026-12-26
+
+**The database change is live; the user asked for the site to go live too, for them and the owner to check.**
+
+- **Database:** `20261226000002_catalogue_flavour_abv` adds `flavour` and `abv` to the end of the `catalogue` view. Applied in one transaction that checked the 141 packs, grants and `security_invoker` were unchanged. No data changed.
+- **Bottles:** every row shows alcohol %. Flavour filter in Find a Drink (the button is now "Filters") and in Explore bottles once a kind is picked; it hides when the list has only one flavour. Strength (mild, up to 5%; strong, 7% and up) is for beer only, because other drinks sit too close together.
+- **Label:** the sheet's "grain" means clean and neutral, so it shows as "Clean" except on whisky.
+- **Recipes:** a Taste filter with the quiz's six tastes, from the reviewed records. Picking two needs both. Like the other filters, it hides the 11 cocktails that need an unlisted bottle. Two recipes have no taste recorded, so they only show without it.
+- **Recipe alcohol %** is empty for all 79 and stays out: it would be a guess.
+
 ### Discover UI fixes, 2026-12-26
 
-**Built and tested locally; not committed or deployed.** On top of commit c9f9c7e.
+**Committed as 810153d,** on top of c9f9c7e.
 
 - **Home:** the AI-watermarked rooftop picture is replaced by the licensed champagne photo already in the repo. The legal text moved to `/about`, `/privacy` and `/terms` (same wording, split by topic); footer, sign-up and launch-form links point there.
-- **Pictures:** all 50 generated pictures compared with their recipes. Nine didn't match and are now credited Wikimedia Commons photos; five of those show a similar drink. New orange and lemon tiles.
+- **Pictures:** all 50 generated pictures compared with their recipes. Nine didn't match and are now credited Wikimedia Commons photos; six of those show a similar drink. New orange and lemon tiles.
 - **Bottles:** one line per bottle (name, size, price, heart). Explore bottles groups by kind with See all, so the repeated icon appears once per group. 390px page height 3,237px, from 4,300 to 4,800px before.
 - **Old style:** capitals and square corners removed from the age check, tools, cook mode, account pages and 404. "Find My Drink" is "Find a drink" on the age check.
 - **Header:** Sign in / Account is back, on one row at 320px.

@@ -9,7 +9,7 @@ import Browse from './components/browse'
 import Finder from './components/finder'
 import Guided from './components/guided'
 import Shell from './components/shell'
-import { parseDiscovery, discoveryHref } from './discovery'
+import { TASTES, parseDiscovery, discoveryHref } from './discovery'
 import { buildListingData, type ListingFilters } from './listing'
 import { toBottles, type Bottle } from '../catalogue/bottle'
 
@@ -40,6 +40,8 @@ function parseInput(params: SearchParams): { filters: ListingFilters; cursor: { 
   const method = rawMethod && ['shake', 'stir', 'blend', 'build', 'batch', 'hot'].includes(rawMethod) ? rawMethod as ListingFilters['method'] : null
   const rawMax = first(params.max)
   const maxIngredients = rawMax === '3' ? 3 : rawMax === '5' ? 5 : null
+  const rawTastes = (first(params.taste) ?? '').slice(0, 100).split(',')
+  const tastes = TASTES.filter(taste => rawTastes.includes(taste))
   const picks = (first(params.pick) ?? '').split(',').filter(id => /^[A-Za-z0-9._~-]{1,200}$/.test(id)).slice(0, 3)
   let cursor: { name: string; id: string } | null = null
   const rawCursor = first(params.cursor)
@@ -54,7 +56,7 @@ function parseInput(params: SearchParams): { filters: ListingFilters; cursor: { 
       }
     } catch { cursor = null }
   }
-  return { filters: { q, types, drinkType, method, maxIngredients, picks }, cursor }
+  return { filters: { q, types, drinkType, method, maxIngredients, tastes, picks }, cursor }
 }
 
 async function readBottles(): Promise<Bottle[] | null> {

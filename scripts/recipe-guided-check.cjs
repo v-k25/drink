@@ -42,6 +42,14 @@ assert.equal(unlisted.length, 11)
 assert.deepEqual(unlisted, audit.filter(a => a.additionalAlcohol.some(x => !x.includes('bitters'))).map(a => a.recipeId).sort(), 'the words match the reviewed list')
 for (const word of UNLISTED_BOTTLES) assert.ok(!stock.some(p => (p.name + ' ' + p.category).toLowerCase().includes(word)), word + ' is in the catalogue now: remove it from UNLISTED_BOTTLES')
 const listed = filters => buildListingData(rows, { q: '', types: [], drinkType: 'all', method: null, maxIngredients: null, ...filters }, null)
+// Taste filter: only recipes reviewed as having every picked taste, and never one that needs an unlisted bottle.
+for (const tastes of [['citrusy'], ['sweet', 'creamy'], ['bitter']]) {
+  const want = audit.filter(a => tastes.every(t => a.tastes.includes(t)) && !unlisted.includes(a.recipeId)).map(a => a.recipeId).sort()
+  const got = listed({ tastes })
+  assert.ok(want.length > 0)
+  assert.deepEqual(got.matchingRows.map(r => r.id).sort(), want, tastes.join('+'))
+  for (const chip of got.tasteChips) assert.equal(chip.count, listed({ tastes: [...new Set([...tastes, chip.name])] }).total, 'the count is what picking it gives')
+}
 const has = (filters, id) => listed(filters).matchingRows.some(r => r.id === id)
 for (const id of unlisted) assert.ok(has({}, id) && has({ drinkType: 'cocktail' }, id) && has({ q: row(id).name }, id), id + ' can be found')
 const everyBase = [...new Set(rows.map(r => r.baseSpirit).filter(Boolean))]

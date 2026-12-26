@@ -112,7 +112,7 @@ export default function Finder({ rows, bottles, initial }: { rows: RecipeRow[]; 
 
   const filterKey = shown.spirit + ':' + band
   const activeFilter = filter.key === filterKey ? filter.value : NO_FILTER
-  const listing = bottles ? listBottles(bottles, shown.spirit, band, sort, activeFilter) : null
+  const listing = bottles ? listBottles(bottles, shown.spirit, band, sort, activeFilter, view.tastes) : null
   const filterCount = Object.values(activeFilter).reduce((sum, list) => sum + list.length, 0)
   const closeFilter = () => { setFilterOpen(false); filterTrigger.current?.focus() }
   const countLine = listing ? (listing.bottles.length < listing.total ? `${listing.bottles.length} of ` : '') + `${listing.total} ${listing.total === 1 ? lower : PLURAL[shown.spirit]}${bandPhrase(band)}` : ''

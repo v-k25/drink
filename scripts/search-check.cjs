@@ -1,0 +1,36 @@
+// The shared search (app/search.ts) on the real catalogue and recipes. No browser or database: node scripts/search-check.cjs
+const assert = require('node:assert/strict')
+const load = require('./fixtures/load-ts.cjs')()
+const { search } = load('app/search.ts')
+const { searchBottles, listBottles, sortBottles } = load('app/find-my-drink/bottles.ts')
+const { toBottles } = load('app/catalogue/bottle.ts')
+const bottles = toBottles(require('./fixtures/catalogue.json'))
+const find = q => searchBottles(bottles, q)
+
+const same = (a, b) => assert.deepEqual(find(a).items.map(x => x.id), find(b).items.map(x => x.id), a + ' = ' + b)
+same('whiskey', 'whisky'); assert.equal(find('whisky').items.length, 52)
+same('oldmonk', 'old monk'); assert.ok(find('old monk').items.every(b => b.brand === 'Old Monk'))
+same('jhonnie walker', 'johnnie walker'); assert.ok(find('jhonnie walker').close && !find('johnnie walker').close)
+assert.ok(find('smoky').items.length > 0 && find('smoky').items.every(b => b.flavour === 'smoke' || b.brand === 'Smoke'), 'the flavour, or the vodka called Smoke')
+assert.ok(find('gin').items.every(b => b.kind === 'gin'), 'gin does not find ginger')
+assert.equal(find('breezer').items.length, 5)
+assert.equal(find('ready to drink').items.length, 7)
+assert.equal(find("mcdowells").items.length, find("McDowell's").items.length)
+assert.equal(find('').items.length, 141)
+for (const none of ['zzzz', '???', 'xqj monk']) assert.equal(find(none).items.length, 0, none)
+
+const rows = [['Mojito', 'Light rum', 'Lime juice'], ['Moscow Mule', 'Vodka', 'Ginger ale'], ['Gimlet', 'Gin', 'Lime juice'], ['Cooler', 'Watermelon', 'Orange juice']]
+const names = q => search(rows, q, row => row).items.map(row => row[0])
+assert.deepEqual(names('mohito'), ['Mojito'])
+assert.deepEqual(names('gin'), ['Gimlet'])
+assert.deepEqual(names('nimbu'), ['Mojito', 'Gimlet'])
+assert.deepEqual(names('melon'), ['Cooler'], 'inside a word, when nothing starts with it')
+assert.deepEqual(names('lime juice'), ['Mojito', 'Gimlet'])
+assert.deepEqual(names('juice orange'), ['Cooler'])
+
+// The quiz's tastes lead the recommended order and change nothing else.
+const plain = listBottles(bottles, 'vodka', 'any'), citrus = listBottles(bottles, 'vodka', 'any', 'recommended', undefined, ['citrusy'])
+assert.deepEqual(new Set(citrus.bottles.map(b => b.id)), new Set(plain.bottles.map(b => b.id)))
+assert.deepEqual(citrus.bottles.slice(0, 3).map(b => b.flavour), ['citrus', 'citrus', 'citrus'])
+assert.deepEqual(sortBottles(plain.bottles, 'low', 'any', ['citrusy']).map(b => b.id), sortBottles(plain.bottles, 'low', 'any').map(b => b.id), 'price order ignores taste')
+console.log('search-check: PASS')

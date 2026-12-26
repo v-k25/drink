@@ -15,7 +15,7 @@ async function check() {
     page.on('pageerror', e => errors.push(e.message))
     const link = name => page.getByRole('link', { name, exact: true })
     const shot = async name => {
-      await page.evaluate(() => Promise.all([document.fonts.ready,...Array.from(document.images).filter(i => i.getBoundingClientRect().top < innerHeight).map(i => i.decode().catch(() => {throw Error(i.src)}))]))
+      await page.evaluate(() => Promise.all([document.fonts.ready,...Array.from(document.images).filter(i => i.checkVisibility() && i.getBoundingClientRect().top < innerHeight).map(i => i.decode().catch(() => {throw Error(i.src)}))]))
       await page.screenshot({ path: output + '/' + name + '.png' })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name)
     }

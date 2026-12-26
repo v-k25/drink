@@ -12,6 +12,7 @@ export default function TermsPage() {
     <h2>Recipes</h2>
     <p>Check ingredients and allergens before serving.</p>
     <h2>Images</h2>
+    <p>Bottle pictures show the brands’ own labels. Those names and labels belong to the brands, and the bottle you buy may look different.</p>
     <p>Drink images are illustrative. Photo credits are on the recipe pages. Party planner photo by <a href="https://unsplash.com/photos/champagne-pouring-into-celebration-flutes-xzKtOI1Cnxo">Alexander Naglestad</a>, Unsplash. Orange by <a href="https://commons.wikimedia.org/wiki/File:Orange_Sliced_White_Background.jpg">AGermanBeck</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, and lemon by <a href="https://commons.wikimedia.org/wiki/File:Strawberry_salad_ingredients_strawberries_sliced_cucumber_lemon_wedges_almonds_nuts_fruit_(28769513975).jpg">Personal Creations</a>, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>, both cropped. Other fruit photos from Burst.</p>
   </InfoPage>
 }

@@ -11,6 +11,8 @@
 .hero strong { font-size:clamp(2rem,3.4vw,3rem); line-height:1.02; letter-spacing:-.055em; font-weight:800 }
 .hero b { background:var(--text); color:var(--bg); padding:10px 18px; font-size:.875rem; margin-top:9px; border-radius:10px }
 .hero a:hover b { background:var(--accent) }
+.venues { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:2px 16px; min-height:52px; margin-top:16px; padding:10px 18px; border:1px solid var(--line-strong); border-radius:var(--radius-md); font-size:.9375rem }
+.venues b { color:var(--accent); font-weight:750 }
 .home h2 { font-size:1.56rem; line-height:1.2 }
 .heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:26px 0 10px }
 .heading a { color:var(--accent); font-size:.875rem; font-weight:750; padding:10px 0; flex:none }

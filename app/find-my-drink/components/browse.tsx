@@ -7,6 +7,8 @@ import Shell from './shell'
 import { SearchIcon } from './icons'
 import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '../../icons'
 import { capitalize, type RecipeRow } from '../recipe'
+import type { Bottle } from '../../catalogue/bottle'
+import { BottleCard } from './bottle-card'
 import type { ListingData, ListingFilters } from '../listing'
 import styles from '../finder.module.css'
 
@@ -24,12 +26,14 @@ function hrefWith(filters: ListingFilters, overrides: Partial<ListingFilters> = 
   return `/find-my-drink${search.size ? `?${search.toString()}` : ''}`
 }
 
-export default function Browse({ state, data, filters, cursor, eligibleRows }: {
+export default function Browse({ state, data, filters, cursor, eligibleRows, bottles }: {
+  bottles: Bottle[] // the bottles that match the search
   eligibleRows: RecipeRow[]; state: 'ok' | 'not-ready' | 'unavailable'; data: ListingData | null; filters: ListingFilters; cursor: { name: string; id: string } | null
 }) {
   const hasLibrary = state === 'ok' && data !== null && data.eligibleTotal > 0
   const returnTo = hrefWith(filters, {}, cursor)
   const tastes = filters.tastes ?? []
+  const bottleSearch = '/find-my-drink?mode=bottles&q=' + encodeURIComponent(filters.q)
   const activeCount = tastes.length + Number(Boolean(filters.q)) + Number(filters.drinkType !== 'all') + filters.types.length + Number(Boolean(filters.method)) + Number(filters.maxIngredients !== null)
   const facets = data && <div className={styles.facetContent}>
     <div className={styles.facetGroup} role="group" aria-label="Base spirit"><p className={styles.chipLabel}>Base spirit</p><div className={styles.categoryStrip}>{data.spiritChips.map(chip => { const active = filters.types.includes(chip.name); return <FilterChoice key={chip.name} href={hrefWith(filters, { types: active ? filters.types.filter(type => type !== chip.name) : [...filters.types, chip.name] })} className={active ? styles.filterActive : styles.filter} current={active}>{capitalize(chip.name)} ({chip.count})</FilterChoice> })}</div></div>
@@ -58,8 +62,14 @@ export default function Browse({ state, data, filters, cursor, eligibleRows }: {
         <aside className={styles.filterPanel} aria-label="Recipe refinement"><FilterSheet count={activeCount} resultCount={data.total}>{facets}</FilterSheet>{facets}</aside>
         <div className={styles.resultsPanel}>
           <Pantry eligibleRows={eligibleRows} matchingRows={data.matchingRows} returnTo={returnTo} />
-          <div id="ordinary-results"><p className={styles.statusLine} role="status" aria-live="polite" aria-atomic="true">{data.total} {data.total === 1 ? 'recipe' : 'recipes'}</p>
-          {data.total === 0 ? <div className={styles.stateCard}><h2>No matches just yet</h2><p>Try fewer filters or another word.</p><Link className={styles.primary} href="/find-my-drink?mode=browse">Clear all</Link></div> : <Discovery key={returnTo} pool={data.matchingRows} initial={data.recommendations} pageRows={data.pageRows} query={filters.q} returnTo={returnTo} />}
+          <div id="ordinary-results"><p className={styles.statusLine} role="status" aria-live="polite" aria-atomic="true">{data.total} {data.total === 1 ? 'recipe' : 'recipes'}{data.close && data.total > 0 ? ' with a similar spelling' : ''}</p>
+          {/* The search box covers bottles too: a link when recipes match, the bottles themselves when none do. */}
+          {bottles.length > 0 && data.total > 0 && <Link className={styles.bottleHits} href={bottleSearch}>{bottles.length} {bottles.length === 1 ? 'bottle' : 'bottles'} for “{filters.q}” <ArrowRightIcon size={18} /></Link>}
+          {bottles.length > 0 && data.total === 0 && <section className={styles.kindGroup} aria-labelledby="bottle-hits">
+            <div className={styles.kindHead}><h2 id="bottle-hits">Bottles</h2>{bottles.length > 3 && <Link href={bottleSearch}>See all {bottles.length}</Link>}</div>
+            <ul className={styles.bottleGrid}>{bottles.slice(0, 3).map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>
+          </section>}
+          {data.total === 0 ? <div className={styles.stateCard}><h2>{bottles.length ? 'No recipes with that name' : 'No matches just yet'}</h2><p>Try fewer filters or another word.</p><Link className={styles.primary} href="/find-my-drink?mode=browse">Clear all</Link></div> : <Discovery key={returnTo} pool={data.matchingRows} initial={data.recommendations} pageRows={data.pageRows} query={filters.q} returnTo={returnTo} />}
           {data.nextCursor && <Link className={styles.moreButton} href={hrefWith(filters, {}, data.nextCursor)}>Next recipes ({data.total - data.shownTotal} more)</Link>}{cursor && <Link className={styles.backLink} href={hrefWith(filters)}>Back to first matches</Link>}</div>
         </div>
       </>

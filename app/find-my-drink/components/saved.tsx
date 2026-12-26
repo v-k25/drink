@@ -6,9 +6,10 @@ import type { Bottle } from '../../catalogue/bottle'
 import type { RecipeRow } from '../recipe'
 import { PRICE_LABEL } from '../../party-planner/model'
 import { BottleCard } from './bottle-card'
+import RecipeImage from './recipe-image'
 import styles from '../finder.module.css'
 
-export function Saved({ rows, bottles }: { rows: Pick<RecipeRow,'id' | 'name'>[] | null; bottles: Bottle[] | null }) {
+export function Saved({ rows, bottles }: { rows: Pick<RecipeRow, 'id' | 'name' | 'imageUrl' | 'imageAlt' | 'baseSpirit'>[] | null; bottles: Bottle[] | null }) {
   const { saved, error } = useSaved()
   const recipes = rows?.filter(row => saved?.includes('recipe:' + row.id))
   const drinks = bottles?.filter(bottle => saved?.includes('bottle:' + bottle.id))
@@ -20,7 +21,7 @@ export function Saved({ rows, bottles }: { rows: Pick<RecipeRow,'id' | 'name'>[]
       {!rows && <p>Recipes are unavailable right now.</p>}
       {!bottles && <p>Bottles are unavailable right now.</p>}
       {recipes?.map(row => <div className={styles.savedRow} key={row.id}>
-        <Link href={`/find-my-drink/${encodeURIComponent(row.id)}?from=%2Ffind-my-drink%3Fmode%3Dsaved`}>{row.name}</Link>
+        <Link href={`/find-my-drink/${encodeURIComponent(row.id)}?from=%2Ffind-my-drink%3Fmode%3Dsaved`}><RecipeImage row={row} width={72} height={72} className={styles.savedPicture} />{row.name}</Link>
         <Save id={'recipe:' + row.id} name={row.name} />
       </div>)}
       {!!drinks?.length && <><h2>Bottles</h2><p>{PRICE_LABEL}. Shops may differ.</p>

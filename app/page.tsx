@@ -27,6 +27,7 @@ export default function Home() {
           <small>Find a drink</small><strong>What’s your<br />drink?</strong><b>Take the quiz　→</b>
         </Link>
       </section>
+      <Link className={styles.venues} href="/venues"><span>Run a venue in Jaipur?</span><b>Partner with us →</b></Link>
       <section aria-labelledby="picks">
         <div className={styles.heading}><h2 id="picks">Cocktail picks</h2><Link href={browse + '&drink=cocktail'}>See all →</Link></div>
         <div className={styles.shelf}>

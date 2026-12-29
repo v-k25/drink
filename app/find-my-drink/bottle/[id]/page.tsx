@@ -15,8 +15,8 @@ import { BottleCard } from '../../components/bottle-card'
 import RecipeCard from '../../components/recipe-card'
 import { Save } from '../../components/save'
 import Shell from '../../components/shell'
-import Gate from '../../gate'
-import { recipesFor, similarBottles } from '../../pairing'
+import { AgeWall } from '../../gate'
+import { recipesFor, sameDrink, similarBottles } from '../../pairing'
 import styles from '../../finder.module.css'
 
 const RECIPES = 4
@@ -24,15 +24,19 @@ type Props = { params: Promise<{ id: string }> }
 const money = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
 const readBottles = async (): Promise<Bottle[] | null> => { try { return toBottles(await readCatalogue()) } catch { return null } }
 
-// Like recipes, a bottle's name never appears in metadata before the eligibility gate, so it stays out of search results.
+// What people search for: the name and its price here. The size tells two packs of one drink apart.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
-  const bottle = await eligibilityAccepted() ? (await readBottles())?.find(item => item.id === id) : undefined
-  return bottle ? { title: `${bottle.name} | Socifer`, description: 'Estimated Jaipur price, similar bottles and recipes.' } : { title: 'Explore bottles | Socifer', robots: { index: false } }
+  const bottles = await readBottles(), bottle = bottles?.find(item => item.id === id)
+  if (!bottles || !bottle) return { title: 'Explore bottles | Socifer' }
+  const size = sizeLabel(bottle.sizeMl), sizes = bottles.filter(item => sameDrink(item, bottle)).length
+  return {
+    title: `${bottle.name} price in Jaipur${sizes > 1 ? `, ${size}` : ''} | Socifer`,
+    description: `${bottle.name}, ${size}: about ${money(bottle.pricePaise)} in Jaipur (estimate). ${kindLabel(bottle.kind)}, ${bottle.abv}% alcohol. Compare similar bottles.`,
+  }
 }
 
 export default async function BottlePage({ params }: Props) {
-  if (!(await eligibilityAccepted())) return <Gate />
   const { id } = await params
   const [bottles, recipes] = await Promise.all([readBottles(), loadRecipes()])
   if (!bottles) return <Shell current="bottles"><div className={styles.detailBody}><h1>Bottles</h1><p>Prices aren’t loading right now. <a href={`/find-my-drink/bottle/${encodeURIComponent(id)}`}>Try again</a></p></div></Shell>
@@ -48,7 +52,7 @@ export default async function BottlePage({ params }: Props) {
     <ul className={styles.bottleGrid}>{list.map(item => <BottleCard key={item.id} bottle={item}
       note={saving && item.sizeMl === bottle.sizeMl ? `${money(bottle.pricePaise - item.pricePaise)} less` : undefined} />)}</ul>
   </section>
-  return <Shell current="bottles">
+  const page = <Shell current="bottles">
     <div className={`${styles.detailBody} ${styles.bottlePage}`}>
       <Link href={`/find-my-drink?mode=bottles&kind=${bottle.kind}`} className={styles.backLink}><ArrowLeftIcon size={18} />{kind} bottles</Link>
       <div className={styles.bottleHero}>
@@ -73,4 +77,5 @@ export default async function BottlePage({ params }: Props) {
       </section>}
     </div>
   </Shell>
+  return await eligibilityAccepted() ? page : <AgeWall>{page}</AgeWall>
 }

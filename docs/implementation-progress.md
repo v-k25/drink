@@ -1,5 +1,27 @@
 # Implementation progress
 
+### Recipes and bottles open to search, 2026-12-29
+
+**Asked for by the user, with the release to socifer.com.** The user saw DuckDuckGo still saying the site does not allow a description, and asked for a site that can be found.
+
+- **The age check lies on top of a recipe or bottle page, no longer in its place** (`AgeWall` in `app/find-my-drink/gate.tsx`). This replaces the rule of 2026-09-26 for these pages: search engines and link previews now see names and estimated prices. A visitor still sees only the age check: the background is solid and the page behind is `inert` (no taps, keyboard or screen reader). Google recommends this for age checks. The lists, Find a Drink and the planner still show the age check alone.
+- **Titles and descriptions:** "… price in Jaipur" for bottles, with the size when a drink comes in several; "… recipe: ingredients and steps" for recipes, with recipe data for search engines (`Recipe`, JSON-LD). All from our own data.
+- **Sitemap:** 227 pages (7 public, 79 recipes, 141 bottles), read from the database.
+- **Bottle age check:** Continue now leads back to the bottle. Before, the address was refused and it went to Find a Drink.
+- **Tab icon:** `public/favicon.ico` was still the pink one from 2026-11-01. It is now drawn from `app/icon.svg`.
+- **Bing:** `public/4bba7cac85a64e695e7f17b56afad2fd.txt` is the IndexNow key (public by design). After a release that adds or changes pages, post their addresses to `https://api.indexnow.org/indexnow`; Bing and others share them. Google does not take part.
+- **For the legal review (D11):** names and prices are now visible to search engines before an age check.
+
+**Checks actually run:** `next build` (run directly), `tsc --noEmit`, `git diff --check`, 18 offline checks, `seo-check` (rewritten: every page of the sitemap), `age-wall-browser-check` (new) and the nine browser checks. `recipe-browse-check` and `discover-browser-check` were changed to expect the age check on top.
+
+### Released, 2026-12-29
+
+**Live on socifer.com** (PR #16, merge `dc726b6`, asked for by the user): the entries below marked "not committed or released" from this day, that is the planner by budget, Find a Drink with bottles only, reviews, and opening to search engines.
+
+- **Checked on the live site at 390px:** seven public pages open to search engines, sign-in and recipe pages kept out, share picture, bottle page with its review box, the Bottles search box, Find a Drink, Party Planner, home. No page errors, no sideways scroll. Nothing was sent.
+- **Google Search Console:** the sitemap was accepted (seven pages) and the home page is queued to be read again. Google had listed it as "Indexed, though blocked by robots.txt", so it could show no description.
+- **Not done:** a review from a real account, a real phone, the legal review (D11), an alert for new reviews.
+
 ### Open to search engines, 2026-12-29
 
 **Built, not committed or released.** Asked for by the user: the site didn't show up in search. The cause was ours: every page said `noindex` and `robots.txt` blocked everything, left from before launch. Cloudflare only holds the domain's DNS records (Vercel hosts the site) and nothing there was hiding the site.

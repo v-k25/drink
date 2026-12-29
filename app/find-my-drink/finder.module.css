@@ -316,6 +316,10 @@
 .shell .bottleCost { margin: var(--space-2) 0 0; color: var(--text); font: 800 1.5rem/2rem var(--font-text); }
 .pairing { grid-area: pairing; margin-top: var(--space-6); min-width: 0; }
 .detailPage > section[id="reviews"] { grid-area: reviews; margin-top: var(--space-6); }
+/* The age check over a recipe or bottle, on the tools' own solid background: nothing behind it can be seen. */
+.ageWall[data-theme] { position: fixed; inset: 0; z-index: 40; min-height: 0; overflow-y: auto; }
+:root:has(.ageWall) { overflow: hidden; }
+@media print { .behindWall { display: none; } }
 /* The page name with its one action beside it, or under it when there is no room. */
 .titleRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
 @media (min-width: 768px) { .finder { padding: var(--space-6) 32px var(--space-7); } .questions { padding: var(--space-5); } }

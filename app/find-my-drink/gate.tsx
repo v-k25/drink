@@ -1,12 +1,27 @@
 'use client'
 
 import { usePathname, useSearchParams } from 'next/navigation'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import AgeCheck from '../age-check'
 import { ToolFooter, ToolHeader, toolRoot } from '../tool-shell'
 import { acceptEligibilityForm } from '../party-planner/actions'
 import styles from './finder.module.css'
 
+// The age check on top of a recipe or a bottle, instead of in its place (approved by the user, 2026-12-29). Search engines can read
+// the page; a visitor can't see it, or reach it with a keyboard or a screen reader, until they confirm. Google asks for this
+// over sending everyone to a separate page: developers.google.com/search/docs/appearance/avoid-intrusive-interstitials
+export function AgeWall({ children }: { children: ReactNode }) {
+  const [checked, setChecked] = useState(false)
+  const params = useSearchParams(), pathname = usePathname()
+  return <>
+    <div className={styles.behindWall} inert>{children}</div>
+    <div className={`${styles.ageWall} ${toolRoot}`} data-theme="tools" role="dialog" aria-modal="true" aria-label="Age check">
+      <AgeCheck title={pathname.startsWith('/find-my-drink/bottle/') ? 'Bottles' : 'Recipes'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" form={{ action: acceptEligibilityForm, next: pathname + (params.size ? '?' + params.toString() : '') }} />
+    </div>
+  </>
+}
+
+// The age check in place of the page, for the lists and tools.
 export default function Gate() {
   const [checked, setChecked] = useState(false)
   const params = useSearchParams()

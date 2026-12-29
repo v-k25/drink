@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useRef, useState, type Ref } from 'react'
+import { useEffect, useRef, useState, type Ref } from 'react'
 import styles from './age-check.module.css'
 import { AlertIcon } from './icons'
 
@@ -22,6 +22,11 @@ export default function AgeCheck({ title, checked, onCheckedChange, onContinue, 
 }) {
   const [missing, setMissing] = useState(false)
   const box = useRef<HTMLInputElement>(null)
+  // A tick made before this code loaded (a slow phone) shows in the box but not in `checked`: take it over once.
+  useEffect(() => {
+    if (box.current?.checked) onCheckedChange(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const showError = missing && !checked
   const fields = <>
     <label className={`sf-choice ${showError ? styles.invalid : ''}`.trim()}>

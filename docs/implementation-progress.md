@@ -8,6 +8,7 @@
 - **Titles and descriptions:** "… price in Jaipur" for bottles, with the size when a drink comes in several; "… recipe: ingredients and steps" for recipes, with recipe data for search engines (`Recipe`, JSON-LD). All from our own data.
 - **Sitemap:** 227 pages (7 public, 79 recipes, 141 bottles), read from the database.
 - **Bottle age check:** Continue now leads back to the bottle. Before, the address was refused and it went to Find a Drink.
+- **A tick made before the page's code loads now counts** (`app/age-check.tsx`). Found on the live site after PR #17 (merge `deccac6`): on a slow phone the box looked ticked, but Continue asked for the tick again. Older than this day; released as a follow-up. `age-wall-browser-check` covers it.
 - **Tab icon:** `public/favicon.ico` was still the pink one from 2026-11-01. It is now drawn from `app/icon.svg`.
 - **Bing:** `public/4bba7cac85a64e695e7f17b56afad2fd.txt` is the IndexNow key (public by design). After a release that adds or changes pages, post their addresses to `https://api.indexnow.org/indexnow`; Bing and others share them. Google does not take part.
 - **For the legal review (D11):** names and prices are now visible to search engines before an age check.

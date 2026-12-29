@@ -16,7 +16,7 @@ export async function confirmEligibility(accepted: boolean): Promise<{ ok: boole
 }
 
 // Find My Drink age check as a plain form post, so it works without JavaScript. `next` is validated: only Find My Drink paths are accepted.
-const FINDER_NEXT = /^\/find-my-drink(?:\/[A-Za-z0-9_-]{1,80})?(?:\?[A-Za-z0-9_=&%.,~+-]{0,300})?$/
+const FINDER_NEXT = /^\/find-my-drink(?:(?:\/bottle)?\/[A-Za-z0-9_-]{1,80})?(?:\?[A-Za-z0-9_=&%.,~+-]{0,300})?$/
 
 export async function acceptEligibilityForm(formData: FormData): Promise<void> {
   const raw = formData.get('next')

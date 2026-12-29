@@ -1,0 +1,91 @@
+// The age check on top of a recipe or bottle: nothing behind it can be read or reached, and confirming leads to the same page. Run
+// after a build, with the existing PLAYWRIGHT_MODULE and PLAYWRIGHT_CHROMIUM_EXECUTABLE settings.
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { spawn } = require('node:child_process')
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
+const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__dirname, '..'), output = path.join(root, 'output/playwright/age-wall')
+
+;(async () => {
+  fs.mkdirSync(output, { recursive: true })
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(PORT)], { cwd: root, stdio: 'ignore',
+    env: { ...process.env, NODE_OPTIONS: '--require=' + path.join(__dirname, 'fixtures/public-upstream.cjs').replaceAll('\\', '/'), SUPABASE_URL: 'https://ojptrukzildmkilwponx.supabase.co', SUPABASE_ANON_KEY: 'wall' + Date.now(), SUPABASE_SECRET_KEY: 'sb_secret_wall' + Date.now() } })
+  let browser
+  try {
+    for (let n = 0; n < 60; n++) { try { await fetch(origin); break } catch { await new Promise(resolve => setTimeout(resolve, 250)) } }
+    browser = await chromium.launch({ headless: true, executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
+    const errors = [], open = async (address, options = {}) => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', ...options }), page = await context.newPage()
+      page.setDefaultTimeout(10_000); page.on('pageerror', error => errors.push(error.message))
+      await page.goto(origin + address)
+      return { context, page, wall: page.getByRole('dialog', { name: 'Age check' }) }
+    }
+    const pages = [['bottle', '/find-my-drink/bottle/JPR_001', 'Royal Ranthambore Heritage Collection Reserve'], ['recipe', '/find-my-drink/dn-negroni', 'Negroni']]
+    for (const [kind, address, name] of pages) {
+      const { context, page, wall } = await open(address)
+      await wall.waitFor()
+      // Out of reach: no heading for a screen reader, no focus by keyboard, no click, no scrolling.
+      // Chrome's own accessibility tree: Playwright's role lookup does not take `inert` into account.
+      const cdp = await context.newCDPSession(page)
+      const spoken = async () => (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(node => !node.ignored).map(node => node.name?.value ?? '')
+      const before = await spoken()
+      assert.ok(before.some(text => text.includes('One quick check')), kind + ': the age check is read out')
+      assert.deepEqual(before.filter(text => text === name), [], kind + ': hidden from screen readers')
+      for (let n = 0; n < 8; n++) { await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => !document.activeElement.closest('[inert]')), kind + ': focus stays on the age check') }
+      assert.ok(await page.evaluate(() => { for (let y = 5; y < innerHeight; y += 40) for (let x = 5; x < innerWidth; x += 40) if (document.elementFromPoint(x, y)?.closest('[inert]')) return false; return true }), kind + ': nothing behind can be tapped')
+      assert.match(await wall.evaluate(node => getComputedStyle(node).backgroundColor), /^rgb\(/, kind + ': a solid background')
+      assert.deepEqual(await wall.evaluate(node => { const box = node.getBoundingClientRect(); return [box.top, box.left, innerHeight - box.bottom] }), [0, 0, 0], kind + ': covers the screen')
+      await page.mouse.wheel(0, 900)
+      assert.equal(await page.evaluate(() => scrollY), 0, kind + ': the page behind stays put')
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('[role=dialog]').scrollWidth <= innerWidth), `${kind} ${width}: sideways scroll`)
+        const small = await wall.locator('button, a, label').evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().height < 43.5).map(node => node.textContent))
+        assert.deepEqual(small, [], `${kind} ${width}: targets`)
+        await page.screenshot({ path: path.join(output, `${kind}-${width}.png`) })
+      }
+      // Text at twice the size still fits, by scrolling.
+      await page.setViewportSize({ width: 320, height: 600 })
+      await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+      await wall.getByRole('button', { name: 'Continue' }).scrollIntoViewIfNeeded()
+      assert.ok(await page.evaluate(() => document.querySelector('[role=dialog]').scrollWidth <= innerWidth), kind + ' 200%: sideways scroll')
+      await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+      await page.setViewportSize({ width: 390, height: 844 })
+      // Unticked: an error, still closed. Ticked: this same page.
+      await wall.getByRole('button', { name: 'Continue' }).click()
+      await wall.getByText('Tick the box to continue').waitFor()
+      await wall.getByRole('checkbox').check()
+      await wall.getByRole('button', { name: 'Continue' }).click()
+      await page.locator('main:not([inert] *) h1', { hasText: name }).waitFor()
+      assert.ok((await spoken()).includes(name), kind + ': read out once open')
+      assert.deepEqual([await wall.count(), await page.locator('[inert]').count(), new URL(page.url()).pathname], [0, 0, address], kind + ': open, on the same page')
+      await page.mouse.wheel(0, 500)
+      await page.waitForFunction(() => scrollY > 0)
+      await context.close()
+    }
+    // Someone back from sign-in to review a drink: the form waits for the age check, then opens.
+    const review = await open(pages[0][1] + '?review=1')
+    await review.wall.waitFor()
+    await review.page.waitForTimeout(500)
+    assert.equal(await review.page.locator('dialog[open]').count(), 0)
+    await review.wall.getByRole('checkbox').check()
+    await review.wall.getByRole('button', { name: 'Continue' }).click()
+    await review.page.locator('dialog[open]').getByText('Sign in to write a review.').waitFor()
+    await review.context.close()
+    // No thanks goes home. Without JavaScript the check works too.
+    const leave = await open(pages[1][1])
+    await leave.wall.getByRole('link', { name: 'No thanks, take me home' }).click()
+    await leave.page.waitForURL(origin + '/')
+    assert.equal(await leave.page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'visible', 'the home page scrolls')
+    await leave.context.close()
+    const plain = await open(pages[0][1], { javaScriptEnabled: false })
+    await plain.wall.getByRole('checkbox').check()
+    await plain.wall.getByRole('button', { name: 'Continue' }).click()
+    await plain.wall.waitFor({ state: 'detached' })
+    assert.equal(await plain.page.locator('h1').textContent(), pages[0][2])
+    await plain.context.close()
+    assert.deepEqual(errors, [])
+    console.log('age-wall-browser-check: PASS. Screenshots: ' + output)
+  } finally { await browser?.close(); server.kill() }
+})().catch(error => { console.log(error.stack.slice(0, 900)); process.exitCode = 1 })

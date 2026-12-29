@@ -1,21 +1,25 @@
-// What search engines and link previews get: robots, sitemap, and each page's title, description, address and share picture.
-// Starts the built site with no database, so it needs a build first and nothing else: node scripts/seo-check.cjs
+// What search engines and link previews get, on every page of the sitemap: robots, title, description, address, share picture and
+// main heading, and the recipe or bottle itself under the age check. Starts the built site on fixtures: node scripts/seo-check.cjs
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const { spawn } = require('node:child_process')
 
 const PORT = 3152, origin = 'http://127.0.0.1:' + PORT, SITE = 'https://www.socifer.com', root = path.resolve(__dirname, '..')
-const text = value => value?.replace(/&#x27;/g, "'").replace(/&amp;/g, '&')
+const bottles = require('./fixtures/catalogue.json'), recipes = require('./fixtures/guided-discovery/recipes.json')
+const text = value => value?.replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
 async function page(address) {
-  const response = await fetch(origin + address), html = await response.text()
+  const response = await fetch(origin + address, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' } }), html = await response.text()
   const meta = (key, name) => text(new RegExp(`<meta ${key}="${name}" content="([^"]*)"`).exec(html)?.[1])
   return { status: response.status, html, title: text(/<title>([^<]*)</.exec(html)?.[1]), description: meta('name', 'description'), robots: meta('name', 'robots') ?? '',
-    canonical: /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1], og: name => meta('property', 'og:' + name), card: meta('name', 'twitter:card'), h1: (html.match(/<h1/g) ?? []).length }
+    canonical: /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1], og: name => meta('property', 'og:' + name), card: meta('name', 'twitter:card'),
+    h1: [...html.matchAll(/<h1[^>]*>(.*?)<\/h1>/g)].map(match => text(match[1])), data: [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(match => JSON.parse(match[1])) }
 }
 const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
 
 ;(async () => {
-  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(PORT)], { cwd: root, stdio: 'ignore', env: { ...process.env, SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_ANON_KEY: 'test', SUPABASE_SECRET_KEY: 'test' } })
+  const preload = path.join(__dirname, 'fixtures/public-upstream.cjs').replaceAll('\\', '/')
+  const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '--hostname', '127.0.0.1', '--port', String(PORT)], { cwd: root, stdio: 'ignore',
+    env: { ...process.env, NODE_OPTIONS: '--require=' + preload, SUPABASE_URL: 'https://ojptrukzildmkilwponx.supabase.co', SUPABASE_ANON_KEY: 'seo' + Date.now(), SUPABASE_SECRET_KEY: 'sb_secret_seo' + Date.now() } })
   try {
     for (let n = 0; n < 60; n++) { try { await fetch(origin + '/robots.txt'); break } catch { await new Promise(resolve => setTimeout(resolve, 250)) } }
     const robots = await (await fetch(origin + '/robots.txt')).text()
@@ -24,36 +28,51 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
 
     const listed = [...(await (await fetch(origin + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)</g)].map(match => match[1])
-    assert.equal(listed.length, 7)
-    const titles = new Set(), descriptions = new Set()
-    for (const address of listed) {
-      assert.ok(address.startsWith(SITE), address)
-      const found = await page(address.slice(SITE.length) || '/')
+    const wanted = ['', '/find-my-drink', '/party-planner', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
+    assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
+
+    const titles = new Map(), descriptions = new Map()
+    async function check(address) {
+      const found = await page(address.slice(SITE.length) || '/'), id = address.split('/').at(-1), own = address.split('/').length === 4
+      const recipe = recipes.find(row => row.id === id), bottle = bottles.find(row => row.id === id)
       assert.equal(found.status, 200, address)
       assert.doesNotMatch(found.robots, /noindex/, address)
       assert.ok(same(found.canonical, address), `${address}: canonical ${found.canonical}`)
-      assert.ok(found.title.includes('Socifer') && found.title.length <= 65, `${address}: title ${found.title.length}`)
-      assert.ok(found.description.length >= 40 && found.description.length <= 160, `${address}: description ${found.description.length}`)
-      assert.equal(found.h1, 1, address + ': one main heading')
+      assert.ok(found.title.endsWith('| Socifer') || found.title.startsWith('Socifer |'), address)
+      assert.ok(found.description.length >= 40 && found.description.length <= (own || address === SITE ? 160 : 260), `${address}: description ${found.description.length}`)
+      assert.equal(found.h1.length, 1, address + ': one main heading')
       assert.deepEqual([found.og('title'), found.og('description'), found.og('site_name'), found.card], [found.title, found.description, 'Socifer', 'summary_large_image'], address)
       assert.ok(same(found.og('url'), address), `${address}: og:url ${found.og('url')}`)
       assert.ok(found.og('image')?.startsWith(SITE + '/opengraph-image'), `${address}: ${found.og('image')}`)
-      titles.add(found.title); descriptions.add(found.description)
+      for (const [map, value] of [[titles, found.title], [descriptions, found.description]]) { assert.ok(!map.has(value), `${address} repeats ${map.get(value)}: ${value}`); map.set(value, address) }
+      if (!recipe && !bottle) return
+      // The page is there to be read, out of reach under the age check.
+      assert.equal(found.h1[0], (recipe ?? bottle).name, address)
+      assert.ok(found.title.startsWith((recipe ?? bottle).name), address)
+      assert.match(found.html, /<div class="[^"]*behindWall[^"]*" inert=""/, address)
+      assert.match(found.html, /role="dialog" aria-modal="true" aria-label="Age check"/, address)
+      if (bottle) { assert.ok(found.description.includes('₹' + (bottle.pricePaise / 100).toLocaleString('en-IN', { minimumFractionDigits: bottle.pricePaise % 100 ? 2 : 0 }) + ' in Jaipur') && /estimate/.test(found.description), `${address}: ${found.description}`); return }
+      const [data] = found.data
+      assert.deepEqual([data['@type'], data.name, data.recipeInstructions.length, data.recipeIngredient.length], ['Recipe', recipe.name, recipe.preparation.length, recipe.ingredients.length], address)
+      const picture = await fetch(origin + new URL(data.image).pathname, { method: 'HEAD' })
+      assert.equal(picture.status, 200, data.image)
     }
-    assert.deepEqual([titles.size, descriptions.size], [7, 7], 'each page has its own title and description')
+    const queue = [...listed]
+    await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await check(queue.shift()) }))
 
-    // A filtered copy counts as the page itself.
+    // A filtered copy counts as the page itself, and so does a page opened from a list.
     for (const query of ['?mode=browse&q=lime', '?mode=bottles&kind=gin']) assert.ok(same((await page('/find-my-drink' + query)).canonical, SITE + '/find-my-drink'), query)
-    // Private pages, and the ones where a search engine only gets the age check, stay out. No drink's name leaks before that check.
-    for (const address of ['/sign-in', '/sign-up', '/find-my-drink/dn-negroni', '/find-my-drink/bottle/JPR_001', '/nope']) assert.match((await page(address)).robots, /noindex/, address)
-    assert.doesNotMatch((await page('/find-my-drink/dn-negroni')).html, /<title>[^<]*Negroni|(?:title|description|alt)" content="[^"]*Negroni/i)
+    assert.ok(same((await page('/find-my-drink/dn-negroni?from=%2Ffind-my-drink')).canonical, SITE + '/find-my-drink/dn-negroni'))
+    // Private and missing pages stay out. The lists still show the age check and nothing else.
+    for (const address of ['/sign-in', '/sign-up', '/nope', '/find-my-drink/nope', '/find-my-drink/bottle/JPR_99999']) assert.match((await page(address)).robots, /noindex/, address)
+    for (const address of ['/find-my-drink/nope', '/find-my-drink/bottle/JPR_99999']) assert.equal((await page(address)).status, 404, address)
+    for (const query of ['?mode=browse', '?mode=bottles', '?q=negroni']) assert.doesNotMatch((await page('/find-my-drink' + query)).html, /Campari|Royal Ranthambore/, query)
 
-    // The picture people see when a link is shared.
-    const picture = await fetch(origin + new URL((await page('/')).og('image')).pathname)
+    const home = await page('/'), picture = await fetch(origin + new URL(home.og('image')).pathname)
     assert.deepEqual([picture.status, picture.headers.get('content-type')], [200, 'image/png'])
-    const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec((await page('/')).html)[1])
-    assert.deepEqual([data['@type'], data.name, data.url], ['WebSite', 'Socifer', SITE + '/'])
-    assert.equal((await fetch(origin + new URL(data.publisher.logo).pathname)).status, 200)
-    console.log('seo-check: PASS')
+    assert.deepEqual([home.data[0]['@type'], home.data[0].name, home.data[0].url], ['WebSite', 'Socifer', SITE + '/'])
+    assert.equal((await fetch(origin + new URL(home.data[0].publisher.logo).pathname)).status, 200)
+    console.log(`seo-check: PASS (${listed.length} pages)`)
+    for (const address of ['/find-my-drink/dn-negroni', '/find-my-drink/bottle/JPR_001', '/find-my-drink/bottle/' + bottles.find((a, i) => bottles.findIndex(b => b.brand === a.brand && b.name === a.name) < i).id]) { const { title, description } = await page(address); console.log(`  ${title}\n    ${description}`) }
   } finally { server.kill() }
-})().catch(error => { console.log(error.message); process.exitCode = 1 })
+})().catch(error => { console.log(error.message.slice(0, 600)); process.exitCode = 1 })

@@ -106,7 +106,8 @@ export function ReviewButton({ target, name }: { target: Target; name: string })
   const { open, show, close } = useSheet()
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (url.searchParams.get('review') !== '1') return
+    // Behind the age check it waits: confirming brings the same address back.
+    if (url.searchParams.get('review') !== '1' || document.querySelector('[inert] #reviews')) return
     url.searchParams.delete('review')
     window.history.replaceState(null, '', url)
     show(true)

@@ -3,7 +3,7 @@
 //
 // Requires a completed production build. Starts the production server on a
 // loopback port and asserts, over plain HTTP (no browser, no new dependencies):
-//   1. The eligibility gate precedes content on BOTH routes (list and detail).
+//   1. The eligibility gate replaces the list, and lies on top of a detail page (scripts/age-wall-browser-check.cjs).
 //   2. With an eligibility cookie, the listing renders the honest state against
 //      the live database (read-only anonymous REST via the running server) and
 //      never surfaces legacy or draft recipe names.
@@ -328,11 +328,11 @@ async function main() {
   assert.ok(!gateBody.includes(LEGACY_NAME), 'no recipe names may surface before the gate')
   assert.ok(!gateBody.includes('Nothing is published here yet'), 'the library state must not render before the gate')
 
-  // 2. Gate first on the detail route too.
-  const gateDetail = await get('/find-my-drink/negroni')
-  assert.equal(gateDetail.status, 200, 'the detail route must respond 200 behind the gate')
-  assert.ok(bodyOnly(gateDetail.body).includes('One quick check'), 'the gate must render before detail content')
-  assert.ok(!bodyOnly(gateDetail.body).includes(LEGACY_NAME), 'no recipe names may surface before the gate')
+  // 2. The gate lies over a published recipe; an excluded one is not there at all.
+  const gateDetail = await get('/find-my-drink/dn-cape-codder')
+  assert.equal(gateDetail.status, 200, 'a published recipe must respond 200 under the gate')
+  assert.ok(bodyOnly(gateDetail.body).includes('One quick check') && / inert=""/.test(gateDetail.body), 'the gate must lie over the detail content')
+  assert.equal((await get('/find-my-drink/negroni')).status, 404, 'an excluded recipe must 404 before the gate too')
 
   // 3. Eligible listing with an eligibility cookie: honest state, no legacy/draft rows.
   const listing = await get('/find-my-drink?mode=browse', ELIGIBLE_COOKIE)

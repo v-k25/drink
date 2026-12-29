@@ -27,6 +27,8 @@ async function check() {
       if (width === 390) {
         await page.locator('[name="eligible"]').check()
         await page.getByRole('button', { name: 'Continue' }).click()
+        // The recipe is already there, under the age check.
+        await page.getByRole('dialog', { name: 'Age check' }).waitFor({ state: 'detached' })
       }
       const save = page.getByRole('button', { name: 'Save Mojito' })
       await save.waitFor()

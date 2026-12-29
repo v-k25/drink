@@ -16,6 +16,10 @@ export const CONSENT_VERSION = 'account-v1'
 // Socifer's create-account step records consent on the login; that record is what makes it one.
 export const isSociferAccount = (metadata: unknown) => typeof (metadata as { consent?: unknown } | null | undefined)?.consent === 'string'
 
+// Where signing in leads: back to the drink someone came from to review it, or their account. Nothing else is accepted.
+export const afterSignIn = (next: unknown): string =>
+  typeof next === 'string' && /^\/find-my-drink\/(?:bottle\/)?[A-Za-z0-9_-]{1,200}\?review=1$/.test(next) ? next : '/account'
+
 export const normalizeEmail = (value: string) => value.trim().toLowerCase()
 
 // Indian mobile numbers only: 10 digits starting 6–9, with or without +91, 91 or a leading 0. Returns E.164 or null.

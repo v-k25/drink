@@ -1,8 +1,9 @@
-// Bottle and recipe links, standard drinks and price ranges on the real catalogue and recipes. No browser or database: node scripts/pairing-check.cjs
+// Bottle and recipe links, standard drinks and the price slider on the real catalogue and recipes. No browser or database: node scripts/pairing-check.cjs
 const assert = require('node:assert/strict')
 const load = require('./fixtures/load-ts.cjs')()
 const p = load('app/find-my-drink/pairing.ts')
-const { countPrices, priceRangeOf, strengthOf } = load('app/find-my-drink/bottles.ts')
+const { strengthOf } = load('app/find-my-drink/bottles.ts')
+const { priceStops } = load('app/price-stops.ts')
 const { toBottles, KINDS } = load('app/catalogue/bottle.ts')
 const { needsUnlistedBottle } = load('app/find-my-drink/recipe.ts')
 const bottles = toBottles(require('./fixtures/catalogue.json'))
@@ -48,11 +49,12 @@ for (const id of ['dn-mimosa', 'dn-black-russian', 'dn-screwdriver', 'od-mulled-
 for (const r of rows) { const n = p.standardDrinks(r); assert.ok(n === null || r.alcoholType === 'cocktail' && n >= 0.5 && n <= 4.5, r.id + ' ' + n) }
 assert.equal(rows.filter(r => p.standardDrinks(r) !== null).length, 58)
 
+// The price slider in Explore bottles: round amounts, each stop adds bottles, and the top one covers them all.
 for (const kind of KINDS) {
-  const list = bottles.filter(b => b.kind === kind), ranges = countPrices(list)
-  if (!ranges.length) { assert.ok(list.length <= 7, kind); continue }
-  assert.equal(ranges.reduce((sum, r) => sum + r.count, 0), list.length)
-  assert.ok(ranges.length > 1 && ranges.every(r => r.count <= list.length * 0.67), kind + ' ranges split the list')
-  assert.ok(ranges.every(r => list.some(b => priceRangeOf(b) === r.key)))
+  const prices = bottles.filter(b => b.kind === kind).map(b => b.pricePaise), stops = priceStops(prices)
+  if (!prices.length) { assert.deepEqual(stops, [], kind); continue }
+  const counts = stops.map(stop => prices.filter(price => price <= stop * 100).length)
+  assert.ok(counts[0] > 0 && counts.every((count, i) => i === 0 || count > counts[i - 1]), kind + ' every stop adds a bottle')
+  assert.equal(counts.at(-1), prices.length, kind + ' the top leaves nothing out')
 }
 console.log('pairing-check: PASS')

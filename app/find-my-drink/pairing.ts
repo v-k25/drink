@@ -7,7 +7,7 @@ import { UNLISTED_BOTTLES, needsUnlistedBottle, type RecipeRow } from './recipe'
 const SHOWN = 3
 const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 const perMl = (bottle: Bottle) => bottle.pricePaise / bottle.sizeMl
-const sameDrink = (a: Bottle, b: Bottle) => a.brand === b.brand && a.name === b.name
+export const sameDrink = (a: Pick<Bottle, 'brand' | 'name'>, b: Pick<Bottle, 'brand' | 'name'>) => a.brand === b.brand && a.name === b.name
 
 // "Similar" rests on one flavour word (and mild or strong for beer), so pages say "similar flavour", never "tastes the same".
 // Red and white wine, or dark and white rum, never count as similar, nor does a bottle under 40% or over 2.5 times the price.

@@ -64,6 +64,18 @@ export async function refreshSession(): Promise<boolean> {
   }
 }
 
+// A working access token for a server action, or null when nobody is signed in. Throws when Supabase can't be reached.
+export async function actionToken(): Promise<string | null> {
+  const account = await currentAccount(), jar = await cookies()
+  if (account === 'refresh') {
+    if (!(await refreshSession())) { await clearSession(); return null }
+  } else if (!account) {
+    if (jar.get(REFRESH)?.value) throw new Error('the account check failed')
+    return null
+  }
+  return (await cookies()).get(ACCESS)?.value ?? null
+}
+
 export async function endSession() {
   const access = (await cookies()).get(ACCESS)?.value
   // A failure still clears the cookies.

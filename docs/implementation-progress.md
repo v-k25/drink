@@ -1,5 +1,106 @@
 # Implementation progress
 
+### Open to search engines, 2026-12-29
+
+**Built, not committed or released.** Asked for by the user: the site didn't show up in search. The cause was ours: every page said `noindex` and `robots.txt` blocked everything, left from before launch. Cloudflare only holds the domain's DNS records (Vercel hosts the site) and nothing there was hiding the site.
+
+- `robots.txt` allows everything and names the new `sitemap.xml` (`app/sitemap.ts`, seven public pages).
+- Each public page has its own title and description, one main heading and one address (`canonical`, without the query), set once in `app/layout.tsx`.
+- Shared links show a picture (`app/opengraph-image.png`), the title and the description. The home page tells search engines the site's name and logo.
+- **Kept out on purpose:** sign-in, sign-up, the account page, and each recipe and bottle page. The owner's rule is that a drink's name never shows before the age check (2026-09-26), so a search engine gets the same age check on all of them. Opening those pages is the biggest gain left, and it is the owner's decision.
+
+**Google Search Console:** socifer.com is added and verified (2026-12-29) with one new TXT record in Cloudflare (it starts with `google-site-verification`). Keep it, or Google drops the proof. No other DNS record changed. **Next, after release:** send Google the sitemap there.
+
+**Checks actually run:** new `seo-check` (built pages: robots, sitemap, titles, descriptions, addresses, share picture, nothing leaking before the age check). On the final build: `next build` (run directly), `tsc --noEmit`, `git diff --check`, 18 offline checks, `seo-check` and 9 browser checks, all PASS. One line of the old `design-polish-check`, which required `noindex`, was removed; that check was not run.
+
+### Reviews of bottles, cocktails and mocktails, 2026-12-29
+
+**Built, not committed or released. The database change is live** (2026-12-29, approved by the user): rehearsed on the live database and rolled back, then applied in one transaction. It adds an empty table and changes nothing else, so there was no backup. Asked for by the user, "from backend to frontend".
+
+**Decided by the user:** only signed-in people can review; each review shows after it is approved; the place that asks is a box on the Bottles page where people type a drink's name.
+
+- **Bottles page:** "Review a drink" opens a panel. Type a name, pick the bottle, cocktail or mocktail, then give 1 to 5 stars, an optional comment and a name.
+- **Every bottle and recipe page:** the average, the reviews (five, the rest behind a tap) and "Write a review". A bottle's sizes share their reviews.
+- **Signed out:** the panel asks people to sign in or create an account, and brings them back to the same drink with the form open.
+- **Their own review:** one per person per drink. Opening the form again shows it with its state (waiting, published, not published) to change or delete. A change waits for approval again.
+- **Approving:** in Supabase, Table Editor, `reviews`, set `status` to `approved` or `rejected`. It shows on the site within about five minutes. Nothing sends an alert yet.
+- The privacy page says what is stored and what is public.
+
+**Files:** `app/reviews/`, `server/reviews.ts`, migration `20261229000001_reviews`. Sign-in now accepts a return address, only for a drink's review form (`afterSignIn`).
+
+**Sign-in is ready:** the code emails were already set up in Supabase, and three accounts have signed in with one.
+
+**Checks actually run:** the migration on a local Postgres 17 with stand-ins for the tables it links to, trying each role: nobody can approve a review, write as someone else, or read a waiting one that isn't theirs. New: `reviews-check` (rules, requests, failing closed) and `reviews-browser-check` (the whole flow against a fake Supabase). On the final build: `next build` (run directly), `tsc --noEmit`, `git diff --check`, 18 offline and 9 browser checks, all PASS. The four older design checks were not run. On the live database: the site reads the table (empty), and the public key is refused the writer, the status and any write. Not tested: writing a review with a real account, a real phone.
+
+### Find a Drink is bottles only, every type, 2026-12-29
+
+**Built, not committed or released.** Asked for by the user after the planner change below. Where it differs from the flowchart entry, this one wins.
+
+- **Drink types:** the same nine as the planner, from one shared list (`CHIPS` in `app/party-planner/list.ts`), and only those in stock: Beer, Rum, Whiskey, Vodka, Gin, Wine, Brandy, Tequila, Ready to drink. Three across, so all nine and Next fit one phone screen.
+- **No cocktails or mocktails:** the Cocktail option, its results and the Mocktails link are gone from Find a Drink. The recipes are unchanged under Recipes. Surprise me still has its Cocktail and Mocktail tabs. An old link with only Cocktail asks for the drink type.
+- **Fewer than five:** a type with fewer drinks shows what there is, and the heading follows: tequila has one bottle, so it says "Your top pick".
+- More than three types show as a count in the answers row ("9 drink types").
+- The page no longer loads the recipes, so it works when they don't.
+
+**Checks actually run:** `next build` (run directly), `tsc --noEmit`, `git diff --check`, 16 offline checks and 9 browser checks, all PASS. After one last style fix (the tick on a wrapped tag), the build, types and the Find a Drink browser check ran again and passed. `sip-check` now walks 20,790 routes with one type and 9,600 with several. Not tested on a real phone.
+
+### Planner uses the whole budget, every drink type, less text, 2026-12-29
+
+**Built, not committed or released.** Asked for by the user after the flowchart build below. Where the two differ, this entry wins.
+
+- **Budget:** the plan uses as much of the total as it can and never goes over while one bottle of each picked type fits. It starts at two drinks a guest, prefers better bottles, then adds drinks up to three a guest if money is left. A small budget buys fewer than two. The limit of three is the builder's choice, not the user's.
+- **Drink types:** Mix is gone. The planner shows every type in stock, one or more: Beer, Rum, Whiskey, Vodka, Gin, Wine, Brandy, Tequila, Ready to drink. An old saved draft with Mix opens as beer, rum and vodka.
+- **Bottles only:** mixers are gone from the page and from copied, shared and printed plans, along with the line about water and ice.
+- **Less text:** in the planner, picture tiles for the types, a budget bar split by type, people, drinks and cost per person as numbers with icons, and icon buttons (each with a name for screen readers). In Find a Drink, picture tiles, a five-part progress bar, and match reasons as short tags with a tick or a cross. The flowchart's steps, options and words are unchanged.
+
+**Measured** on the check's catalogue of 141 packs: the old plan used 42% of the budget in the middle case of 100 parties. The new one uses 98% in the middle case of 2,670 plans, none over. Money is still left when even our dearest bottles at three drinks a guest can't use it (20 people, ₹20,000, beer only: 77%); the page then says "That's the most we'd buy for 20 people."
+
+**Checks actually run** on the final build: `next build` (run directly), `tsc --noEmit`, `git diff --check`, 16 offline checks and 9 browser checks, all PASS. `party-planner-list-check` was rewritten for the new rules, and `sip-check` and three browser checks were updated for the new wording. The planner check now accepts a people box over 70px wide (it was 100px), because the label sits beside it. Not tested on a real phone. The four older design checks named below were not run.
+
+### Both features follow the owner's flowcharts exactly, 2026-12-29
+
+**Built, not committed or released.** The user asked for the owner's two flowcharts ("Find My Sip" and "Party Planner", 2026-12-28) exactly as drawn, with nothing added. This replaces the versions built on 2026-12-28 and earlier on 2026-12-29. The steps, options and words are the owner's: change them only when the owner does.
+
+**Find a Drink** (`app/find-my-drink/sip.ts`; the page keeps its name, as the user asked):
+
+1. Vibe: Chill Scenes, House Party, Golden Hour, Night Out, Date Night.
+2. Drink type, one or more: every bottle type in stock (see the top entry; the flowchart had Beer, Rum, Whiskey, Vodka, Gin and Cocktail).
+3. Taste profile: Strong, Mild, Smooth, Crisp, Rich, Balanced. All six always show.
+4. Budget: a slider from ₹250 to ₹2,000+, or any amount typed in. ₹2,000 on the slider means no upper limit.
+5. Sensory keywords, optional: Skip, or Sweet, Bold, Smoky, Fruity, Spicy.
+6. Search, or Enter.
+7. Top 5, sorted by vibe, then price (low to high), taste and flavour. Each shows its price and why it matches.
+
+**Party Planner** (`app/party-planner/list.ts`): number of people, total budget (slider ₹2,000 to ₹50,000+, or typed), drink type, one or more (every type in stock since the entry above; the flowchart had five and Mix), Generate or Enter, then the plan with quantities, costs and cost per person.
+
+**Decided by the user:**
+
+- Words that aren't in the owner's sheet find the nearest one that is: Rich finds Bold, Balanced finds Light, Sweet finds Caramel and Vanilla. Results show the sheet's word too: "Rich (bold)".
+- The planner has one budget, the party's total. The price-per-bottle slider in its Change panel is gone; each bottle there shows what it costs for the party and what is left of the total.
+- More than one drink type can be picked (asked for after the flowcharts, 2026-12-29).
+- The vibe rules are approved (2026-12-28). An earlier entry here wrongly said they still needed approval.
+- Kept from the user's own requests: the price sliders, results in place of the questions on phones, and the other bottles changing to fit the budget when one is changed, with Undo.
+
+**Removed, because they weren't in the flowcharts:** the hints and counts on options, hiding tastes a drink doesn't have, "Close to it" and "See all" in Find a Drink; in the planner, the question about what is in a mix, party length, type of drinkers, party date, season, dry-day warning, water and ice, "Raise it to", whisky-led mixes and the strong-beer adjustment.
+
+**Choices the flowcharts leave open:**
+
+- When fewer than five drinks fit every answer, the closest fill the five and each says what doesn't fit ("Mild, not crisp", "₹180 over budget").
+- Sizes of the same drink share one place in the five.
+- With several drink types, Find a Drink lets them take turns for the five places, then sorts the five as usual; sorting everything by price would give all five to beer. Each card names its drink, and the page says when a type has nothing that fits.
+- In the planner, drinks are split equally between the types picked. The host's own bottles stay when a type is added; the counts start again.
+- Bottles show no ingredients, because the data has none.
+
+**Also from this work, still in place:** `app/sheet.tsx` (panels on phones), `app/price-slider.tsx`, the filter panel and price slider in Explore bottles (`upto=` in the address; old `price=` links open without a price filter), and Home's "Whisky up to ₹1,000" link. The old quiz (`spirit.ts`, `spirit-check`) is gone.
+
+**Database:** `20261228000001_catalogue_taste` adds `taste` to the end of the `catalogue` view. **Applied live 2026-12-29** (approved by the user), after a rehearsal that was rolled back, in one transaction that checked the 141 packs, their other columns, the grants and `security_invoker` were unchanged. No data changed, so there was no full backup; the earlier view is in `20261226000002`. The released site still reads the catalogue, and the public key is still refused. `live-catalogue-check` passed after it.
+
+**Checks actually run,** on the final build: `next build` (run directly; pnpm and Corepack weren't on the path), `tsc --noEmit`, `git diff --check`, 16 offline checks and 9 browser checks (guided, planner list, Discover, recipe browse, detail, discovery and pantry, account flow, planner retry), all PASS. `sip-check` compares every option with the flowchart's words and walks 13,860 routes with one drink type and 4,080 with several; `party-planner-list-check` does the same for the planner's options and tries every combination of drink types. The Discover browser check can time out on a screenshot when other checks run beside it; alone it passes.
+
+**Still failing:** `design-polish-check`, `brewlist-tools-style-check`, `brewlist-home-check` and `home-design-check`, which look for the earlier design. That is not from this change, and they were not run again on this build.
+
+**Not tested:** a real phone. **Known:** on a slow phone's first visit, Find a Drink's first question shows about 1.4 seconds before its buttons work (measured with a slowed browser).
+
 ### Surprise me picks a bottle, two servings per guest, venue form, 2026-12-26
 
 **Released 2026-12-26.** All approved by the user.

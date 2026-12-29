@@ -1,0 +1,31 @@
+/* The price slider (app/price-slider.tsx): a large amount between − and +, then the track. Sizes that must stay tappable are in px. */
+.slider { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); min-width: 0; }
+.label { display: flex; align-items: center; gap: var(--space-2); color: var(--detail); font: 700 0.8125rem/1.25rem var(--font-text); }
+.hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.amount { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.amount button { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--surface-raised); color: var(--text); font: 600 1.5rem/1 var(--font-text); cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+@media (hover: hover) { .amount button:hover:not(:disabled) { border-color: var(--lit); } }
+.amount button:active:not(:disabled) { background: var(--lit-bg); border-color: var(--lit); }
+.amount button:disabled { opacity: .4; cursor: not-allowed; }
+.value { display: grid; justify-items: center; flex: 1 1 0; min-width: 0; }
+.value small { color: var(--text-muted); font: 600 0.8125rem/1rem var(--font-text); }
+.money { display: inline-flex; align-items: baseline; justify-content: center; max-width: 100%; padding: 0 6px; border-bottom: 1px dashed var(--line-strong); color: var(--text); font: 800 min(2.25rem, 11vw)/1.2 var(--font-display); font-variant-numeric: tabular-nums lining-nums; }
+.money:focus-within { border-bottom: 2px solid var(--lit); }
+.money input[id] { width: calc(var(--digits) * .64em + 4px); min-width: 1.4em; max-width: 100%; min-height: 48px; padding: 0; border: 0; border-radius: 0; outline: none; background: transparent; box-shadow: none; color: inherit; font: inherit; font-variant-numeric: inherit; text-align: left; }
+
+/* The input fills the 48px row but ignores touches; the 44px thumb takes them. The line itself is drawn by ::before. */
+.track { position: relative; height: 48px; cursor: pointer; }
+.track::before { content: ''; position: absolute; inset: 20px 0; border-radius: var(--radius-pill); pointer-events: none;
+  background: linear-gradient(var(--lit), var(--lit)) left / calc(22px + var(--at) * (100% - 44px)) 100% no-repeat, var(--line-strong); }
+.track input { position: absolute; inset: 0; width: 100%; height: 48px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; appearance: none; -webkit-appearance: none; pointer-events: none; outline: none; }
+.track input::-webkit-slider-runnable-track { height: 48px; background: transparent; }
+.track input::-moz-range-track { height: 48px; background: transparent; }
+.track input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 44px; margin-top: 2px; border: 7px solid transparent; border-radius: 50%; background: radial-gradient(circle, var(--on-accent) 0 4px, var(--accent) 5px) padding-box; pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.track input::-moz-range-thumb { box-sizing: border-box; width: 44px; height: 44px; border: 7px solid transparent; border-radius: 50%; background: radial-gradient(circle, var(--on-accent) 0 4px, var(--accent) 5px) padding-box; pointer-events: auto; touch-action: pan-y; cursor: grab; }
+.track input:active::-webkit-slider-thumb { cursor: grabbing; border-width: 5px; }
+.track:has(input:focus-visible) { border-radius: var(--radius-pill); outline: 2px solid var(--focus); outline-offset: 0; }
+.ends { display: flex; justify-content: space-between; margin-top: calc(-1 * var(--space-2)); color: var(--text-muted); font: 500 0.8125rem/1.125rem var(--font-text); font-variant-numeric: tabular-nums; }
+.note, .error { margin: 0; min-height: 1.375rem; font: 600 0.9375rem/1.375rem var(--font-text); text-align: center; }
+.note { color: var(--lit-text); }
+.error { color: var(--error); }
+@media (prefers-reduced-motion: reduce) { .amount button { transition: none; } }

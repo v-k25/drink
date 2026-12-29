@@ -1,6 +1,6 @@
 # Accounts: sign in and sign up (email code, phone code)
 
-Status (2026-11-01): **approved; A1–A2 built, not committed.** A3 (end to end with a real code) waits for P1, the email template change in Supabase. Checkpoints A0–A5.
+Status (2026-11-01): **approved; A1–A2 built, not committed.** P1 and P4 are set in Supabase for email (6-digit code, 10 minutes, both templates show it, own sender), and three accounts have signed in with a real code, the last on 2026-12-27 (checked 2026-12-29). Checkpoints A0–A5.
 
 ## Owner decisions, 2026-11-01
 

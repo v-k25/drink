@@ -11,7 +11,7 @@ const originalFetch = global.fetch
 const respond = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json', ...headers } })
 let rows
 const catalogueRows = () => rows ??= require('../catalogue.json')
-  .map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv }))
+  .map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv, taste: p.taste }))
   .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
 global.fetch = async (url, options = {}) => {
   const address = String(url)
@@ -24,5 +24,6 @@ global.fetch = async (url, options = {}) => {
     const all = catalogueRows()
     return respond(all, 200, { 'content-range': `0-${all.length - 1}/${all.length}` })
   }
+  if (method === 'GET' && new URL(address).pathname === '/rest/v1/reviews') return respond([], 200, { 'content-range': '*/0' })
   return respond({}, 403)
 }

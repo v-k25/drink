@@ -40,7 +40,7 @@ assert.match(text, /Jaipur/)
 assert.match(text, /Shortfall: ₹800\.00/)
 assert.match(text, /Estimated Jaipur prices/)
 assert.match(text, /Cost per guest: ₹290.00/)
-assert.match(text, /Quantities are an estimate/)
+assert.match(text, /Estimated Jaipur prices; shops may differ\.$/)
 const sibling = { ...catalogue[0], id: 'gin-2', name: 'Second Gin', pricePaise: 125000 }
 const multiCatalogue = [...catalogue, sibling]
 const multi = { ...input, lines: [...input.lines, { productId: sibling.id, quantity: 3 }] }

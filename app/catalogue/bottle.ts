@@ -18,6 +18,7 @@ export type Bottle = {
   price750Paise: number
   flavour: string
   abv: number
+  taste: string
   image: string | null // null: no correct picture yet (docs/bottle-pictures.md)
 }
 
@@ -41,11 +42,11 @@ export const kindOf = (category: string): Kind | null => CATEGORY_KINDS.find(([p
 
 // Every product with a known kind, cheapest first.
 export function toBottles(products: readonly Product[]): Bottle[] {
-  return products.flatMap(({ id, category, name, brand, sizeMl, pricePaise, flavour, abv }) => {
+  return products.flatMap(({ id, category, name, brand, sizeMl, pricePaise, flavour, abv, taste }) => {
     const kind = kindOf(category)
     if (!kind) return []
     const price750Paise = kind === 'beer' || kind === 'rtd' ? pricePaise : Math.round(pricePaise * 750 / sizeMl)
-    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise, flavour, abv, image: PICTURES.has(id) ? `/images/bottles/${id}.webp` : null }]
+    return [{ id, kind, name, brand, sizeMl, pricePaise, price750Paise, flavour, abv, taste, image: PICTURES.has(id) ? `/images/bottles/${id}.webp` : null }]
   }).sort((a, b) => a.pricePaise - b.pricePaise || (a.id < b.id ? -1 : 1))
 }
 

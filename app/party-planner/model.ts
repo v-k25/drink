@@ -7,6 +7,7 @@ export type Product = {
   pricePaise: number
   flavour: string // main flavour, a slug from the flavours table
   abv: number // alcohol %, by volume
+  taste: string // light, mild, crisp, smooth, bold or strong: how it tastes, not how much alcohol it has
 }
 
 export type PlannerInput = {
@@ -98,5 +99,5 @@ export function calculatePlan(input: unknown, catalogue: Product[]): PlanResult 
 export function planText(plan: Plan): string {
   const lines = plan.lines.map((line) => `${line.name} (${line.brand}, ${line.sizeMl} ml) — ${line.quantity} × ${formatMoney(line.pricePaise)} = ${formatMoney(line.subtotalPaise)}`).join('\n')
   const balance = plan.remainingPaise < 0 ? `Shortfall: ${formatMoney(-plan.remainingPaise)}` : `Remaining: ${formatMoney(plan.remainingPaise)}`
-  return `Jaipur party plan for ${plan.guests} guests\nBudget: ${formatMoney(plan.budgetPaise)}\n${lines}\nTotal estimate: ${formatMoney(plan.totalPaise)}\nCost per guest: ${formatMoney(Math.round(plan.totalPaise / plan.guests))}\n${balance}\n${PRICE_LABEL}. Store prices and availability may differ; buy independently from stores. Not included: mixers, food, water, ice and supplies. Quantities are an estimate; check them before you buy.`
+  return `Jaipur party plan for ${plan.guests} guests\nBudget: ${formatMoney(plan.budgetPaise)}\n${lines}\nTotal estimate: ${formatMoney(plan.totalPaise)}\nCost per guest: ${formatMoney(Math.round(plan.totalPaise / plan.guests))}\n${balance}\n${PRICE_LABEL}; shops may differ.`
 }

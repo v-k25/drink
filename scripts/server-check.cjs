@@ -9,7 +9,7 @@ console.error = () => {}
 const load = require('./fixtures/load-ts.cjs')()
 const { supabase, supabaseReady } = load('server/supabase.ts')
 const { readCatalogue } = load('server/catalogue.ts')
-const rows = require('./fixtures/catalogue.json').map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv }))
+const rows = require('./fixtures/catalogue.json').map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv, taste: p.taste }))
 let calls = []
 const reply = (body, { status = 200, range = `0-${body.length - 1}/${body.length}` } = {}) => async (url, init) => {
   calls.push({ url, init })

@@ -78,7 +78,8 @@ The live database on 2026-12-25, before the change.
 | JPR_065, JPR_066 | Elephant bottle; can | Each other's pack |
 | JPR_120 | McDowell's brandy | McDowell's Luxury whisky |
 | JPR_127 | Grover Zampa | Fratelli Classic Shiraz (same file as JPR_128) |
-| JPR_138, JPR_140 | Bro Code can; Bira IPA can | Bottles |
+| JPR_138 | Bro Code Shotgun 15% can | Bro Code Crafted Brut 10% bottle |
+| JPR_140 | Bira IPA can | Bottle |
 | JPR_160 | Magic Moments mango | Magic Moments orange |
 
   Worth a look too: JPR_014 (shows "Rare"), JPR_031 (shows "Blue"), JPR_062 (shows "Gold").

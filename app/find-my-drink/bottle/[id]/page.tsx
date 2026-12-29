@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation'
 import { eligibilityAccepted } from '../../../../server/age-gate'
 import { readCatalogue } from '../../../../server/catalogue'
 import { loadRecipes } from '../../../../server/recipes'
+import { readReviews } from '../../../../server/reviews'
 import { toBottles, type Bottle } from '../../../catalogue/bottle'
 import { BottlePicture } from '../../../catalogue/bottle-picture'
 import { ArrowLeftIcon } from '../../../icons'
 import { PRICE_LABEL, formatMoney } from '../../../party-planner/model'
+import { Reviews } from '../../../reviews/reviews'
 import { flavourLabel, kindLabel, sizeLabel } from '../../bottles'
 import { BottleCard } from '../../components/bottle-card'
 import RecipeCard from '../../components/recipe-card'
@@ -22,11 +24,11 @@ type Props = { params: Promise<{ id: string }> }
 const money = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
 const readBottles = async (): Promise<Bottle[] | null> => { try { return toBottles(await readCatalogue()) } catch { return null } }
 
-// Like recipes, a bottle's name never appears in metadata before the eligibility gate.
+// Like recipes, a bottle's name never appears in metadata before the eligibility gate, so it stays out of search results.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const bottle = await eligibilityAccepted() ? (await readBottles())?.find(item => item.id === id) : undefined
-  return bottle ? { title: `${bottle.name} | Socifer`, description: 'Estimated Jaipur price, similar bottles and recipes.' } : { title: 'Explore bottles | Socifer' }
+  return bottle ? { title: `${bottle.name} | Socifer`, description: 'Estimated Jaipur price, similar bottles and recipes.' } : { title: 'Explore bottles | Socifer', robots: { index: false } }
 }
 
 export default async function BottlePage({ params }: Props) {
@@ -37,6 +39,7 @@ export default async function BottlePage({ params }: Props) {
   const bottle = bottles.find(item => item.id === id)
   if (!bottle) notFound()
   const { less, similar, nearby, sizes } = similarBottles(bottles, bottle)
+  const reviews = await readReviews('bottle', [bottle, ...sizes].map(item => item.id))
   const rows = recipes.state === 'ok' ? recipesFor(bottle, recipes.data) : []
   const kind = kindLabel(bottle.kind), flavour = flavourLabel(bottle.flavour, bottle.kind)
   const facts = [['Flavour', flavour], ['Size', sizeLabel(bottle.sizeMl)], ['Alcohol', `${bottle.abv}%`], ['Brand', bottle.brand]]
@@ -59,6 +62,7 @@ export default async function BottlePage({ params }: Props) {
         </div>
       </div>
       <ul className={styles.specChips} aria-label="Bottle details">{facts.map(([label, value]) => <li key={label} className={styles.specChip}><small>{label}</small> <span>{value}</span></li>)}</ul>
+      <Reviews target={{ kind: 'bottle', id: bottle.id }} name={bottle.name} reviews={reviews} />
       {group('Other sizes', 'sizes', sizes)}
       {group('Similar flavour, for less', 'less', less, true)}
       {group('Similar flavour', 'similar', similar)}

@@ -94,6 +94,13 @@ const tokens = consent => ({ access_token: 'A1', refresh_token: 'R1', user: { id
   assert.deepEqual(calls[0].body, { type: 'email', email: 'a@b.co', token: '123456' })
   assert.deepEqual(['sf_access', 'sf_refresh', 'sf_signed_in'].map(name => [jar.get(name).value, jar.get(name).options.httpOnly]), [['A1', true], ['R1', true], ['1', false]])
 
+  // Someone who came from a drink to review it goes back there; any other address leads to the account page.
+  for (const [next, to] of [['/find-my-drink/bottle/JPR_001?review=1', '/find-my-drink/bottle/JPR_001?review=1'], ['https://evil.example', '/account']]) {
+    start({ [VERIFY]: [200, tokens(true)] })
+    const back = code(); back.append('next', next)
+    assert.equal(await landing(authStep(sent, back)), to)
+  }
+
   // An EkQuarter login is not a Socifer account: sign in ends that session, create account adds the consent.
   jar.clear(); start({ [VERIFY]: [200, tokens(false)], [LOGOUT]: [204] })
   assert.equal((await authStep(sent, code())).error, 'no_account')

@@ -32,7 +32,7 @@ const input = { guests: 4, budgetPaise: 1000000, categories: first.map((p) => p.
 const mockedPricePaise = first[0].pricePaise + 1
 assert.ok(Number.isSafeInteger(mockedPricePaise))
 assert.equal(mockedPricePaise, first[0].pricePaise + 1, 'mocked database price differs safely from the prepared fixture')
-const catalogueRows = catalogue.map(({ id, category, name, brand, sizeMl, pricePaise, flavour, abv }) => ({ id, category, name, brand, size_ml: sizeMl, price_paise: id === first[0].id ? mockedPricePaise : pricePaise, flavour, abv }))
+const catalogueRows = catalogue.map(({ id, category, name, brand, sizeMl, pricePaise, flavour, abv, taste }) => ({ id, category, name, brand, size_ml: sizeMl, price_paise: id === first[0].id ? mockedPricePaise : pricePaise, flavour, abv, taste }))
 let handler = async () => ({ ok: true, status: 200, json: async () => [] })
 const catalogueResponse = (url, init) => {
   if (!String(url).includes('/rest/v1/catalogue?')) return null

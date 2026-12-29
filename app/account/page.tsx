@@ -6,7 +6,7 @@ import { signOut } from './actions'
 import { currentAccount } from './session'
 import styles from './account.module.css'
 
-export const metadata: Metadata = { title: 'Your account | Socifer' }
+export const metadata: Metadata = { title: 'Your account | Socifer', robots: { index: false } }
 
 // Nothing is behind an account yet (owner decision O1, 2026-11-01); bookings will live here.
 export default async function AccountPage() {

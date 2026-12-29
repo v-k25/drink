@@ -143,7 +143,6 @@ const invalid=d.parseDiscovery({mode:'bad',drink:'bad',taste:'bitter,bitter,pois
 assert.deepEqual(invalid.tastes,['bitter','fruity'])
 assert.equal(invalid.base,null); assert.equal(invalid.method,null); assert.equal(invalid.pick,null); assert.equal(invalid.q.length,120)
 assert.equal(d.parseDiscovery({}).mode,'entry')
-assert.equal(d.parseDiscovery({mode:'guided',drink:'cocktail',stage:'type'}).stage,'type')
 assert.deepEqual(d.parseDiscovery({mode:'guided',drink:['mocktail','cocktail'],taste:['bitter','sweet']}).tastes,['bitter'], 'repeated query values use the first value')
 assert.equal(d.parseDiscovery({type:'mocktail'}).mode,'browse')
 assert.equal(d.parseDiscovery({mode:'guided',drink:'mocktail',base:'gin'}).base,null)

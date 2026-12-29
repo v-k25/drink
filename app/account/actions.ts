@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { AUTH_MESSAGES, CODE_PATTERN, CONSENT_VERSION, authErrorFrom, checkAddress, isSociferAccount, maskAddress, type AuthError, type Method, type Mode } from './rules'
+import { AUTH_MESSAGES, CODE_PATTERN, CONSENT_VERSION, afterSignIn, authErrorFrom, checkAddress, isSociferAccount, maskAddress, type AuthError, type Method, type Mode } from './rules'
 import { endSession, setSession } from './session'
 import { accountExists, revokeSession, saveUserData, sendCode, verifyCode, type Tokens } from '../../server/accounts'
 
@@ -72,7 +72,7 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
       }
     }
     if (!(await setSession(tokens))) return fail(codeState, 'unavailable')
-    redirect('/account')
+    redirect(afterSignIn(formData.get('next')))
   }
 
   // send or resend. Errors keep what was typed in the field.

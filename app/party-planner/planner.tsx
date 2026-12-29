@@ -1,41 +1,53 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { formatMoney, parseBudget, planText, PRICE_LABEL, type Plan, type Product } from './model'
-import { CHIPS, CHIP_LABELS, DRINK_STYLES, DRINK_STYLE_LABELS, betterList, buildList, optionsFor, prePick, toPlannerInput, type Chip, type DrinkStyle } from './list'
+import {
+  CHIPS, CHIP_LABELS, buildList, firstPlan, inStock, kindNames, leastPaise, movedLines, movedText, swapsFor, toggleChip, toPlannerInput,
+  type Chip, type ListInput, type ListLine, type PartyList,
+} from './list'
+import { CheckIcon, CopyIcon, EditIcon, GlassIcon, PeopleIcon, PrintIcon, RestartIcon, ShareIcon, SwapIcon, WalletIcon } from '../icons'
 import { confirmEligibility, getCatalogue, validatePlan } from './actions'
-import { TASTES, type Taste } from '../find-my-drink/discovery'
-import { toBottles } from '../catalogue/bottle'
+import { toBottles, type Bottle } from '../catalogue/bottle'
 import { BottlePicture } from '../catalogue/bottle-picture'
 import { sizeLabel } from '../find-my-drink/bottles'
+import { PriceSlider } from '../price-slider'
+import { Sheet, useSheet } from '../sheet'
 import AgeCheck from '../age-check'
 import { ToolFooter, ToolHeader, toolFonts, toolRoot } from '../tool-shell'
 import { LoadingScreen, Wordmark } from '../logo'
 import styles from './planner.module.css'
 
-// Party Planner (tools redesign, TR5): one page. Guests and budget, two optional taste questions, eight category chips,
-// then the shopping list straight away (category, bottles, line total, total against the budget) and three real bottles
-// to choose from per category. The list itself is list.ts; Share, Copy and Print are checked on the server (validatePlan).
+// Party Planner, from the owner's flowchart (2026-12-28): number of people, total budget, drink type, Generate. On a phone the plan takes
+// the place of the questions, so it is on screen at once; Edit brings them back in a sheet. From 1024px both show side by side.
+// The host's own bottles and counts stay put; ours move to keep the total inside the budget, and the page says which and lets the
+// host undo it. The list itself is list.ts; Share, Copy and Print are checked on the server (validatePlan).
 // The draft stays on this device; there is no account save.
 
 const shortMoney = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
 const perGuestMoney = (paise: number) => shortMoney(Math.round(paise / 100) * 100)
+const onList = () => new URLSearchParams(window.location.search).has('list')
 const validCount = (value: string) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 1000
 const budgetValue = (value: string) => parseBudget(value.replace(/[,\s₹]/g, ''))
-const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 const draftKey = 'socifer_planner_draft_v2'
 // The pre-redesign draft: only its guests and budget carry over.
 const oldDraftKey = 'allcheers_planner_draft'
 const eligibilityError = 'Confirm eligibility to continue.'
 const copiedMessage = 'List copied. Paste it into WhatsApp or notes.'
 const DEFAULT_GUESTS = '20', DEFAULT_BUDGET = '10000'
+// Each type's part of the budget bar, and the dot on its bottle. The words beside them say the same.
+const COLOURS: Record<Chip, string> = { beer: '#ffba59', rum: '#d9694a', whisky: '#e8912f', vodka: '#8fc3f2', gin: '#86d6ab', wine: '#d8567f', brandy: '#c08a5a', tequila: '#cfd66b', rtd: '#a99bf0' }
+const colour = (chip: Chip) => ({ '--kind': COLOURS[chip] }) as CSSProperties
+
+// Rupees. Small steps where most parties are, bigger ones above; any amount can be typed.
+const BUDGETS = [2000, 3000, 4000, 5000, 6000, 8000, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000]
 
 type Draft = {
-  guests: string; budget: string; tastes: Taste[]; style: DrinkStyle | null
-  // null: the chips follow the answers. picks are bottle ids, so a catalogue change can't point a pick at the wrong bottle.
-  chips: Chip[] | null; picks: Partial<Record<Chip, string>>; quantities: Partial<Record<Chip, number>>
+  guests: string; budget: string; types: Chip[]; made: boolean
+  // Bottle ids, so a catalogue change can't point a pick at the wrong bottle.
+  picks: Partial<Record<Chip, string>>; quantities: Partial<Record<Chip, number>>
 }
-const emptyDraft: Draft = { guests: DEFAULT_GUESTS, budget: DEFAULT_BUDGET, tastes: [], style: null, chips: null, picks: {}, quantities: {} }
+const emptyDraft: Draft = { guests: DEFAULT_GUESTS, budget: DEFAULT_BUDGET, types: [], made: false, picks: {}, quantities: {} }
 
 function readDraft(): Draft {
   const draft = { ...emptyDraft }
@@ -46,9 +58,10 @@ function readDraft(): Draft {
       const d = value as Record<string, unknown>
       if (typeof d.guests === 'string' && (d.guests === '' || validCount(d.guests))) draft.guests = d.guests
       if (typeof d.budget === 'string' && (d.budget === '' || budgetValue(d.budget) !== null)) draft.budget = d.budget
-      if (Array.isArray(d.tastes)) draft.tastes = d.tastes.filter((t): t is Taste => TASTES.includes(t as Taste)).slice(0, 2)
-      if (DRINK_STYLES.includes(d.style as DrinkStyle)) draft.style = d.style as DrinkStyle
-      if (Array.isArray(d.chips)) draft.chips = CHIPS.filter(chip => (d.chips as unknown[]).includes(chip))
+      // An older draft has one `type`, and "mix" was beer, rum and vodka.
+      const types: unknown[] = (Array.isArray(d.types) ? d.types : [d.type]).flatMap((type: unknown) => type === 'mix' ? ['beer', 'rum', 'vodka'] : [type])
+      draft.types = CHIPS.filter(chip => types.includes(chip))
+      draft.made = d.made === true && draft.types.length > 0
       const record = (input: unknown, ok: (value: unknown) => boolean) => input && typeof input === 'object' && !Array.isArray(input)
         ? Object.fromEntries(Object.entries(input).filter(([key, item]) => CHIPS.includes(key as Chip) && ok(item))) : {}
       draft.picks = record(d.picks, item => typeof item === 'string' && item.length <= 200)
@@ -82,9 +95,50 @@ function Receipt({ plan }: { plan: Plan }) {
       <span><strong>{line.quantity}× {line.name}</strong><small>{line.sizeMl} ml · {shortMoney(line.pricePaise)} each</small></span><b>{shortMoney(line.subtotalPaise)}</b>
     </div>)}</div>)}
     <div className={styles.receiptTotal}><span>Estimated total</span><b>{shortMoney(plan.totalPaise)}</b></div>
-    <p className={styles.receiptStatus}>{plan.remainingPaise < 0 ? `Over budget by ${shortMoney(-plan.remainingPaise)}` : 'Within budget'} · {perGuestMoney(plan.totalPaise / plan.guests)} per guest</p>
+    <p className={styles.receiptStatus}>{plan.remainingPaise < 0 ? `Over budget by ${shortMoney(-plan.remainingPaise)}` : 'Within budget'} · {perGuestMoney(plan.totalPaise / plan.guests)} per person</p>
     <p className={styles.disclaimer}>{PRICE_LABEL}; shops may differ. Alcohol only. For adults. Drink responsibly and never drink and drive.</p>
   </div>
+}
+
+// The total budget as one bar, split by drink type. Decorative: the amounts are beside it.
+function BudgetBar({ list }: { list: PartyList }) {
+  const whole = Math.max(list.totalPaise, list.totalPaise + list.remainingPaise, 1)
+  return <div className={`${styles.meter} ${list.remainingPaise < 0 ? styles.meterOver : ''}`.trim()} aria-hidden="true">
+    {list.lines.map(line => <span key={line.chip} style={{ ...colour(line.chip), width: `${line.subtotalPaise / whole * 100}%` }} />)}
+  </div>
+}
+
+// Swap one bottle. Each choice says what it does to the total and the rest of the list before it's tapped. The only budget here is the
+// party's total: there is no price limit per bottle (user, 2026-12-29).
+function SwapList({ line, options, preview, onPick }: { line: ListLine; options: Bottle[]; preview: (id: string | null) => PartyList; onPick: (id: string | null) => void }) {
+  const tastes = [...new Set(options.map(bottle => bottle.taste))]
+  const [taste, setTaste] = useState('')
+  const now = preview(line.kept ? line.bottle.id : null)
+  const effects = useMemo(() => new Map(options.map(bottle => {
+    const after = preview(bottle.id), moved = movedLines(now, after, line.chip), mine = after.lines.find(item => item.chip === line.chip)!
+    return [bottle.id, { quantity: mine.quantity, costs: mine.subtotalPaise, over: after.remainingPaise < 0, text: after.remainingPaise < 0 ? `${shortMoney(-after.remainingPaise)} over` : moved.length ? `${kindNames(moved)} will change` : `${shortMoney(after.remainingPaise)} left`, moves: after.remainingPaise >= 0 && moved.length > 0 }]
+  // The sheet is made afresh each time it opens, and nothing behind it changes while it is open.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  })), [])
+  const shown = options.filter(bottle => !taste || bottle.taste === taste)
+  return <>
+    <div className={styles.swapFilter}>
+      <p className={styles.ofBudget}><b>{shortMoney(now.totalPaise)}</b> of {shortMoney(now.totalPaise + now.remainingPaise)} total budget</p>
+      <BudgetBar list={now} />
+      {options.length > 6 && tastes.length > 1 && <div className={styles.segments} role="group" aria-label="Taste">
+        {['', ...tastes].map(item => <button type="button" key={item} aria-pressed={taste === item} onClick={() => setTaste(item)}>{item ? item.charAt(0).toUpperCase() + item.slice(1) : 'Any taste'}</button>)}
+      </div>}
+    </div>
+    {line.kept && <button type="button" className={styles.secondary} onClick={() => onPick(null)}>Go back to our pick</button>}
+    <ul className={styles.swaps}>{shown.map(bottle => {
+      const effect = effects.get(bottle.id)!
+      return <li key={bottle.id}><button type="button" className={styles.swap} aria-pressed={bottle.id === line.bottle.id} onClick={() => onPick(bottle.id)}>
+        <BottlePicture bottle={bottle} className={styles.linePicture} />
+        <span className={styles.lineText}><b>{bottle.name}</b><span>{sizeLabel(bottle.sizeMl)} · {bottle.abv}% · {bottle.taste.charAt(0).toUpperCase() + bottle.taste.slice(1)}</span><em className={effect.over ? styles.swapOver : undefined}>{bottle.id === line.bottle.id ? <><CheckIcon size={14} />On your list</> : <>{effect.moves ? <SwapIcon size={14} /> : !effect.over && <CheckIcon size={14} />}{effect.text}</>}</em></span>
+        <span className={styles.swapPrice}><b>{shortMoney(effect.costs)}</b><span>{effect.quantity} × {shortMoney(bottle.pricePaise)}</span></span>
+      </button></li>
+    })}</ul>
+  </>
 }
 
 export default function Planner() {
@@ -101,10 +155,24 @@ export default function Planner() {
   const [message, setMessage] = useState('')
   const [copyText, setCopyText] = useState('')
   const [printPlan, setPrintPlan] = useState<Plan | null>(null)
+  const [typeMissing, setTypeMissing] = useState(false)
+  // What the last change did, and the draft before it, for Undo.
+  const [note, setNote] = useState<{ text: string; before: Draft } | null>(null)
+  const [moved, setMoved] = useState(false)
+  const title = useRef<HTMLHeadingElement>(null)
+  const edit = useSheet(), swap = useSheet<Chip>()
   const heading = useRef<HTMLHeadingElement>(null)
   const unavailableHeading = useRef<HTMLHeadingElement>(null)
 
-  useEffect(() => { setDraft(readDraft()); setHydrated(true) }, [])
+  // ?list in the address is the list; without it, the questions. So the phone's Back button goes from one to the other.
+  useEffect(() => {
+    const saved = readDraft()
+    setDraft(saved); setHydrated(true)
+    if (saved.made !== onList()) window.history.replaceState(null, '', saved.made ? '/party-planner?list' : '/party-planner')
+    const back = () => { setDraft(current => { const made = onList() && (current.made || current.types.length > 0); return made === current.made ? current : { ...current, made } }); if (!onList()) setNote(null) }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
   useEffect(() => {
     if (!hydrated) return
     try { localStorage.setItem(draftKey, JSON.stringify(draft)) } catch { }
@@ -116,6 +184,13 @@ export default function Planner() {
     return () => { live = false }
   }, [])
   useEffect(() => { if (retryFailures) unavailableHeading.current?.focus() }, [retryFailures])
+  // The list and the questions each start at the top, and a screen reader hears which one it is.
+  useEffect(() => {
+    if (!moved) return
+    setMoved(false)
+    window.scrollTo(0, 0)
+    title.current?.focus({ preventScroll: true })
+  }, [moved])
   // Print once the server-checked list has rendered into the print-only receipt.
   useEffect(() => {
     if (!printPlan) return
@@ -157,21 +232,57 @@ export default function Planner() {
   const guestsValid = validCount(draft.guests)
   const budgetPaise = budgetValue(draft.budget)
   const guests = guestsValid ? Number(draft.guests) : 0
-  const answered = draft.tastes.length > 0 || !!draft.style
-  const chips = draft.chips ?? prePick(draft.tastes, draft.style)
-  const pickIndex = Object.fromEntries(CHIPS.map(chip => [chip, optionsFor(bottles, chip).findIndex(bottle => bottle.id === draft.picks[chip])]).filter(([, index]) => (index as number) >= 0))
-  const list = guestsValid && budgetPaise !== null && products ? buildList({ guests, budgetPaise, chips, picks: pickIndex, quantities: draft.quantities }, bottles) : null
-  const better = list && !list.cheaper && budgetPaise !== null ? betterList({ guests, budgetPaise, chips, picks: pickIndex, quantities: draft.quantities }, bottles) : null
+  const chips = draft.types, stock = useMemo(() => inStock(bottles), [bottles])
+  const inputFor = (from: Draft): ListInput => ({
+    guests: Number(from.guests), budgetPaise: budgetValue(from.budget) ?? 0, chips: from.types, picks: from.picks, quantities: from.quantities,
+  })
+  const ok = guestsValid && budgetPaise !== null && products !== null
+  const input = inputFor(draft)
+  // The same for every bottle the host tries, so it is worked out once.
+  const first = useMemo(() => ok && chips.length ? firstPlan({ guests, budgetPaise, chips }, bottles) : null, [ok, guests, budgetPaise, chips, bottles])
+  const list = draft.made && first ? buildList(input, bottles, first) : null
+  // One bottle of each type, so a budget that can't work says so before the plan is made.
+  const least = chips.length ? leastPaise(input, bottles) : 0
   const over = list ? list.remainingPaise < 0 : false
   const status = list ? (over ? `${shortMoney(-list.remainingPaise)} over budget` : `${shortMoney(list.remainingPaise)} left`) : ''
 
-  const patch = (next: Partial<Draft>) => { setDraft(current => ({ ...current, ...next })); setMessage(''); setCopyText('') }
-  // New answers start the list again from the answers; new guests reset the bottle counts to the suggestion.
-  const answer = (next: Partial<Draft>) => patch({ ...next, chips: null, picks: {}, quantities: {} })
+  const patch = (next: Partial<Draft>) => { setDraft(current => ({ ...current, ...next })); setMessage(''); setCopyText(''); setNote(null) }
+  // The host's bottles stay for the types still chosen. The counts go back to the suggestion, as they do for a different number of people.
+  const setType = (type: Chip) => {
+    const types = toggleChip(draft.types, type)
+    setTypeMissing(false)
+    patch({ types, picks: Object.fromEntries(Object.entries(draft.picks).filter(([chip]) => types.includes(chip as Chip))), quantities: {} })
+  }
+  function generate(event: FormEvent) {
+    event.preventDefault()
+    if (draft.made) return
+    if (!chips.length) { setTypeMissing(true); return }
+    if (!guestsValid || budgetPaise === null) return
+    window.history.pushState(null, '', '/party-planner?list')
+    patch({ made: true })
+    setMoved(true)
+  }
+  function startAgain() {
+    window.history.pushState(null, '', '/party-planner')
+    patch(emptyDraft)
+    setMoved(true)
+  }
+  // The host changed one line. It stays as they set it; anything of ours that moved to fit is named, with an Undo.
+  function change(chip: Chip, next: Partial<Draft>, otherwise = '') {
+    if (!list || !first) return
+    const text = movedText(movedLines(list, buildList(inputFor({ ...draft, ...next }), bottles, first), chip)) || otherwise, before = draft
+    patch(next)
+    if (text) setNote({ text, before })
+  }
+  const without = <T,>(record: Partial<Record<Chip, T>>, chip: Chip) => Object.fromEntries(Object.entries(record).filter(([key]) => key !== chip)) as Partial<Record<Chip, T>>
+  // Null goes back to our own pick. A count the host set stays unless the new bottle is another size.
+  const picksWith = (line: ListLine, id: string | null): Partial<Draft> => ({
+    picks: id ? { ...draft.picks, [line.chip]: id } : without(draft.picks, line.chip),
+    quantities: id && bottles.find(bottle => bottle.id === id)?.sizeMl === line.bottle.sizeMl ? draft.quantities : without(draft.quantities, line.chip),
+  })
+  const setQuantity = (line: ListLine, quantity: number) => change(line.chip, { picks: { ...draft.picks, [line.chip]: line.bottle.id }, quantities: { ...draft.quantities, [line.chip]: Math.min(1000, Math.max(1, quantity)) } })
   const setGuests = (value: string) => patch({ guests: value, quantities: {} })
   const stepGuests = (by: number) => setGuests(String(Math.min(1000, Math.max(1, (guestsValid ? guests : 0) + by))))
-  const toggleChip = (chip: Chip) => patch({ chips: chips.includes(chip) ? chips.filter(item => item !== chip) : [...chips, chip] })
-  const setQuantity = (chip: Chip, quantity: number) => patch({ quantities: { ...draft.quantities, [chip]: Math.min(1000, Math.max(1, quantity)) } })
 
   async function checkedPlan(): Promise<Plan | null> {
     if (!list || !list.lines.length || budgetPaise === null) return null
@@ -193,8 +304,40 @@ export default function Planner() {
   const copy = () => run(async () => { const plan = await checkedPlan(); if (plan) await copyPlan(plan) })
   const print = () => run(async () => { const plan = await checkedPlan(); if (plan) setPrintPlan({ ...plan }) })
 
-  const pickNote = draft.chips ? 'Your picks.' : answered ? 'Picked from your answers. Change any.' : 'Our usual mix. Change any.'
-  const shareButton = (className: string) => <button type="button" className={`${styles.primary} ${className}`} disabled={busy || !list?.lines.length} aria-busy={busy} onClick={() => void share()}>Share list</button>
+  const shareButton = (className: string) => <button type="button" className={`${styles.primary} ${className}`} disabled={busy || !list?.lines.length} aria-busy={busy} aria-label="Share list" onClick={() => void share()}><ShareIcon />Share</button>
+
+  // One line, only when the numbers above need a reason.
+  const own = list?.lines.some(line => line.kept)
+  const remark = !list ? '' : over ? (least > (budgetPaise ?? 0) ? `One of each needs ${shortMoney(least)}.` : 'Your picks cost more than the budget.')
+    : !own && list.totalPaise < (budgetPaise ?? 0) * 0.9 ? `That’s the most we’d buy for ${guests === 1 ? 'one person' : guests + ' people'}.` : ''
+  const people = `${guests} ${guests === 1 ? 'person' : 'people'}`
+  const noType = !chips.length && (typeMissing || draft.made)
+  const undo = note && <button type="button" className={styles.link} onClick={() => patch(note.before)}>Undo</button>
+  const swapping = swap.open && list?.lines.find(line => line.chip === swap.open)
+  // The same questions sit on the page, in the desktop side panel and in the phone's Edit sheet; `at` keeps their ids apart.
+  const questions = (at: string) => <>
+    <div className={`${styles.field} ${styles.people}`}>
+      <label htmlFor={at + '-guests'}><PeopleIcon />People</label>
+      <div className={styles.stepper}>
+        <button type="button" aria-label="Fewer guests" disabled={guestsValid && guests <= 1} onClick={() => stepGuests(-1)}>−</button>
+        <input id={at + '-guests'} inputMode="numeric" autoComplete="off" value={draft.guests} aria-invalid={!guestsValid || undefined} aria-describedby={!guestsValid ? at + '-guests-error' : undefined} onChange={event => setGuests(event.target.value.replace(/\D/g, '').slice(0, 4))} />
+        <button type="button" aria-label="More guests" disabled={guestsValid && guests >= 1000} onClick={() => stepGuests(1)}>+</button>
+      </div>
+      {!guestsValid && <p id={at + '-guests-error'} className={styles.fieldError}>Enter 1 to 1,000 guests.</p>}
+    </div>
+    <PriceSlider id={at + '-budget'} label="Total budget" icon={<WalletIcon />} stops={BUDGETS} plus value={draft.budget} onChange={value => patch({ budget: value })} error={budgetPaise === null ? 'Enter a budget in rupees.' : null}>
+      {!guestsValid || budgetPaise === null ? '' : least > budgetPaise ? `One of each needs ${shortMoney(least)}` : `${perGuestMoney(budgetPaise / guests)} a person`}
+    </PriceSlider>
+    <fieldset className={styles.group} aria-describedby={noType ? at + '-type-error' : undefined}>
+      <legend><GlassIcon />Drinks <span className={styles.hint}>pick any</span></legend>
+      <div className={styles.types}>
+        {stock.map(chip => <button type="button" key={chip} className={styles.type} aria-pressed={chips.includes(chip)} onClick={() => setType(chip)}>
+          <img src={`/images/drinks/${chip}.svg`} alt="" width={34} height={38} />{CHIP_LABELS[chip]}
+        </button>)}
+      </div>
+      {noType && <p id={at + '-type-error'} className={styles.fieldError} role="alert">Pick at least one.</p>}
+    </fieldset>
+  </>
 
   const ready = !checkingGate && !unavailable && products
   return <>
@@ -202,6 +345,7 @@ export default function Planner() {
       <a href="#planner-content" className="skip-link">Skip to planner</a>
       <ToolHeader current="planner" />
       <main id="planner-content" className={styles.page}>
+        {!ready && <h1 className={styles.srOnly}>Party Planner</h1>}
         {checkingGate && <PlannerLoading />}
         {!checkingGate && unavailable && <div className={styles.gateCard}>
           <h2 ref={unavailableHeading} tabIndex={-1}>Drinks are temporarily unavailable</h2>
@@ -218,128 +362,81 @@ export default function Planner() {
 
         {ready && <>
           <header className={styles.intro}>
-            <h1>Party Planner</h1>
-            <p className={styles.lede}>Enter the number of guests drinking alcohol and your budget. You can adjust every quantity.</p>
+            <h1 ref={title} tabIndex={-1}>{draft.made ? 'Your drink plan' : 'Party Planner'}</h1>
+            {draft.made && <div className={styles.introTools}>
+              <button type="button" className={styles.iconButton} aria-label="Start again" title="Start again" onClick={startAgain}><RestartIcon /></button>
+              <button type="button" className={`${styles.iconButton} ${styles.edit}`} aria-label="Edit" title="Edit" aria-haspopup="dialog" onClick={() => edit.show(true)}><EditIcon /></button>
+            </div>}
           </header>
-          <div className={styles.layout}>
+          <div className={`${styles.layout} ${draft.made ? styles.made : ''}`.trim()}>
             <section className={styles.party} aria-labelledby="party-title">
-              <h2 id="party-title">Your party</h2>
-              <div className={styles.basics}>
-                <div className={styles.field}>
-                  <label htmlFor="planner-guests">Guests</label>
-                  <div className={styles.stepper}>
-                    <button type="button" aria-label="Fewer guests" disabled={guestsValid && guests <= 1} onClick={() => stepGuests(-1)}>−</button>
-                    <input id="planner-guests" inputMode="numeric" autoComplete="off" value={draft.guests} aria-invalid={!guestsValid || undefined} aria-describedby={!guestsValid ? 'guests-error' : undefined} onChange={event => setGuests(event.target.value.replace(/\D/g, '').slice(0, 4))} />
-                    <button type="button" aria-label="More guests" disabled={guestsValid && guests >= 1000} onClick={() => stepGuests(1)}>+</button>
-                  </div>
-                  {!guestsValid && <p id="guests-error" className={styles.fieldError}>Enter 1 to 1,000 guests.</p>}
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="planner-budget">Drinks budget</label>
-                  <div className={styles.money}>
-                    <span aria-hidden="true">₹</span>
-                    <input id="planner-budget" inputMode="numeric" autoComplete="off" value={draft.budget} aria-invalid={budgetPaise === null || undefined} aria-describedby={budgetPaise === null ? 'budget-error' : undefined} onChange={event => patch({ budget: event.target.value.replace(/[^\d,]/g, '').slice(0, 12) })} />
-                  </div>
-                  {budgetPaise === null && <p id="budget-error" className={styles.fieldError}>Enter a budget in rupees.</p>}
-                </div>
-              </div>
-              <fieldset className={styles.group}>
-                <legend>What do your guests like? Optional</legend>
-                <div className={styles.chips}>
-                  {TASTES.map(taste => {
-                    const on = draft.tastes.includes(taste)
-                    return <button type="button" key={taste} className={styles.chip} aria-pressed={on} onClick={() => answer({ tastes: on ? draft.tastes.filter(t => t !== taste) : [...draft.tastes, taste].slice(-2) })}>{capitalize(taste)}</button>
-                  })}
-                </div>
-              </fieldset>
-              <fieldset className={styles.group}>
-                <legend>How do they drink? Optional</legend>
-                <div className={styles.pair}>
-                  {DRINK_STYLES.map(style => <button type="button" key={style} className={styles.chip} aria-pressed={draft.style === style} onClick={() => answer({ style: draft.style === style ? null : style })}>{DRINK_STYLE_LABELS[style]}</button>)}
-                </div>
-              </fieldset>
-              <fieldset className={styles.group}>
-                <legend>What to buy</legend>
-                <p className={styles.pickNote}>{pickNote}</p>
-                <div className={styles.chips}>
-                  {CHIPS.map(chip => <button type="button" key={chip} className={styles.chip} aria-pressed={chips.includes(chip)} onClick={() => toggleChip(chip)}>{CHIP_LABELS[chip]}</button>)}
-                </div>
-              </fieldset>
+              <h2 id="party-title" className={styles.srOnly}>Your party</h2>
+              <form className={styles.form} noValidate onSubmit={generate}>
+                {questions('planner')}
+                {!draft.made && <button type="submit" className={`${styles.primary} ${styles.make}`}>Generate</button>}
+              </form>
             </section>
 
             <div className={styles.results}>
               <section className={styles.listPanel} aria-labelledby="list-title">
-                <div className={styles.listHead}>
-                  <h2 id="list-title">Shopping list</h2>
-                  {list && <span className={styles.muted}>{guests} {guests === 1 ? 'guest' : 'guests'} · {list.bottles} {list.bottles === 1 ? 'bottle' : 'bottles'}</span>}
-                </div>
-                {!list && <p className={styles.empty}>Enter your guests and budget to see the list.</p>}
-                {list && !list.lines.length && <p className={styles.empty}>Pick at least one thing to buy.</p>}
+                <h2 id="list-title" className={styles.srOnly}>Bottles, quantities and cost</h2>
+                {!list && <p className={styles.empty}>{draft.made && !chips.length ? 'Pick a drink to see your plan.' : draft.made ? 'Add people and a budget to see your plan.' : 'Your plan shows here.'}</p>}
+                {list && !list.lines.length && <p className={styles.empty}>Out of stock. Pick another drink.</p>}
                 {list && list.lines.length > 0 && <>
-                  <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Shopping list table"><table className={styles.table}>
-                    <caption className={styles.srOnly}>Shopping list by category</caption>
-                    <thead><tr><th scope="col">Category</th><th scope="col">Bottles</th><th scope="col">Line total</th></tr></thead>
-                    <tbody>{list.lines.map(line => <tr key={line.chip}>
-                      <th scope="row"><b>{line.label}</b><span>{line.bottle.name}</span></th>
-                      <td>{line.quantity}</td>
-                      <td><span className={styles.srOnly}>{line.quantity} × {shortMoney(line.bottle.pricePaise)} = </span>{shortMoney(line.subtotalPaise)}</td>
-                    </tr>)}</tbody>
-                  </table></div>
-                  <div className={styles.total}><span>Estimated total</span><b>{shortMoney(list.totalPaise)}</b></div>
-                  <div className={`${styles.meter} ${over ? styles.meterOver : ''}`.trim()} aria-hidden="true"><span style={{ width: `${Math.min(100, budgetPaise ? list.totalPaise / budgetPaise * 100 : 0)}%` }} /></div>
-                  <p className={styles.statusLine}>
-                    <span className={over ? styles.overBudget : styles.goodBudget}>{status}</span>
-                    <span className={styles.muted}>{perGuestMoney(list.perGuestPaise)} per guest · budget {shortMoney(budgetPaise ?? 0)}</span>
-                  </p>
-                  {(over || list.cheaper) && <p className={styles.hint}>{!over ? 'Switched to cheaper bottles to fit your budget.' : list.lines.some(line => line.choice > 0) ? 'Try cheaper bottles, fewer categories or a bigger budget.' : 'Even the cheaper bottles are over your budget. Try fewer categories or a bigger budget.'}</p>}
-                  {better && <p className={styles.better}><span>Better bottles fit your budget too: {shortMoney(better.totalPaise)} in total.</span>
-                    <button type="button" className={styles.secondary} onClick={() => patch({ picks: { ...draft.picks, ...Object.fromEntries(better.lines.map(line => [line.chip, line.bottle.id])) } })}>Use them</button></p>}
+                  <div className={styles.totals}>
+                    <div className={styles.total}><p><b>{shortMoney(list.totalPaise)}</b> of {shortMoney(budgetPaise ?? 0)}</p><span className={over ? styles.overBudget : styles.goodBudget}>{status}</span></div>
+                    <BudgetBar list={list} />
+                    <ul className={styles.stats}>
+                      <li><PeopleIcon /><b>{guests}</b> {guests === 1 ? 'person' : 'people'}</li>
+                      <li><GlassIcon /><b>{list.drinks}</b> {list.drinks === 1 ? 'drink' : 'drinks'}</li>
+                      <li><WalletIcon /><b>{perGuestMoney(list.perGuestPaise)}</b> each</li>
+                    </ul>
+                  </div>
+                  {remark && <p className={styles.hint}>{remark}</p>}
+                  {note && <p className={`${styles.changed} ${styles.changedWide}`}><span>{note.text}</span>{undo}</p>}
+                  <p className={styles.srOnly} role="status">{note ? `${note.text} Total ${shortMoney(list.totalPaise)}, ${status}.` : ''}</p>
+                  <ul className={styles.lines}>{list.lines.map(line => {
+                    const swapped = !line.kept && line.bottle.id !== line.first.id
+                    return <li key={line.chip} className={styles.line} style={colour(line.chip)} data-swapped={swapped || undefined}>
+                      <BottlePicture bottle={line.bottle} className={styles.linePicture} />
+                      <div className={styles.lineText}><b>{line.bottle.name}</b><span><i className={styles.dot} aria-hidden="true" />{line.label} · {sizeLabel(line.bottle.sizeMl)}{line.kept && <strong><CheckIcon size={14} />Your pick</strong>}</span></div>
+                      <div className={styles.linePrice}><b>{shortMoney(line.subtotalPaise)}</b><span>{shortMoney(line.bottle.pricePaise)} each</span></div>
+                      <div className={styles.lineTools}>
+                        <div className={styles.qty}>
+                          <button type="button" aria-label={`One fewer ${line.label} bottle`} disabled={line.quantity <= 1} onClick={() => setQuantity(line, line.quantity - 1)}>−</button>
+                          <span aria-live="polite"><span className={styles.srOnly}>{line.label}: </span>{line.quantity}</span>
+                          <button type="button" aria-label={`One more ${line.label} bottle`} disabled={line.quantity >= 1000} onClick={() => setQuantity(line, line.quantity + 1)}>+</button>
+                        </div>
+                        <button type="button" className={styles.iconButton} aria-label={`Change ${line.label}, now ${line.bottle.name}`} title="Change" aria-haspopup="dialog" onClick={() => swap.show(line.chip)}><SwapIcon /></button>
+                      </div>
+                      {swapped && <p className={styles.lineNote}><SwapIcon size={14} />Was {line.first.name} <button type="button" className={styles.link} onClick={() => change(line.chip, picksWith(line, line.first.id), `${line.first.name} is back.`)}>Put it back</button></p>}
+                    </li>
+                  })}</ul>
                   {list.missing.length > 0 && <p className={styles.hint}>Not in our catalogue right now: {list.missing.map(chip => CHIP_LABELS[chip]).join(', ')}.</p>}
                   <div className={styles.exportRow}>
                     {shareButton(styles.shareWide)}
-                    <button type="button" className={styles.secondary} disabled={busy} onClick={() => void copy()}>Copy</button>
-                    <button type="button" className={styles.secondary} disabled={busy} onClick={() => void print()}>Print</button>
+                    <button type="button" className={styles.iconButton} aria-label="Copy" title="Copy" disabled={busy} onClick={() => void copy()}><CopyIcon /></button>
+                    <button type="button" className={styles.iconButton} aria-label="Print" title="Print" disabled={busy} onClick={() => void print()}><PrintIcon /></button>
+                    <span className={styles.hint}>{PRICE_LABEL}</span>
                   </div>
                 </>}
                 {message && <p className={`${styles.notice} ${message === copiedMessage ? styles.noticeOk : ''}`.trim()} role="status">{message}</p>}
                 {copyText && <textarea className={styles.copyBox} aria-label="Your list" readOnly value={copyText} rows={8} onFocus={event => event.currentTarget.select()} />}
               </section>
-
-              {list && list.lines.length > 0 && <section className={styles.choose} aria-labelledby="choose-title">
-                <h2 id="choose-title">Choose your bottles</h2>
-                {list.lines.map(line => <div className={styles.category} key={line.chip}>
-                  <div className={styles.categoryHead}>
-                    <div>
-                      <h3>{line.label}</h3>
-                      <span className={styles.muted}>Suggested {line.suggested} {line.suggested === 1 ? 'bottle' : 'bottles'} · {sizeLabel(line.bottle.sizeMl)} each</span>
-                    </div>
-                    <div className={styles.qty}>
-                      <button type="button" aria-label={`One fewer ${line.label} bottle`} disabled={line.quantity <= 1} onClick={() => setQuantity(line.chip, line.quantity - 1)}>−</button>
-                      <span aria-live="polite"><span className={styles.srOnly}>{line.label}: </span>{line.quantity}</span>
-                      <button type="button" aria-label={`One more ${line.label} bottle`} disabled={line.quantity >= 1000} onClick={() => setQuantity(line.chip, line.quantity + 1)}>+</button>
-                    </div>
-                  </div>
-                  <div className={styles.options} role="group" aria-label={`Choose a ${line.label} bottle`}>
-                    {line.options.map((bottle, index) => <button type="button" key={bottle.id} className={styles.option} aria-pressed={index === line.choice} onClick={() => patch({ picks: { ...draft.picks, [line.chip]: bottle.id } })}>
-                      <BottlePicture bottle={bottle} className={styles.optionArt} />
-                      <span className={styles.optionText}>
-                        <span>{bottle.name}</span>
-                        <small>{sizeLabel(bottle.sizeMl)} · {bottle.abv}%</small>
-                        <b>{shortMoney(bottle.pricePaise)}</b>
-                      </span>
-                    </button>)}
-                  </div>
-                </div>)}
-                <p className={styles.hint}>Shopping estimate only, based on two servings per guest: a 330 ml beer, a 150 ml glass of wine or 60 ml of spirit. A 60 ml pour is about two standard drinks. Excludes mixers, food and ice. {PRICE_LABEL}; shops may differ.</p>
-              </section>}
             </div>
           </div>
         </>}
       </main>
       {ready && list && list.lines.length > 0 && <section className={styles.bar} aria-label="List total">
+        {note && <p className={styles.changed}><span>{note.text}</span>{undo}</p>}
         <div><strong>{shortMoney(list.totalPaise)}</strong><span className={over ? styles.overBudget : styles.goodBudget}>{status}</span></div>
         {shareButton('')}
       </section>}
+      {edit.open && <Sheet title="Your party" onClose={edit.close} footer={<button type="button" className={styles.primary} onClick={edit.close}>{list?.lines.length ? `Show plan · ${shortMoney(list.totalPaise)}` : 'Show plan'}</button>}>{questions('edit')}</Sheet>}
+      {swapping && <Sheet title={`Change ${swapping.label.toLowerCase()}`} onClose={swap.close}>
+        <SwapList line={swapping} options={swapsFor(bottles, swapping.chip)} preview={id => buildList(inputFor({ ...draft, ...picksWith(swapping, id) }), bottles, first!)}
+          onPick={id => { change(swapping.chip, picksWith(swapping, id), `${swapping.label} changed.`); swap.close() }} />
+      </Sheet>}
       <ToolFooter />
     </div>
     <div className={`${styles.printOnly} ${toolFonts}`} data-theme="tools">{printPlan && <Receipt plan={printPlan} />}</div>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import InfoPage from '../info-page'
 import VenueForm from './form'
 
-export const metadata: Metadata = { title: 'For venues | Socifer', description: 'Run a bar, club, lounge or restaurant in Jaipur? Partner with Socifer.' }
+export const metadata: Metadata = { title: 'For bars, clubs and restaurants in Jaipur | Socifer', description: 'Run a bar, club, lounge or restaurant in Jaipur? Partner with Socifer. Listing is free for now.' }
 
 export default function VenuesPage() {
   return <InfoPage title="Partner with Socifer">

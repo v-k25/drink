@@ -120,7 +120,7 @@ export default function Guided({ rows, bottles, initial }: { rows: RecipeRow[]; 
   }
   return <div className={styles.guide}>
     <noscript><p className={styles.notice}>Surprise me needs JavaScript. <a href="/find-my-drink?mode=browse">Browse all</a> works without it.</p></noscript>
-    <div className={styles.guideBack}><Link className={styles.backLink} href={discoveryHref({ ...view, mode: 'guided', stage: 'results', pick: null })}><ArrowLeftIcon size={18} />Back to Find a Drink</Link></div>
+    <div className={styles.guideBack}><Link className={styles.backLink} href="/find-my-drink"><ArrowLeftIcon size={18} />Back to Find a Drink</Link></div>
     {view.mode === 'random' && <section className={styles.guideSetup}>
       <h1 ref={heading} tabIndex={-1}>Surprise me</h1>
       <fieldset className={styles.guideFieldset}><legend>What would you like?</legend><div className={styles.guideChoices}>{(['bottle','cocktail','mocktail'] as const).map(kind => <button type="button" className={styles.filter} aria-pressed={current === kind} key={kind} onClick={() => { if (current !== kind) navigate({...view,randomType:kind === 'bottle' ? null : kind,pick:null}) }}>{drinkLabels[kind]}</button>)}</div></fieldset>

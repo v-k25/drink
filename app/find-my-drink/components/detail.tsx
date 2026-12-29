@@ -14,6 +14,8 @@ import RecipeImage from './recipe-image'
 import { ArrowLeftIcon } from '../../icons'
 import { metricIngredients } from '../metric'
 import { Unavailable } from './states'
+import { Reviews } from '../../reviews/reviews'
+import type { Review } from '../../reviews/rules'
 import credits from '../photo-credits.json'
 import styles from '../finder.module.css'
 
@@ -28,7 +30,7 @@ export function DetailUnavailable() {
   </Shell>
 }
 
-export default function Detail({ recipe, related, bottles, returnTo }: { bottles: Bottle[]; recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
+export default function Detail({ recipe, related, bottles, reviews, returnTo }: { bottles: Bottle[]; reviews: Review[] | null; recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
   const resultsHref = safeResultsHref(returnTo)
   const pairs = bottlesFor(recipe, bottles), missing = unlistedNames(recipe), drinks = standardDrinks(recipe)
   // Licensed photos must name the photographer and the licence.
@@ -75,6 +77,7 @@ export default function Detail({ recipe, related, bottles, returnTo }: { bottles
           {missing.length > 0 && <p className={styles.hint}>You also need {new Intl.ListFormat('en', { type: 'conjunction' }).format(missing)}, which we don’t list.</p>}
           {pairs.length > 0 && <ul className={styles.bottleGrid}>{pairs.map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>}
         </section>}
+        <Reviews target={{ kind: 'recipe', id: recipe.id }} name={recipe.name} reviews={reviews} />
         <details className={styles.sourceContext}>
           <summary>Source &amp; recipe context</summary>
           <p>Source: <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">{recipe.sourceName}</a>.</p>

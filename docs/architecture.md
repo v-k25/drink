@@ -18,6 +18,7 @@ supabase/       migrations: the database, exactly as it is live
 | `server/recipes.ts` | Reads the publishable recipes |
 | `server/waitlist.ts` | Adds an early access sign-up |
 | `server/venues.ts` | Adds a venue's partnership enquiry |
+| `server/reviews.ts` | Reads approved reviews; adds, changes and deletes a signed-in person's own |
 | `server/accounts.ts` | Supabase Auth: send code, verify, refresh, sign out |
 | `server/age-gate.ts` | The age-check cookie |
 
@@ -35,6 +36,7 @@ companies ─< brands ─< products >─ drink_categories
                           └─< product_packs          catalogue (view) = one row per active pack
 
 drinks (recipes)     waitlist_subscribers     venue_enquiries     profiles ── auth.users
+reviews: one person (auth.users) on one pack (product_packs) or one recipe (drinks)
 ```
 
 | Table | Holds | Public can | Server can |
@@ -44,11 +46,12 @@ drinks (recipes)     waitlist_subscribers     venue_enquiries     profiles ─�
 | `drinks` | 79 cocktail and mocktail recipes (sources and rules: `docs/recipe-sources.md`) | Read published ones | Read published ones |
 | `waitlist_subscribers` | Early access emails | Add one, with consent | Add one, with consent |
 | `venue_enquiries` | Venues' partnership enquiries, with a name and phone number | Add one, with consent | – |
+| `reviews` | Stars, a comment and a name for a bottle or recipe; one per person per drink | Read approved ones, without the writer. Signed in: add, change and delete their own | – |
 | `profiles` | One row per login | Signed in: their own row | – |
 
 - A **product** is a drink ("Tuborg Strong"). A **pack** is what a shop sells: size, bottle/pint/can, price. Its `sku` is the sheet's JPR id.
 - Prices are whole paise. `price_paise` is the midpoint of the sheet's range, calculated by the database.
-- `drinks` is not linked to the catalogue. Recipes and bottles meet in the app by spirit name (`app/find-my-drink/spirit.ts`).
+- `drinks` is not linked to the catalogue. Recipes and bottles meet in the app by spirit name (`app/find-my-drink/pairing.ts`). Find a Drink's questions and top 5 are in `sip.ts`; its bottle tastes are the `products.taste` column, through the `catalogue` view.
 
 ## Decisions
 
@@ -61,6 +64,8 @@ drinks (recipes)     waitlist_subscribers     venue_enquiries     profiles ─�
 **A view, not a copy.** `catalogue` joins the tables on each read. That takes 0.4 ms, so a stored copy would only add something to keep in step.
 
 **Two keys.** The anon key goes through Row Level Security. The secret key skips it, so it is used only for the catalogue and the existing-account check, is sent only to our own project, and can read but not change the catalogue.
+
+**Reviews wait for approval.** A new or changed review is `pending`; someone sets it to `approved` or `rejected` in Supabase Studio (Table Editor, `reviews`). The database enforces it: a visitor has no right to set the status or the writer, and a trigger sends an edited review back to `pending`. A review belongs to one pack; the app shows it on every size of that bottle (same brand and name). Reads are saved for five minutes, so an approved review can take that long to show.
 
 **Nothing is public by default.** Supabase gives its public roles full rights on every new table and function. Migrations `…003` and `…005` turn that off, so each new table needs a policy and a grant.
 

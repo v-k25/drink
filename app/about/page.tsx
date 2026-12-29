@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import InfoPage from '../info-page'
 
-export const metadata: Metadata = { title: 'About | Socifer', description: 'What Socifer does, and how to reach us.' }
+export const metadata: Metadata = { title: 'About | Socifer', description: 'Socifer helps adults in Jaipur choose a drink, make cocktails and mocktails, and estimate a party budget.' }
 
 export default function AboutPage() {
   return <InfoPage title="About Socifer">

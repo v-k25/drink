@@ -32,4 +32,12 @@ const one = (category, sizeMl, rupees) => toBottles([{ id: 'x', category, name: 
 assert.deepEqual([one('Gin', 700, 1660), one('Beer', 650, 180), one('RTD', 275, 137), one('Wine', 250, 190)], [177857, 18000, 13700, 57000])
 assert.deepEqual(toBottles([{ id: 'x', category: 'Country Liquor', name: 'x', brand: 'x', sizeMl: 750, pricePaise: 1 }]), [])
 
+// Taste, flavour and strength come through as the sheet has them.
+const b = load('app/find-my-drink/bottles.ts')
+for (const x of bottles) { const p = catalogue.find(row => row.id === x.id); assert.deepEqual([x.taste, x.flavour, x.abv], [p.taste, p.flavour, p.abv]) }
+assert.deepEqual([['grain', 'rum'], ['grain', 'whisky'], ['oak', 'gin'], ['smoke', 'whisky'], ['spice', 'gin']].map(([f, k]) => b.flavourLabel(f, k)), ['Clean', 'Grain', 'Oak', 'Smoky', 'Spicy'])
+const beers = bottles.filter(x => x.kind === 'beer')
+assert.ok(beers.every(x => b.strengthOf(x) === 'mild' ? x.abv <= 5 : x.abv >= 7), 'the labels hold: up to 5%, 7% and up')
+assert.deepEqual([b.sizeLabel(1000), b.sizeLabel(700)], ['1 litre', '700 ml'])
+
 console.log('catalogue-check: PASS', JSON.stringify(count))

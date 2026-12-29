@@ -54,7 +54,6 @@ async function main() {
     for (const href of await page.locator('a[href^="#"]').evaluateAll(links => links.map(a => a.getAttribute('href')))) assert.ok(await page.locator(href).count(), href)
     assert.equal(await page.locator('#tools a').count(), 2, 'Party Planner and Find My Drink tool cards')
     for (const href of ['/party-planner', '/find-my-drink']) assert.equal(await page.locator(`#tools a[href="${href}"]`).count(), 1)
-    assert.match(await page.locator('meta[name="robots"]').getAttribute('content'), /noindex/)
     const font = await page.evaluate(() => ({ family: getComputedStyle(document.querySelector('[data-theme]')).fontFamily, loaded: [...document.fonts].filter(f => f.status === 'loaded').map(f => ({ family: f.family, weight: f.weight })) }))
     assert.match(font.family, /manrope/i)
     assert.ok(font.loaded.some(f => /manrope/i.test(f.family)))
@@ -76,10 +75,12 @@ async function main() {
   await page.getByLabel('I meet the legal drinking-age').check()
   await page.waitForFunction(() => !document.querySelector('#planner-content button')?.disabled, null, { timeout: 20000 })
   await page.getByRole('button', { name: 'Continue to planner', exact: true }).click()
-  // Party Planner is one page since the tools redesign (TR5): guests and budget first, the list straight away.
+  // Guests, budget and a drink type, then Make my list.
   await page.getByRole('heading', { name: 'Party Planner', level: 1 }).waitFor()
-  await page.getByRole('textbox', { name: 'Guests' }).fill('12')
-  await page.getByRole('textbox', { name: 'Drinks budget' }).fill('5000')
+  await page.getByRole('textbox', { name: '1 · How many people?' }).fill('12')
+  await page.getByRole('textbox', { name: '2 · Total drinks budget' }).fill('5000')
+  await page.getByRole('button', { name: 'Mix', exact: true }).click()
+  await page.getByRole('button', { name: 'Make my list', exact: true }).click()
   await page.locator('table').waitFor()
   for (const width of [1440, 768, 390, 320]) { await page.setViewportSize({ width, height: 900 }); await fits(page); await shot(page, `guest-list-${width}`) }
   await page.setViewportSize({ width: 1440, height: 900 })

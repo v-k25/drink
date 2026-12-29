@@ -9,12 +9,19 @@ const collections = [
   ['Mocktails', browse + '&drink=mocktail'],
   ['Three ingredients or fewer', browse + '&max=3'],
   ['Blended drinks', browse + '&method=blend'],
-  ['Whisky under ₹1,000', '/find-my-drink?mode=bottles&kind=whisky&price=0'],
+  ['Whisky up to ₹1,000', '/find-my-drink?mode=bottles&kind=whisky&upto=1000'],
   ['Surprise me', '/find-my-drink?mode=random'],
 ]
 
+// Tells search engines the site's name and logo.
+const site = {
+  '@context': 'https://schema.org', '@type': 'WebSite', name: 'Socifer', url: 'https://www.socifer.com/',
+  publisher: { '@type': 'Organization', name: 'Socifer', url: 'https://www.socifer.com/', logo: 'https://www.socifer.com/apple-icon.png', email: 'partners@socifer.com', areaServed: 'Jaipur, Rajasthan, India' },
+}
+
 export default function Home() {
   return <div className={toolRoot} data-theme="landing">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(site) }} />
     <a className="skip-link" href="#main">Skip to content</a>
     <ToolHeader current="home" />
     <main id="main" className={styles.home}>

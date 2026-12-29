@@ -13,7 +13,7 @@ const temp = path.join(process.env.LOCALAPPDATA || path.join(process.env.TEMP, '
 const port = 3246, origin = `http://127.0.0.1:${port}`
 const preload = path.join(temp, 'brewlist-tools-fetch-fixture.cjs')
 const blockedLog = path.join(temp, 'brewlist-tools-blocked-network.log')
-const products = require('./fixtures/catalogue.json').map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv }))
+const products = require('./fixtures/catalogue.json').map(p => ({ id: p.id, category: p.category, name: p.name, brand: p.brand, size_ml: p.sizeMl, price_paise: p.pricePaise, flavour: p.flavour, abv: p.abv, taste: p.taste }))
 // A second server whose recipe reads always fail. Once a read is saved the pages keep working through an outage, so the
 // unavailable state only shows on a server that has never had one.
 const downOrigin = `http://127.0.0.1:${port + 1}`

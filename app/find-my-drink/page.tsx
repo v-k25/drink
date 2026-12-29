@@ -10,9 +10,11 @@ import Finder from './components/finder'
 import Guided from './components/guided'
 import Shell from './components/shell'
 import { TASTES, parseDiscovery, discoveryHref } from './discovery'
+import { parseSip } from './sip'
 import { searchBottles } from './bottles'
 import { buildListingData, type ListingFilters } from './listing'
 import { toBottles, type Bottle } from '../catalogue/bottle'
+import styles from './finder.module.css'
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const mode = first((await searchParams).mode)
@@ -20,8 +22,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   if (mode === 'bottles') return { title: 'Explore bottles | Socifer', description: 'Compare estimated Jaipur prices by brand, size and category.' }
   if (mode === 'browse') return { title: 'Cocktail and mocktail recipes | Socifer', description: 'Search by ingredient or drink, filter recipes and follow the steps.' }
   return {
-    title: 'Find a Drink | Socifer',
-    description: 'Find a spirit, compare estimated Jaipur prices and discover cocktail or mocktail recipes.',
+    title: 'Find a Drink by taste and budget in Jaipur | Socifer',
+    description: 'Answer five quick questions and get up to five bottles that fit your taste and budget, with estimated Jaipur prices.',
   }
 }
 
@@ -71,7 +73,10 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   const params = await searchParams
   const mode = first(params.mode)
   if (mode === 'bottles') {
-    return <Shell current="bottles"><Catalogue bottles={await readBottles()} initial={{ query: (first(params.q) ?? '').slice(0, 120), kind: first(params.kind) ?? '', flavour: first(params.flavour) ?? '', strength: first(params.strength) ?? '', price: first(params.price) ?? '' }} /></Shell>
+    const [bottles, recipes] = await Promise.all([readBottles(), loadRecipes()])
+    // The recipes are only for reviewing one from here, so the page works without them.
+    const rows = recipes.state === 'ok' ? recipes.data.map(({ id, name, imageUrl, imageAlt, baseSpirit, alcoholType }) => ({ id, name, imageUrl, imageAlt, baseSpirit, alcoholType })) : []
+    return <Shell current="bottles"><Catalogue bottles={bottles} recipes={rows} initial={{ query: (first(params.q) ?? '').slice(0, 120), kind: first(params.kind) ?? '', flavour: first(params.flavour) ?? '', strength: first(params.strength) ?? '', upTo: first(params.upto) ?? '' }} /></Shell>
   }
   if (mode === 'saved') {
     const [recipes, bottles] = await Promise.all([loadRecipes(), readBottles()])
@@ -80,15 +85,17 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
   }
   const { filters, cursor } = parseInput(params)
   const discovery = parseDiscovery(params)
-  const finder = discovery.mode === 'entry' || discovery.mode === 'guided'
-  const [outcome, bottles] = await Promise.all([loadRecipes(), finder || discovery.mode === 'random' || (filters.q && !cursor) ? readBottles() : null])
+  // Find a Drink is bottles only, so it doesn't wait for the recipes. Without the bottles, it says so.
+  if (discovery.mode === 'entry' || discovery.mode === 'guided') {
+    const bottles = await readBottles()
+    return <Shell>{bottles?.length ? <Finder bottles={bottles} initial={parseSip(params)} /> : <div className={styles.finder}>
+      <h1>Find a Drink</h1>
+      <p>Bottle prices aren’t loading right now. <a href="/find-my-drink">Try again</a>, or <a href="/find-my-drink?mode=browse">browse the recipes</a>.</p>
+    </div>}</Shell>
+  }
+  const [outcome, bottles] = await Promise.all([loadRecipes(), discovery.mode === 'random' || (filters.q && !cursor) ? readBottles() : null])
   if (discovery.mode === 'random' && outcome.state === 'ok' && outcome.data.length > 0) {
     return <Shell><Guided key={discoveryHref(discovery)} rows={outcome.data} bottles={bottles} initial={discovery} /></Shell>
-  }
-  // Find a Drink (tools redesign): the four questions and live results. Bottles are optional: if the catalogue is down,
-  // the spirit and cocktail ideas still show and the bottle grid says so.
-  if (finder && outcome.state === 'ok' && outcome.data.length > 0) {
-    return <Shell><Finder rows={outcome.data} bottles={bottles} initial={discovery} /></Shell>
   }
   const data = outcome.state === 'ok' ? buildListingData(outcome.data, filters, cursor) : null
   return <Browse eligibleRows={outcome.state === 'ok' ? outcome.data : []} state={outcome.state} data={data} filters={filters} cursor={cursor} bottles={bottles && filters.q ? searchBottles(bottles, filters.q).items : []} />

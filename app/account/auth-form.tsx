@@ -7,9 +7,9 @@ import { authStep, type AuthState } from './actions'
 import { AUTH_MESSAGES, CODE_PATTERN, PHONE_CODES_ENABLED, RESEND_SECONDS, checkAddress, type AuthError, type Method, type Mode } from './rules'
 import styles from './account.module.css'
 
-// Sign in and sign up share one form: address (email, or phone once PHONE_CODES_ENABLED) → 6-digit code → /account.
+// Sign in and sign up share one form: address (email, or phone once PHONE_CODES_ENABLED) → 6-digit code → `next`. `keep` carries it to the other form.
 // The client runs the same checks as the server action for instant errors; the server still checks everything.
-export default function AuthForm({ mode }: { mode: Mode }) {
+export default function AuthForm({ mode, next, keep }: { mode: Mode; next: string; keep: string }) {
   const [method, setMethod] = useState<Method>(PHONE_CODES_ENABLED ? 'phone' : 'email')
   const [state, action, pending] = useActionState<AuthState, FormData>(async (previous, data) => {
     try {
@@ -46,7 +46,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const errorFor = (field: AuthState['field']) => error && error.field === field ? error : null
   const fieldError = (field: AuthState['field'], id: string) => {
     const found = errorFor(field)
-    return found && <p id={id} className="err"><AlertIcon size={18} /><span>{AUTH_MESSAGES[found.error]}{found.error === 'no_account' && <> <Link href="/sign-up">Create an account</Link></>}{found.error === 'account_exists' && <> <Link href="/sign-in">Sign in</Link></>}</span></p>
+    return found && <p id={id} className="err"><AlertIcon size={18} /><span>{AUTH_MESSAGES[found.error]}{found.error === 'no_account' && <> <Link href={'/sign-up' + keep}>Create an account</Link></>}{found.error === 'account_exists' && <> <Link href={'/sign-in' + keep}>Sign in</Link></>}</span></p>
   }
   const general = error && !error.field ? error : null
 
@@ -54,6 +54,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     <form action={action} onSubmit={check} noValidate className={styles.form} aria-busy={pending}>
       <input type="hidden" name="mode" value={mode} />
       <input type="hidden" name="method" value={method} />
+      <input type="hidden" name="next" value={next} />
       <div role="status" aria-live="polite" aria-atomic="true" className={styles.status}>
         {general && <p className={styles.alert}><AlertIcon size={18} />{AUTH_MESSAGES[general.error]}</p>}
         {onCode && !general && <p className={styles.sent}>Code sent to <b>{state.masked}</b>.</p>}

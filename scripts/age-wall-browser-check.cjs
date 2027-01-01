@@ -22,6 +22,7 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       return { context, page, wall: page.getByRole('dialog', { name: 'Age check' }) }
     }
     const pages = [['bottle', '/find-my-drink/bottle/JPR_001', 'Royal Ranthambore Heritage Collection Reserve'], ['recipe', '/find-my-drink/dn-negroni', 'Negroni']]
+    pages.push(['directory', '/find-my-drink/directory', 'Drink directory'])
     for (const [kind, address, name] of pages) {
       const { context, page, wall } = await open(address)
       await wall.waitFor()

@@ -45,6 +45,7 @@ export function ToolFooter() {
   return <footer className={styles.footer} data-tool-footer>
     <nav aria-label="Footer navigation">
       <Link href="/">Home</Link>
+      <Link href="/find-my-drink/directory" prefetch={false}>Drink directory</Link>
       <Link href="/about">About</Link>
       <Link href="/#early-access">Booking updates</Link>
       <Link href="/privacy">Privacy</Link>

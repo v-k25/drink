@@ -28,7 +28,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
 
     const listed = [...(await (await fetch(origin + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)</g)].map(match => match[1])
-    const wanted = ['', '/find-my-drink', '/party-planner', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
+    const wanted = ['', '/find-my-drink', '/party-planner', '/find-my-drink/directory', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
     assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
 
     const titles = new Map(), descriptions = new Map()
@@ -64,11 +64,17 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     for (const query of ['?mode=browse&q=lime', '?mode=bottles&kind=gin']) assert.ok(same((await page('/find-my-drink' + query)).canonical, SITE + '/find-my-drink'), query)
     assert.ok(same((await page('/find-my-drink/dn-negroni?from=%2Ffind-my-drink')).canonical, SITE + '/find-my-drink/dn-negroni'))
     // Private and missing pages stay out. The lists still show the age check and nothing else.
-    for (const address of ['/sign-in', '/sign-up', '/nope', '/find-my-drink/nope', '/find-my-drink/bottle/JPR_99999']) assert.match((await page(address)).robots, /noindex/, address)
+    for (const address of ['/find-my-drink?mode=saved', '/sign-in', '/sign-up', '/nope', '/find-my-drink/nope', '/find-my-drink/bottle/JPR_99999']) assert.match((await page(address)).robots, /noindex/, address)
     for (const address of ['/find-my-drink/nope', '/find-my-drink/bottle/JPR_99999']) assert.equal((await page(address)).status, 404, address)
     for (const query of ['?mode=browse', '?mode=bottles', '?q=negroni']) assert.doesNotMatch((await page('/find-my-drink' + query)).html, /Campari|Royal Ranthambore/, query)
 
     const home = await page('/'), picture = await fetch(origin + new URL(home.og('image')).pathname)
+    assert.ok(home.html.includes('href="/find-my-drink/directory"'))
+    const directory = await page('/find-my-drink/directory')
+    assert.match(directory.html, /role="dialog" aria-modal="true" aria-label="Age check"/)
+    for (const path of wanted.filter(path => path.startsWith('/find-my-drink/') && path !== '/find-my-drink/directory')) {
+      assert.ok(directory.html.includes('href="' + path + '"'), path)
+    }
     assert.deepEqual([picture.status, picture.headers.get('content-type')], [200, 'image/png'])
     assert.deepEqual([home.data[0]['@type'], home.data[0].name, home.data[0].url], ['WebSite', 'Socifer', SITE + '/'])
     assert.equal((await fetch(origin + new URL(home.data[0].publisher.logo).pathname)).status, 200)

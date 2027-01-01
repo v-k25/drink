@@ -18,7 +18,7 @@ import styles from './finder.module.css'
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const mode = first((await searchParams).mode)
-  if (mode === 'saved') return { title: 'Saved drinks | Socifer' }
+  if (mode === 'saved') return { title: 'Saved drinks | Socifer', robots: { index: false } }
   if (mode === 'bottles') return { title: 'Explore bottles | Socifer', description: 'Compare estimated Jaipur prices by brand, size and category.' }
   if (mode === 'browse') return { title: 'Cocktail and mocktail recipes | Socifer', description: 'Search by ingredient or drink, filter recipes and follow the steps.' }
   return {

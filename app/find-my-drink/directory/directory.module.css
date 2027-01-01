@@ -1,0 +1,4 @@
+.jump { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1rem; }
+.list { margin: .5rem 0; padding: 0; list-style: none; columns: 17rem; column-gap: 2rem; }
+.list li { break-inside: avoid; border-bottom: 1px solid var(--line); }
+.jump a, .list a { display: flex; align-items: center; min-height: 44px; padding: .5rem 0; }

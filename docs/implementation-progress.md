@@ -1,5 +1,13 @@
 # Implementation progress
 
+### Search launch review and compact planner summary — 2027-01-01
+
+Reviewed production against origin/main 16c3673. Cloudflare web records DNS only, Google verification TXT present, Vercel valid www production and apex 308. Search Console reported a successful sitemap read (227 discovered). Its Dec 28 coverage report predates the robots fix. Started validation for both robots issues on Jan 1. No DNS or hosting changes.
+
+All 227 live sitemap URLs returned 200 with distinct titles and descriptions, matching canonical URLs, headings and share images. Following HTML links from home without a cookie or query parameters missed 140 URLs (43 recipes, 97 bottles). Added a footer-linked, age-gated alphabetical directory by category at /find-my-drink/directory and listed it in the sitemap. Saved drinks now requests noindex. Reduced planner total, spacing, bar and stats sizes. The old shopping estimate line was already absent. Excluded tmp from TypeScript to omit an ignored planner backup, consistent with .vercelignore.
+
+Passed pnpm build (existing dependency warnings, no live credentials here), fixture build, standalone tsc --noEmit, seo-check (228 pages including directory links), age-wall-browser-check including the directory, and planner-list-browser-check. Browser checks used Chromium and mock upstreams. No live form submissions, commit or release. After release recheck the live sitemap and directory and submit changed URLs to IndexNow. Google validation and the D11 review remain pending.
+
 ### Recipes and bottles open to search, 2026-12-29
 
 **Asked for by the user, with the release to socifer.com.** The user saw DuckDuckGo still saying the site does not allow a description, and asked for a site that can be found.

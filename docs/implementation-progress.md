@@ -1,5 +1,13 @@
 # Implementation progress
 
+### Recipe collections — local verification
+
+Added /recipes/cocktails and /recipes/mocktails for recipes with at most three listed ingredients. Linked from home, directory and recipe details. The fixture production build, standalone TypeScript, 239-page SEO check and browser age checks with and without JavaScript passed. Verified 33 cocktail and five mocktail cards, detail backlinks, round trips and widths from 320 to 1440 px. Existing pnpm drift warnings remain. No deployment.
+
+### Week 2 search review — 2 January 2027 IST
+
+Recorded the India baseline and eleven URL inspections in docs/non-branded-search-plan.md. Eight guides, the directory and planner were indexed. Wine passed Google's live test but remained unindexed. The performance window predates the rollout. Recheck on 9 January before choosing a content experiment. Documentation only.
+
 ### Production comparison release — c17ace8
 
 Vercel deployed main. The live 237-page SEO crawl passed. Chromium checked all nine guides against catalogue fixture prices and sizes, the six results below ₹150, navigation and overflow at four widths. Google Search Console reported 237 discovered pages and queued both new guides for priority crawling. IndexNow accepted 12 URLs (HTTP 200). Search indexing and shop prices remain unconfirmed.

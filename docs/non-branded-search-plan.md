@@ -37,6 +37,28 @@ Proposed URL /jaipur/whisky-prices. Title “Whisky prices in Jaipur by brand an
 - Use one canonical URL, a unique title, visible heading, description, ordinary HTML links and a sitemap entry. Leave sort and filter variations out of the sitemap. Do not publish an empty comparison when data is unavailable.
 - Before publishing, check the project's D11 review for alcohol-related public copy. Run the build, standalone TypeScript and whitespace checks, SEO and age-wall checks, and production mobile smoke test. Verify live HTML, links, prices and canonical URL before notifying Google and IndexNow.
 
+## Week 2 checkpoint • 2 January 2027 IST
+
+All nine categories shipped ahead of the pilot schedule. Google Search Console URL Inspection showed the following snapshot for www.socifer.com.
+
+| Page | Google status | Next check |
+| --- | --- | --- |
+| /jaipur/whisky-prices | Indexed | Compare brand, 750 ml and budget queries |
+| /jaipur/beer-prices | Indexed | Compare size and budget queries |
+| /jaipur/vodka-prices | Indexed | Review category queries |
+| /jaipur/rum-prices | Indexed | Review category queries |
+| /jaipur/gin-prices | Indexed | Review category queries |
+| /jaipur/wine-prices | Discovered, currently not indexed | Live test passed. Reinspect on 9 January |
+| /jaipur/brandy-prices | Indexed | Review category queries |
+| /jaipur/tequila-prices | Indexed | Distinguish tequila from agave spirit searches |
+| /jaipur/ready-to-drink-prices | Indexed | Compare RTD and product-name queries |
+| /party-planner | Indexed | Check guest-count and budget queries |
+| /find-my-drink/directory | Indexed | Compare bottle and recipe interest |
+
+The 28-day Web report only had 28–30 December 2026 data. India had 12 impressions and 10 clicks (83.3% CTR), versus 13 impressions and 10 clicks worldwide. The India queries and pages tables returned no data. Non-brand clicks, top terms and per-page metrics remain unknown for every row. This period predates the guide rollout.
+
+On 9 January, record the latest complete reporting dates and repeat the India review below. Track guide URLs separately from bottle detail pages. If a bottle page earns a specific product query, preserve its targeting. Use broader size and budget questions to improve the relevant guide. If recipe terms appear, check how many matching recipes exist before choosing a collection. Hold title changes until the report covers the release.
+
 ## Weeks 3–6 • Expand only where evidence supports it
 
 1. Compare the pilot with the planner and directory. If category queries appear, choose one next category from beer, vodka or rum using impressions and catalogue depth. Avoid thin categories, duplicate spelling pages and city pages without local data.

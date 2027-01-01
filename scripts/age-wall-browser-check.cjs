@@ -22,6 +22,7 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       return { context, page, wall: page.getByRole('dialog', { name: 'Age check' }) }
     }
     const pages = [['bottle', '/find-my-drink/bottle/JPR_001', 'Royal Ranthambore Heritage Collection Reserve'], ['recipe', '/find-my-drink/dn-negroni', 'Negroni']]
+    pages.push(['cocktails', '/recipes/cocktails', 'Easy cocktail recipes'], ['mocktails', '/recipes/mocktails', 'Easy mocktail recipes'])
     pages.push(['directory', '/find-my-drink/directory', 'Drink directory'])
     for (const category of ['Whisky', 'Beer', 'Vodka', 'Rum', 'Gin', 'Wine', 'Brandy']) {
       const kind = category.toLowerCase()
@@ -125,7 +126,7 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
     await leave.page.waitForURL(origin + '/')
     assert.equal(await leave.page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'visible', 'the home page scrolls')
     await leave.context.close()
-    for (const [, address, name] of [pages[0], ...pages.slice(3)]) {
+    for (const [, address, name] of [pages[0], ...pages.slice(2)]) {
       const plain = await open(address, { javaScriptEnabled: false })
       await plain.wall.getByRole('checkbox').check()
       await plain.wall.getByRole('button', { name: 'Continue' }).click()

@@ -18,7 +18,7 @@ export function AgeWall({ children }: { children: ReactNode }) {
   return <>
     <div className={styles.behindWall} inert>{children}</div>
     <div className={`${styles.ageWall} ${toolRoot}`} data-theme="tools" role="dialog" aria-modal="true" aria-label="Age check">
-      <AgeCheck title={guide ? 'Jaipur prices' : pathname === '/find-my-drink/directory' ? 'Drink directory' : pathname.startsWith('/find-my-drink/bottle/') ? 'Bottles' : 'Recipes'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" form={{ action: acceptEligibilityForm, next: pathname + (!guide && params.size ? '?' + params.toString() : '') }} />
+      <AgeCheck title={guide ? 'Jaipur prices' : pathname === '/find-my-drink/directory' ? 'Drink directory' : pathname.startsWith('/find-my-drink/bottle/') ? 'Bottles' : 'Recipes'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" form={{ action: acceptEligibilityForm, next: pathname + (!guide && !pathname.startsWith('/recipes/') && params.size ? '?' + params.toString() : '') }} />
     </div>
   </>
 }

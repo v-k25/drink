@@ -1,0 +1,10 @@
+.links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; }
+.links a { padding-block: 12px; }
+section.group { max-width: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 16px; margin-top: 16px; }
+.grid a { display: flex; flex-direction: column; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); overflow: hidden; }
+.grid a:is(:hover, :focus-visible) { border-color: var(--accent); }
+.grid img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.grid h3 { margin: 16px 16px 8px; color: var(--text); font-size: 1.2rem; }
+.grid ul { padding-left: 34px; margin: 0 16px 16px 0; color: var(--text-muted); font-weight: 500; line-height: 1.5; }
+.grid strong { margin-top: auto; padding: 0 16px 16px; }

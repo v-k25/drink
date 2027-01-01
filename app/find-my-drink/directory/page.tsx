@@ -1,3 +1,4 @@
+import RecipeLinks from '../../recipes/links'
 import GuideLinks from '../../jaipur/guide-links'
 import type { Metadata } from 'next'
 import { eligibilityAccepted } from '../../../server/age-gate'
@@ -31,6 +32,7 @@ export default async function Directory() {
 
   const page = <InfoPage title="Drink directory">
     <p>Pick a recipe for ingredients and steps, or a bottle for its estimated price in Jaipur.</p>
+    <RecipeLinks />
     <h2>Compare Jaipur prices</h2>
     <GuideLinks />
     {(!products || recipes.state !== 'ok') && <p>Part of the directory couldn’t load. <a href="/find-my-drink/directory">Try again</a></p>}

@@ -1,3 +1,4 @@
+import RecipeLinks from './recipes/links'
 import GuideLinks from './jaipur/guide-links'
 import Link from 'next/link'
 import EarlyAccessForm from './early-access/form'
@@ -35,6 +36,8 @@ export default function Home() {
           <small>Find a drink</small><strong>What’s your<br />drink?</strong><b>Take the quiz　→</b>
         </Link>
       </section>
+      <div className={styles.heading}><h2>Recipes with 3 ingredients or fewer</h2></div>
+      <RecipeLinks />
       <div className={styles.heading}><h2>Jaipur prices</h2><Link href="/find-my-drink/directory" prefetch={false}>All drinks →</Link></div>
       <GuideLinks />
       <Link className={styles.venues} href="/venues"><span>Run a venue in Jaipur?</span><b>Partner with us →</b></Link>

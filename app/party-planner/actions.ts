@@ -16,12 +16,12 @@ export async function confirmEligibility(accepted: boolean): Promise<{ ok: boole
   return { ok: accepted, ...(accepted ? {} : { error: 'You must confirm eligibility to continue.' }) }
 }
 
-// Find My Drink age check as a plain form post, so it works without JavaScript. `next` is validated: only Finder paths and exact price guide paths are accepted.
+// Find My Drink age check as a plain form post, so it works without JavaScript. `next` is validated: only Finder paths and exact guide and collection paths are accepted.
 const FINDER_NEXT = /^\/find-my-drink(?:(?:\/bottle)?\/[A-Za-z0-9_-]{1,80})?(?:\?[A-Za-z0-9_=&%.,~+-]{0,300})?$/
 
 export async function acceptEligibilityForm(formData: FormData): Promise<void> {
   const raw = formData.get('next')
-  const next = typeof raw === 'string' && (guideFor(raw) || FINDER_NEXT.test(raw)) ? raw : '/find-my-drink'
+  const next = typeof raw === 'string' && (guideFor(raw) || raw === '/recipes/cocktails' || raw === '/recipes/mocktails' || FINDER_NEXT.test(raw)) ? raw : '/find-my-drink'
   if (formData.get('eligible') !== 'on') redirect('/find-my-drink?age=needed')
   await setEligibility(true)
   redirect(next)

@@ -30,7 +30,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     const listed = [...(await (await fetch(origin + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)</g)].map(match => match[1])
     const guides = ['whisky', 'beer', 'vodka', 'rum', 'gin', 'wine', 'brandy', 'tequila', 'ready-to-drink']
     const slug = row => ({ 'Agave Spirit': 'tequila', RTD: 'ready-to-drink' }[row.category] ?? row.category.toLowerCase())
-    const wanted = ['', '/find-my-drink', '/party-planner', ...guides.map(kind => '/jaipur/' + kind + '-prices'), '/find-my-drink/directory', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
+    const wanted = ['', '/find-my-drink', '/party-planner', '/recipes/cocktails', '/recipes/mocktails', ...guides.map(kind => '/jaipur/' + kind + '-prices'), '/find-my-drink/directory', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
     assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
 
     const titles = new Map(), descriptions = new Map()
@@ -75,6 +75,12 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.ok(home.html.includes('href="/find-my-drink/directory"'))
     const directory = await page('/find-my-drink/directory')
     assert.equal((await page('/jaipur/unknown-prices')).status, 404)
+    for (const type of ['cocktail', 'mocktail']) {
+      const path = '/recipes/' + type + 's'
+      const collection = await page(path)
+      for (const source of [home, directory]) assert.ok(source.html.includes('href="' + path + '"'))
+      for (const row of recipes) assert.equal(collection.html.includes('href="/find-my-drink/' + row.id + '"'), row.alcoholType === type && row.ingredients.length <= 3, row.id)
+    }
     for (const kind of guides) {
       const path = '/jaipur/' + kind + '-prices'
       const guide = await page(path)

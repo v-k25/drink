@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production comparison release — 573042f
+
+Vercel deployed main. All 232 sitemap pages passed status, metadata and reachability checks. All 106 comparison entries matched bottle page estimates and sizes. Live budget filters returned 17 beer, 7 vodka, 9 rum and 17 whisky entries. Chromium smoke passed at 320, 390 and 1440 px. Google reported 232 discovered and confirmed priority crawl requests for beer, vodka and rum. IndexNow returned HTTP 200 for 112 URLs. Indexing and retailer prices remain unverified.
+
 ### Jaipur beer, vodka and rum comparisons — local review
 
 Shared the whisky template across four allowlisted guide URLs. Linked the guides from home, directory, corresponding bottle pages and sitemap. Beer uses a strict ₹200 cutoff because all 21 beer entries cost less than ₹1,000. Vodka, rum and whisky use ₹1,000.

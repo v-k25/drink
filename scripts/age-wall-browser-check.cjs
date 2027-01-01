@@ -27,6 +27,8 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       const kind = category.toLowerCase()
       pages.push([kind, '/jaipur/' + kind + '-prices', category + ' prices in Jaipur'])
     }
+    pages.push(['tequila', '/jaipur/tequila-prices', 'Tequila and agave spirits prices in Jaipur'])
+    pages.push(['rtd', '/jaipur/ready-to-drink-prices', 'Ready to drink prices in Jaipur'])
     for (const [kind, address, name] of pages) {
       const { context, page, wall } = await open(address)
       await wall.waitFor()
@@ -66,24 +68,29 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       assert.ok((await spoken()).includes(name), kind + ': read out once open')
       assert.deepEqual([await wall.count(), await page.locator('[inert]').count(), new URL(page.url()).pathname], [0, 0, address], kind + ': open, on the same page')
       if (address.startsWith('/jaipur/')) {
-        const expected = require('./fixtures/catalogue.json').filter(row => row.category.toLowerCase() === kind)
+        const expected = require('./fixtures/catalogue.json').filter(row => row.category.toLowerCase() === (kind === 'tequila' ? 'agave spirit' : kind))
         const links = page.locator('main li a')
         assert.equal(await links.count(), expected.length)
         for (const group of await page.locator('main section').all()) {
           const prices = (await group.locator('strong').allTextContents()).map(s => Number(s.replace(/[^0-9.]/g, '')))
           assert.deepEqual(prices, [...prices].sort((a, b) => a - b))
         }
-        await page.getByRole('checkbox', { name: /under/ }).check()
-        const shown = await page.locator('main li a:visible').evaluateAll(rows => rows.map(a => a.pathname.split('/').pop()))
-        const limit = { beer: 200, gin: 2500 }[kind] ?? 1000
-        assert.deepEqual(shown.sort(), expected.filter(row => row.pricePaise < limit * 100).map(row => row.id).sort())
+        assert.equal(await links.first().evaluate(a => getComputedStyle(a).textDecorationLine), 'none')
+        const filter = page.getByRole('checkbox', { name: /under/ })
+        if (kind === 'tequila') assert.equal(await filter.count(), 0)
+        else {
+          await filter.check()
+          const shown = await page.locator('main li a:visible').evaluateAll(rows => rows.map(a => a.pathname.split('/').pop()))
+          const limit = { beer: 200, gin: 2500, rtd: 150 }[kind] ?? 1000
+          assert.deepEqual(shown.sort(), expected.filter(row => row.pricePaise < limit * 100).map(row => row.id).sort())
+        }
         await page.setViewportSize({ width: 320, height: 680 })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         await page.screenshot({ path: path.join(output, kind + '-comparison.png') })
       }
-      if (address.startsWith('/jaipur/')) await page.getByRole('checkbox', { name: /under/ }).uncheck()
+      if (address.startsWith('/jaipur/') && kind !== 'tequila') await page.getByRole('checkbox', { name: /under/ }).uncheck()
       await page.mouse.wheel(0, 500)
-      await page.waitForFunction(() => scrollY > 0)
+      await page.waitForFunction(() => document.documentElement.scrollHeight <= innerHeight || scrollY > 0)
       await context.close()
     }
     // Someone back from sign-in to review a drink: the form waits for the age check, then opens.

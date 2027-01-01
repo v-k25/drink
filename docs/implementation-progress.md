@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Jaipur tequila and ready-to-drink guides — local verification
+
+Added two guides, category buttons and chevrons on list links. The only agave listing is Pistola, so the guide includes agave spirits and omits the single-item filter. Six of seven ready-to-drink options fall below ₹150. Fixture production build, TypeScript, age-wall and filter tests, and 237-page SEO crawl passed. Chromium matched all 141 prices and sizes across nine guides and checked overflow at 320, 390, 768 and 1440 px plus keyboard navigation on the homepage and directory. Pending deployment.
+
 ### Production comparison release — 76556fa
 
 Vercel deployed main. All 235 sitemap pages passed the crawl and all 133 guide entries matched the live detail page estimates and sizes. Chromium checks passed at 320, 390 and 1440 px. Live filters returned 7 gins, 4 wines and 3 brandies. Google reported 235 discovered pages and confirmed all three priority crawl requests. IndexNow accepted 32 URLs (HTTP 200). Actual indexing and retail prices remain unverified.

@@ -28,7 +28,8 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
 
     const listed = [...(await (await fetch(origin + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)</g)].map(match => match[1])
-    const guides = ['whisky', 'beer', 'vodka', 'rum', 'gin', 'wine', 'brandy']
+    const guides = ['whisky', 'beer', 'vodka', 'rum', 'gin', 'wine', 'brandy', 'tequila', 'ready-to-drink']
+    const slug = row => ({ 'Agave Spirit': 'tequila', RTD: 'ready-to-drink' }[row.category] ?? row.category.toLowerCase())
     const wanted = ['', '/find-my-drink', '/party-planner', ...guides.map(kind => '/jaipur/' + kind + '-prices'), '/find-my-drink/directory', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
     assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
 
@@ -52,7 +53,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
       assert.ok(found.title.startsWith((recipe ?? bottle).name), address)
       assert.match(found.html, /<div class="[^"]*behindWall[^"]*" inert=""/, address)
       assert.match(found.html, /role="dialog" aria-modal="true" aria-label="Age check"/, address)
-      if (bottle && guides.includes(bottle.category.toLowerCase())) assert.ok(found.html.includes('href="/jaipur/' + bottle.category.toLowerCase() + '-prices"'))
+      if (bottle && guides.includes(slug(bottle))) assert.ok(found.html.includes('href="/jaipur/' + slug(bottle) + '-prices"'))
       if (bottle) { assert.ok(found.description.includes('₹' + (bottle.pricePaise / 100).toLocaleString('en-IN', { minimumFractionDigits: bottle.pricePaise % 100 ? 2 : 0 }) + ' in Jaipur') && /estimate/.test(found.description), `${address}: ${found.description}`); return }
       const [data] = found.data
       assert.deepEqual([data['@type'], data.name, data.recipeInstructions.length, data.recipeIngredient.length], ['Recipe', recipe.name, recipe.preparation.length, recipe.ingredients.length], address)
@@ -78,7 +79,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
       const path = '/jaipur/' + kind + '-prices'
       const guide = await page(path)
       for (const source of [home, directory]) assert.ok(source.html.includes('href="' + path + '"'))
-      for (const row of bottles) assert.equal(guide.html.includes('href="/find-my-drink/bottle/' + row.id + '"'), row.category.toLowerCase() === kind)
+      for (const row of bottles) assert.equal(guide.html.includes('href="/find-my-drink/bottle/' + row.id + '"'), slug(row) === kind)
     }
     assert.match((await page('/party-planner')).html, /₹500 per person/)
     assert.match(directory.html, /role="dialog" aria-modal="true" aria-label="Age check"/)

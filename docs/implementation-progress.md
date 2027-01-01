@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production comparison release — 76556fa
+
+Vercel deployed main. All 235 sitemap pages passed the crawl and all 133 guide entries matched the live detail page estimates and sizes. Chromium checks passed at 320, 390 and 1440 px. Live filters returned 7 gins, 4 wines and 3 brandies. Google reported 235 discovered pages and confirmed all three priority crawl requests. IndexNow accepted 32 URLs (HTTP 200). Actual indexing and retail prices remain unverified.
+
 ### Gin, wine and brandy comparisons — local review
 
 Added three categories to the shared guide list. Gin uses under ₹2,500 (7 of 13, versus one under ₹1,000). Wine and brandy use under ₹1,000 (4 of 9 and 3 of 5). All 27 IDs matched the public directory.

@@ -1,5 +1,11 @@
 # Implementation progress
 
+### Production release and indexing submissions — 2027-01-01
+
+Released c823c5a to main with owner approval. Vercel deployment BPQbVgpA8HH44e6LgrUt2GYHy7BH succeeded. All 228 live sitemap URLs returned 200 with unique titles and descriptions, matching canonicals, headings and share image tags. No unreachable URLs remained in the homepage link crawl. Verified the directory links to all 220 detail pages, age overlays, redirects, robots, saved and auth noindex, missing recipe 404, social image and icon. Fresh Chromium sessions at 360 and 1440 px loaded home, directory, planner, finder, recipe and bottle without page errors or horizontal overflow. No live form submissions.
+
+Google Search Console accepted the sitemap and showed 228 discovered pages. Google confirmed the directory entered the priority crawl queue. IndexNow returned HTTP 200 for 228 URLs. These are submission results, not confirmation of indexing or rankings.
+
 ### Search launch review and compact planner summary — 2027-01-01
 
 Reviewed production against origin/main 16c3673. Cloudflare web records DNS only, Google verification TXT present, Vercel valid www production and apex 308. Search Console reported a successful sitemap read (227 discovered). Its Dec 28 coverage report predates the robots fix. Started validation for both robots issues on Jan 1. No DNS or hosting changes.

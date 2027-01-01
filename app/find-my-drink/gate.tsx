@@ -13,10 +13,11 @@ import styles from './finder.module.css'
 export function AgeWall({ children }: { children: ReactNode }) {
   const [checked, setChecked] = useState(false)
   const params = useSearchParams(), pathname = usePathname()
+  const guide = pathname === '/jaipur/whisky-prices'
   return <>
     <div className={styles.behindWall} inert>{children}</div>
     <div className={`${styles.ageWall} ${toolRoot}`} data-theme="tools" role="dialog" aria-modal="true" aria-label="Age check">
-      <AgeCheck title={pathname === '/find-my-drink/directory' ? 'Drink directory' : pathname.startsWith('/find-my-drink/bottle/') ? 'Bottles' : 'Recipes'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" form={{ action: acceptEligibilityForm, next: pathname + (params.size ? '?' + params.toString() : '') }} />
+      <AgeCheck title={guide ? 'Whisky prices' : pathname === '/find-my-drink/directory' ? 'Drink directory' : pathname.startsWith('/find-my-drink/bottle/') ? 'Bottles' : 'Recipes'} checked={checked} onCheckedChange={setChecked} continueLabel="Continue" busy={false} busyLabel="confirming…" form={{ action: acceptEligibilityForm, next: pathname + (!guide && params.size ? '?' + params.toString() : '') }} />
     </div>
   </>
 }

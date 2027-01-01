@@ -345,7 +345,10 @@ export default function Planner() {
       <a href="#planner-content" className="skip-link">Skip to planner</a>
       <ToolHeader current="planner" />
       <main id="planner-content" className={styles.page}>
-        {!ready && <h1 className={styles.srOnly}>Party Planner</h1>}
+        {!ready && <header>
+          <h1>Party drinks calculator for Jaipur</h1>
+          <p className={styles.hint}>₹10,000 for 20 guests gives you ₹500 per person. Choose your drinks to see estimated bottle costs and how much of your budget is left.</p>
+        </header>}
         {checkingGate && <PlannerLoading />}
         {!checkingGate && unavailable && <div className={styles.gateCard}>
           <h2 ref={unavailableHeading} tabIndex={-1}>Drinks are temporarily unavailable</h2>

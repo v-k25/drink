@@ -1,5 +1,15 @@
 # Implementation progress
 
+### Week 1 search changes and Jaipur whisky comparison — local review
+
+Added homepage links, planner title and worked example, directory and whisky detail links, and /jaipur/whisky-prices in the sitemap. Reused the catalogue and age wall with one exact return path. The guide groups estimated pack prices by size, sorted lowest first, and filters strictly below ₹1,000. The live directory and fixture each list 52 whiskies. The fixture has 17 under ₹1,000. Live prices were not independently verified.
+
+Passed fixture pnpm build (existing pnpm drift and overrides warnings), standalone tsc --noEmit, seo-check (229 URLs), age-wall-browser-check including sorting, filter membership and JavaScript-disabled return, planner-list-browser-check, home and planner production smoke at 320/390/1440px and mobile screenshot review. Local only. No deployment, submissions or live writes. D11 review remains open.
+
+### Non-branded search planning
+
+Recorded the available Search Console baseline, intent research, proposed copy, one Jaipur price comparison pilot and review criteria in docs/non-branded-search-plan.md. Planning only. No production changes or outreach.
+
 ### Production release and indexing submissions — 2027-01-01
 
 Released c823c5a to main with owner approval. Vercel deployment BPQbVgpA8HH44e6LgrUt2GYHy7BH succeeded. All 228 live sitemap URLs returned 200 with unique titles and descriptions, matching canonicals, headings and share image tags. No unreachable URLs remained in the homepage link crawl. Verified the directory links to all 220 detail pages, age overlays, redirects, robots, saved and auth noindex, missing recipe 404, social image and icon. Fresh Chromium sessions at 360 and 1440 px loaded home, directory, planner, finder, recipe and bottle without page errors or horizontal overflow. No live form submissions.

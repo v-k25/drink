@@ -29,7 +29,7 @@ export default async function Directory() {
   ].filter(group => group.links.length)
 
   const page = <InfoPage title="Drink directory">
-    <p>Pick a recipe for ingredients and steps, or a bottle for its estimated price in Jaipur.</p>
+    <p>Pick a recipe for ingredients and steps, or a bottle for its estimated price in Jaipur. <a href="/jaipur/whisky-prices">Compare whisky prices by size</a>.</p>
     {(!products || recipes.state !== 'ok') && <p>Part of the directory couldn’t load. <a href="/find-my-drink/directory">Try again</a></p>}
     <nav aria-label="Jump to a category" className={styles.jump}>
       {groups.map(({ title }) => <a key={title} href={'#' + title.replaceAll(' ', '-')}>{title}</a>)}

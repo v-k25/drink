@@ -1,0 +1,10 @@
+.links, .filter, .links a, .group li a { display: flex; align-items: center; min-height: 44px; gap: .75rem; flex-wrap: wrap; }
+.links { margin: 1rem 0; gap: 0 1.5rem; }
+.filter { padding: .75rem; border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }
+.filter input { width: 20px; height: 20px; accent-color: var(--accent); }
+.group ul { list-style: none; margin: .5rem 0; padding: 0; }
+.group li a { justify-content: space-between; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.group span { flex: 1 1 12rem; }
+.group strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.group p, .filter:has(:checked) ~ .group .higher { display: none; }
+.filter:has(:checked) ~ .group:not(:has(li:not(.higher))) p { display: block; color: var(--text-muted); }

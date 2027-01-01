@@ -55,6 +55,7 @@ export default async function BottlePage({ params }: Props) {
   const page = <Shell current="bottles">
     <div className={`${styles.detailBody} ${styles.bottlePage}`}>
       <Link href={`/find-my-drink?mode=bottles&kind=${bottle.kind}`} className={styles.backLink}><ArrowLeftIcon size={18} />{kind} bottles</Link>
+      {bottle.kind === 'whisky' && <p><Link className={styles.backLink} href="/jaipur/whisky-prices" prefetch={false}>Compare whisky prices in Jaipur →</Link></p>}
       <div className={styles.bottleHero}>
         <BottlePicture bottle={bottle} className={styles.bottleLarge} />
         <div>

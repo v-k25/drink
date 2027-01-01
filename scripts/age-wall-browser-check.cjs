@@ -23,6 +23,7 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
     }
     const pages = [['bottle', '/find-my-drink/bottle/JPR_001', 'Royal Ranthambore Heritage Collection Reserve'], ['recipe', '/find-my-drink/dn-negroni', 'Negroni']]
     pages.push(['directory', '/find-my-drink/directory', 'Drink directory'])
+    pages.push(['whisky', '/jaipur/whisky-prices', 'Whisky prices in Jaipur'])
     for (const [kind, address, name] of pages) {
       const { context, page, wall } = await open(address)
       await wall.waitFor()
@@ -61,6 +62,21 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       await page.locator('main:not([inert] *) h1', { hasText: name }).waitFor()
       assert.ok((await spoken()).includes(name), kind + ': read out once open')
       assert.deepEqual([await wall.count(), await page.locator('[inert]').count(), new URL(page.url()).pathname], [0, 0, address], kind + ': open, on the same page')
+      if (kind === 'whisky') {
+        const whisky = require('./fixtures/catalogue.json').filter(row => row.category === 'Whisky')
+        const links = page.locator('main li a')
+        assert.equal(await links.count(), whisky.length)
+        for (const group of await page.locator('main section').all()) {
+          const prices = (await group.locator('strong').allTextContents()).map(s => Number(s.replace(/[^0-9.]/g, '')))
+          assert.deepEqual(prices, [...prices].sort((a, b) => a - b))
+        }
+        await page.getByRole('checkbox', { name: /under/ }).check()
+        const shown = await page.locator('main li a:visible').evaluateAll(rows => rows.map(a => a.pathname.split('/').pop()))
+        assert.deepEqual(shown.sort(), whisky.filter(row => row.pricePaise < 100000).map(row => row.id).sort())
+        await page.setViewportSize({ width: 320, height: 680 })
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.screenshot({ path: path.join(output, 'comparison.png') })
+      }
       await page.mouse.wheel(0, 500)
       await page.waitForFunction(() => scrollY > 0)
       await context.close()
@@ -97,12 +113,14 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
     await leave.page.waitForURL(origin + '/')
     assert.equal(await leave.page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'visible', 'the home page scrolls')
     await leave.context.close()
-    const plain = await open(pages[0][1], { javaScriptEnabled: false })
-    await plain.wall.getByRole('checkbox').check()
-    await plain.wall.getByRole('button', { name: 'Continue' }).click()
-    await plain.wall.waitFor({ state: 'detached' })
-    assert.equal(await plain.page.locator('h1').textContent(), pages[0][2])
-    await plain.context.close()
+    for (const [, address, name] of [pages[0], pages[3]]) {
+      const plain = await open(address, { javaScriptEnabled: false })
+      await plain.wall.getByRole('checkbox').check()
+      await plain.wall.getByRole('button', { name: 'Continue' }).click()
+      await plain.wall.waitFor({ state: 'detached' })
+      assert.equal(await plain.page.locator('h1').textContent(), name)
+      await plain.context.close()
+    }
     assert.deepEqual(errors, [])
     console.log('age-wall-browser-check: PASS. Screenshots: ' + output)
   } finally { await browser?.close(); server.kill() }

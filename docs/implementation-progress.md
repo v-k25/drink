@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production recipe collections — bd16ace
+
+Vercel deployed main. The live 239-page SEO crawl, 38 recipe card checks, responsive layouts and age checks with and without JavaScript passed. Google accepted the sitemap and reported 239 discovered pages. Cocktails entered the priority queue. Google declined the separate mocktails request due to its daily quota. Reinspect before retrying after reset. IndexNow accepted 83 updated URLs (HTTP 200). Neither collection was indexed at inspection.
+
 ### Recipe collections — local verification
 
 Added /recipes/cocktails and /recipes/mocktails for recipes with at most three listed ingredients. Linked from home, directory and recipe details. The fixture production build, standalone TypeScript, 239-page SEO check and browser age checks with and without JavaScript passed. Verified 33 cocktail and five mocktail cards, detail backlinks, round trips and widths from 320 to 1440 px. Existing pnpm drift warnings remain. No deployment.

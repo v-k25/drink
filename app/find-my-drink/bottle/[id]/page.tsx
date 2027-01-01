@@ -1,3 +1,4 @@
+import { guides, guidePath } from '../../../jaipur/guides'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -52,10 +53,11 @@ export default async function BottlePage({ params }: Props) {
     <ul className={styles.bottleGrid}>{list.map(item => <BottleCard key={item.id} bottle={item}
       note={saving && item.sizeMl === bottle.sizeMl ? `${money(bottle.pricePaise - item.pricePaise)} less` : undefined} />)}</ul>
   </section>
+  const guide = guides.find(item => item === bottle.kind)
   const page = <Shell current="bottles">
     <div className={`${styles.detailBody} ${styles.bottlePage}`}>
       <Link href={`/find-my-drink?mode=bottles&kind=${bottle.kind}`} className={styles.backLink}><ArrowLeftIcon size={18} />{kind} bottles</Link>
-      {bottle.kind === 'whisky' && <p><Link className={styles.backLink} href="/jaipur/whisky-prices" prefetch={false}>Compare whisky prices in Jaipur →</Link></p>}
+      {guide && <p><Link className={styles.backLink} href={guidePath(guide)} prefetch={false}>Compare {guide} prices in Jaipur →</Link></p>}
       <div className={styles.bottleHero}>
         <BottlePicture bottle={bottle} className={styles.bottleLarge} />
         <div>

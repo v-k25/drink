@@ -1,3 +1,4 @@
+import { guides, guidePath } from '../../jaipur/guides'
 import type { Metadata } from 'next'
 import { eligibilityAccepted } from '../../../server/age-gate'
 import { readCatalogue } from '../../../server/catalogue'
@@ -29,7 +30,10 @@ export default async function Directory() {
   ].filter(group => group.links.length)
 
   const page = <InfoPage title="Drink directory">
-    <p>Pick a recipe for ingredients and steps, or a bottle for its estimated price in Jaipur. <a href="/jaipur/whisky-prices">Compare whisky prices by size</a>.</p>
+    <p>Pick a recipe for ingredients and steps, or a bottle for its estimated price in Jaipur.</p>
+    <nav aria-label="Jaipur price comparisons" className={styles.jump}>
+      {guides.map(kind => <a key={kind} href={guidePath(kind)}>Compare {kind} prices</a>)}
+    </nav>
     {(!products || recipes.state !== 'ok') && <p>Part of the directory couldn’t load. <a href="/find-my-drink/directory">Try again</a></p>}
     <nav aria-label="Jump to a category" className={styles.jump}>
       {groups.map(({ title }) => <a key={title} href={'#' + title.replaceAll(' ', '-')}>{title}</a>)}

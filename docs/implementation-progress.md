@@ -1,5 +1,11 @@
 # Implementation progress
 
+### Jaipur beer, vodka and rum comparisons — local review
+
+Shared the whisky template across four allowlisted guide URLs. Linked the guides from home, directory, corresponding bottle pages and sitemap. Beer uses a strict ₹200 cutoff because all 21 beer entries cost less than ₹1,000. Vodka, rum and whisky use ₹1,000.
+
+Fixture pnpm build passed with existing pnpm warnings. Standalone TypeScript, whitespace, SEO (232 pages including guide metadata and links, invalid route 404), age-wall browser checks with and without JavaScript, sorted prices and exact filter membership passed. Local production checks verified sizes and amounts against all 106 fixture rows and layout at 320/390/768/1440 on guides, home and directory. Public directory IDs matched fixtures. No external price verification or deployment.
+
 ### Week 1 production release — 13f54d0
 
 Vercel deployed main successfully. All 229 live sitemap URLs passed the crawl with distinct titles and descriptions and no unreachable pages. All 52 whisky estimates matched their detail pages. The live filter showed 17 bottles below ₹1,000 and restored 52. Chromium smoke passed at 360 and 1440 px. Google reported 229 discovered and queued the new guide for priority crawling. IndexNow returned 200 for 56 affected URLs. Indexing and rankings remain unconfirmed.

@@ -1,3 +1,4 @@
+import { guides, guidePath } from './jaipur/guides'
 import Link from 'next/link'
 import EarlyAccessForm from './early-access/form'
 import { picks } from './find-my-drink/picks'
@@ -34,7 +35,7 @@ export default function Home() {
           <small>Find a drink</small><strong>What’s your<br />drink?</strong><b>Take the quiz　→</b>
         </Link>
       </section>
-      <p className={styles.guide}>Planning a party in Jaipur? Compare <Link href="/jaipur/whisky-prices" prefetch={false}>whisky prices</Link>, browse the <Link href="/find-my-drink/directory" prefetch={false}>drink directory</Link> or <Link href="/party-planner">calculate your drinks budget</Link>.</p>
+      <p className={styles.guide}>Compare Jaipur prices for {guides.map((kind, i) => <span key={kind}>{i === 0 ? "" : i === guides.length - 1 ? " and " : ", "}<Link href={guidePath(kind)} prefetch={false}>{kind}</Link></span>)}. Browse the <Link href="/find-my-drink/directory" prefetch={false}>drink directory</Link> or <Link href="/party-planner">calculate your drinks budget</Link>.</p>
       <Link className={styles.venues} href="/venues"><span>Run a venue in Jaipur?</span><b>Partner with us →</b></Link>
       <section aria-labelledby="picks">
         <div className={styles.heading}><h2 id="picks">Cocktail picks</h2><Link href={browse + '&drink=cocktail'}>See all →</Link></div>

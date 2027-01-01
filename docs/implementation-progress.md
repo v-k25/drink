@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production comparison release — c17ace8
+
+Vercel deployed main. The live 237-page SEO crawl passed. Chromium checked all nine guides against catalogue fixture prices and sizes, the six results below ₹150, navigation and overflow at four widths. Google Search Console reported 237 discovered pages and queued both new guides for priority crawling. IndexNow accepted 12 URLs (HTTP 200). Search indexing and shop prices remain unconfirmed.
+
 ### Jaipur tequila and ready-to-drink guides — local verification
 
 Added two guides, category buttons and chevrons on list links. The only agave listing is Pistola, so the guide includes agave spirits and omits the single-item filter. Six of seven ready-to-drink options fall below ₹150. Fixture production build, TypeScript, age-wall and filter tests, and 237-page SEO crawl passed. Chromium matched all 141 prices and sizes across nine guides and checked overflow at 320, 390, 768 and 1440 px plus keyboard navigation on the homepage and directory. Pending deployment.

@@ -28,7 +28,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`))
 
     const listed = [...(await (await fetch(origin + '/sitemap.xml')).text()).matchAll(/<loc>([^<]+)</g)].map(match => match[1])
-    const guides = ['whisky', 'beer', 'vodka', 'rum']
+    const guides = ['whisky', 'beer', 'vodka', 'rum', 'gin', 'wine', 'brandy']
     const wanted = ['', '/find-my-drink', '/party-planner', ...guides.map(kind => '/jaipur/' + kind + '-prices'), '/find-my-drink/directory', '/venues', '/about', '/privacy', '/terms', ...recipes.map(row => '/find-my-drink/' + row.id), ...bottles.map(row => '/find-my-drink/bottle/' + row.id)]
     assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
 

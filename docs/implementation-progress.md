@@ -1,5 +1,11 @@
 # Implementation progress
 
+### Gin, wine and brandy comparisons — local review
+
+Added three categories to the shared guide list. Gin uses under ₹2,500 (7 of 13, versus one under ₹1,000). Wine and brandy use under ₹1,000 (4 of 9 and 3 of 5). All 27 IDs matched the public directory.
+
+Passed fixture pnpm build with existing dependency warnings, standalone TypeScript, SEO checks for 235 pages, age-wall browser checks with and without JavaScript, sorting and filter membership. Local production smoke verified prices and sizes against fixtures across seven guides and checked layouts at 320/390/768/1440 including home and directory. Reviewed three mobile screenshots. No deployment or independent retail price check.
+
 ### Production comparison release — 573042f
 
 Vercel deployed main. All 232 sitemap pages passed status, metadata and reachability checks. All 106 comparison entries matched bottle page estimates and sizes. Live budget filters returned 17 beer, 7 vodka, 9 rum and 17 whisky entries. Chromium smoke passed at 320, 390 and 1440 px. Google reported 232 discovered and confirmed priority crawl requests for beer, vodka and rum. IndexNow returned HTTP 200 for 112 URLs. Indexing and retailer prices remain unverified.

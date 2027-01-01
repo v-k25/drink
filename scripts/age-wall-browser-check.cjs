@@ -23,7 +23,7 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
     }
     const pages = [['bottle', '/find-my-drink/bottle/JPR_001', 'Royal Ranthambore Heritage Collection Reserve'], ['recipe', '/find-my-drink/dn-negroni', 'Negroni']]
     pages.push(['directory', '/find-my-drink/directory', 'Drink directory'])
-    for (const category of ['Whisky', 'Beer', 'Vodka', 'Rum']) {
+    for (const category of ['Whisky', 'Beer', 'Vodka', 'Rum', 'Gin', 'Wine', 'Brandy']) {
       const kind = category.toLowerCase()
       pages.push([kind, '/jaipur/' + kind + '-prices', category + ' prices in Jaipur'])
     }
@@ -75,7 +75,8 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
         }
         await page.getByRole('checkbox', { name: /under/ }).check()
         const shown = await page.locator('main li a:visible').evaluateAll(rows => rows.map(a => a.pathname.split('/').pop()))
-        assert.deepEqual(shown.sort(), expected.filter(row => row.pricePaise < (kind === 'beer' ? 20000 : 100000)).map(row => row.id).sort())
+        const limit = { beer: 200, gin: 2500 }[kind] ?? 1000
+        assert.deepEqual(shown.sort(), expected.filter(row => row.pricePaise < limit * 100).map(row => row.id).sort())
         await page.setViewportSize({ width: 320, height: 680 })
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         await page.screenshot({ path: path.join(output, kind + '-comparison.png') })

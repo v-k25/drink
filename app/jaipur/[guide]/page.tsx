@@ -15,7 +15,7 @@ type Props = { params: Promise<{ guide: string }> }
 async function readGuide({ params }: Props) {
   const kind = guideFor('/jaipur/' + (await params).guide)
   if (!kind) notFound()
-  const limit = kind === 'beer' ? 20000 : 100000
+  const limit = kind === 'beer' ? 20_000 : kind === 'gin' ? 250_000 : 100_000
   return { kind, title: kindLabel(kind), limit, budget: formatMoney(limit).replace('.00', '') }
 }
 

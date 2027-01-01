@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Week 1 production release — 13f54d0
+
+Vercel deployed main successfully. All 229 live sitemap URLs passed the crawl with distinct titles and descriptions and no unreachable pages. All 52 whisky estimates matched their detail pages. The live filter showed 17 bottles below ₹1,000 and restored 52. Chromium smoke passed at 360 and 1440 px. Google reported 229 discovered and queued the new guide for priority crawling. IndexNow returned 200 for 56 affected URLs. Indexing and rankings remain unconfirmed.
+
 ### Week 1 search changes and Jaipur whisky comparison — local review
 
 Added homepage links, planner title and worked example, directory and whisky detail links, and /jaipur/whisky-prices in the sitemap. Reused the catalogue and age wall with one exact return path. The guide groups estimated pack prices by size, sorted lowest first, and filters strictly below ₹1,000. The live directory and fixture each list 52 whiskies. The fixture has 17 under ₹1,000. Live prices were not independently verified.

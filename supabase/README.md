@@ -2,8 +2,14 @@
 
 The database behind Socifer, on the existing EkQuarter Supabase project. How it is used and why: `docs/architecture.md`.
 
-`migrations/` is exactly what is live: the file names match the live migration history, and running them in order on an
-empty project rebuilds the `public` schema (both checked 2026-12-25). Never edit a file that is live; add a later one.
+The migration history was reconciled with production on 2026-12-25. Never edit an applied migration. Add a later one.
+
+### Pending release of private form inserts
+
+1. Check other EkQuarter clients for direct form writes or service-role reads, edits or deletes on these two tables. Those permissions will be removed. Confirm the existing server secret and service-role insert grants for both tables before switching writers.
+2. Deploy the server writers first. Verify both form paths with approved test data. The secret-key origin guard must remain enabled. Confirm the application is using the new writers before closing anonymous access.
+3. Apply only `20270102000001_private_form_inserts.sql` in a single transaction through the migration runner. Verify effective grants and RLS, then check both forms and case-insensitive duplicate handling. Run `tests/private_form_inserts.sql` only on a disposable migrated database with the three Supabase roles.
+4. For rollback retain the server writers and fix permissions forward. An older anonymous writer will fail after the cutover. Restoring anonymous access would reopen direct submissions and needs separate review.
 
 | File | What |
 |---|---|
@@ -22,6 +28,7 @@ empty project rebuilds the `public` schema (both checked 2026-12-25). Never edit
 | `20261226000003_venue_enquiries` | `venue_enquiries`, insert only |
 | `20261228000001_catalogue_taste` | Taste in the `catalogue` view |
 | `20261229000001_reviews` | `reviews`, approved before they show |
+| `20270102000001_private_form_inserts` | Server-only venue and waitlist inserts (pending) |
 
 The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the 50
 older recipe rows, and 12 column comments on `drinks`.

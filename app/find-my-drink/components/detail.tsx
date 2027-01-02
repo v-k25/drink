@@ -94,7 +94,7 @@ export default function Detail({ recipe, related, bottles, reviews, returnTo }: 
           {drinks !== null && <p>A standard drink is 10 g of alcohol, about 30 ml of spirit. The count is an estimate from typical strengths.</p>}
           <p>Allergens and caffeine may not be listed.</p>
         </details>
-        <a className={styles.backLink} href={`/recipes/${recipe.alcoholType}s`}>Easy {recipe.alcoholType}s with 3 ingredients or fewer →</a>
+        <a className={styles.collectionLink} href={`/recipes/${recipe.alcoholType}s`}>Easy {recipe.alcoholType}s with 3 ingredients or fewer →</a>
         {related !== null && related.length > 0 && <section className={styles.related} aria-labelledby="related-title">
           <h2 id="related-title">More like this</h2>
           <div className={styles.relatedGrid}>{related.map(row => <RecipeCard key={row.id} row={row} returnTo={returnTo ? resultsHref : undefined} preserveAnchor />)}</div>

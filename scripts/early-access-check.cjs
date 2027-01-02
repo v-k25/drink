@@ -1,6 +1,6 @@
 // Run: node scripts/early-access-check.cjs. No network or real credentials.
 const assert = require('node:assert/strict')
-Object.assign(process.env, { SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'test-only' })
+Object.assign(process.env, { SUPABASE_URL: 'https://ojptrukzildmkilwponx.supabase.co', SUPABASE_ANON_KEY: 'public-test', SUPABASE_SECRET_KEY: 'sb_secret_fixture' })
 const { submitEarlyAccess: submit } = require('./fixtures/load-ts.cjs')()('app/early-access/actions.ts')
 
 let calls = []
@@ -34,10 +34,12 @@ async function check() {
   assert.equal((await submit({}, form())).status, 'success')
   assert.equal(calls.length, 1)
   const { url, options } = calls[0]
-  assert.equal(url, 'https://example.invalid/rest/v1/waitlist_subscribers')
+  assert.equal(options.headers.Authorization, undefined)
+  assert.equal(options.redirect, 'error')
+  assert.equal(url, 'https://ojptrukzildmkilwponx.supabase.co/rest/v1/waitlist_subscribers')
   assert.equal(options.method, 'POST')
   assert.equal(options.headers.Prefer, 'return=minimal')
-  assert.equal(options.headers.apikey, 'test-only')
+  assert.equal(options.headers.apikey, 'sb_secret_fixture')
   assert.equal(options.cache, 'no-store')
   assert.deepEqual(JSON.parse(options.body), { email: 'person@example.com', source: 'early-access', cta_source: 'homepage', interests: ['jaipur'], preference: 'both', consent_version: 'early-access-v1' })
   for (const [status, expected] of [[409, 'duplicate'], [500, 'error']]) {
@@ -51,6 +53,10 @@ async function check() {
   noConsent.delete('consent')
   calls = []
   assert.equal((await submit({}, noConsent)).status, 'invalid')
+  const before = calls.length
+  delete process.env.SUPABASE_SECRET_KEY
+  assert.equal((await submit({}, form())).status, 'error')
+  assert.equal(calls.length, before, 'no fallback to anonymous inserts')
   delete process.env.SUPABASE_URL
   assert.equal((await submit({}, form())).status, 'error')
   assert.equal(calls.length, 0)

@@ -8,7 +8,7 @@ How Socifer's server code and database fit together, and why. Updated 2026-12-25
 app/            pages, components, server actions   what a visitor sees and sends
   */model.ts, list.ts, listing.ts, bottle.ts, …    rules: plain functions, no I/O, each with a check script
 server/         the only code that talks to Supabase or reads its keys
-supabase/       migrations: the database, exactly as it is live
+supabase/       migrations and database tests. Check README.md for pending releases.
 ```
 
 | File | Does |
@@ -44,8 +44,8 @@ reviews: one person (auth.users) on one pack (product_packs) or one recipe (drin
 | `companies`, `brands`, `drink_categories`, `flavours`, `products`, `product_packs` | The drinks catalogue: 136 drinks in 141 packs | Nothing | Read |
 | `catalogue` (view) | The six fields the app needs | Nothing | Read |
 | `drinks` | 79 cocktail and mocktail recipes (sources and rules: `docs/recipe-sources.md`) | Read published ones | Read published ones |
-| `waitlist_subscribers` | Early access emails | Add one, with consent | Add one, with consent |
-| `venue_enquiries` | Venues' partnership enquiries, with a name and phone number | Add one, with consent | – |
+| `waitlist_subscribers` | Early access emails | Nothing | Insert form fields with consent |
+| `venue_enquiries` | Venues' partnership enquiries, with a name and phone number | Nothing | Insert form fields with consent |
 | `reviews` | Stars, a comment and a name for a bottle or recipe; one per person per drink | Read approved ones, without the writer. Signed in: add, change and delete their own | – |
 | `profiles` | One row per login | Signed in: their own row | – |
 
@@ -63,7 +63,7 @@ reviews: one person (auth.users) on one pack (product_packs) or one recipe (drin
 
 **A view, not a copy.** `catalogue` joins the tables on each read. That takes 0.4 ms, so a stored copy would only add something to keep in step.
 
-**Two keys.** The anon key goes through Row Level Security. The secret key skips it, so it is used only for the catalogue and the existing-account check, is sent only to our own project, and can read but not change the catalogue.
+**Two keys.** The anon key goes through Row Level Security. The server sends the secret key only to our own project for catalogue reads, account checks and the two form inserts. It bypasses RLS. Migration 20270102000001 limits service_role on both form tables to inserting named columns. The waitlist insert trigger checks the source, interests and consent version. Both actions validate consent and enforce rate limits before writing.
 
 **Reviews wait for approval.** A new or changed review is `pending`; someone sets it to `approved` or `rejected` in Supabase Studio (Table Editor, `reviews`). The database enforces it: a visitor has no right to set the status or the writer, and a trigger sends an edited review back to `pending`. A review belongs to one pack; the app shows it on every size of that bottle (same brand and name). Reads are saved for five minutes, so an approved review can take that long to show.
 

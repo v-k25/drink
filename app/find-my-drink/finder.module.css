@@ -178,8 +178,9 @@
 
 /* Recipe page. */
 .detailBody { --detail-pad: 16px; max-width: 1272px; margin: 0 auto; padding: var(--space-2) var(--detail-pad) var(--space-7); }
-.detailPage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "back" "hero" "title" "make" "pairing" "reviews" "source" "related" "foot"; column-gap: var(--space-8); align-items: start; }
-.detailPage .backLink { grid-area: back; }
+.detailPage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "back" "hero" "title" "make" "pairing" "reviews" "source" "collection" "related" "foot"; column-gap: var(--space-8); align-items: start; }
+.detailPage > .backLink { grid-area: back; }
+.collectionLink { display: inline-flex; align-items: center; min-height: var(--target-min); font-weight: 700; grid-area: collection; justify-self: start; margin-top: var(--space-3); }
 .heroImage { grid-area: hero; display: block; width: 100%; height: auto; aspect-ratio: 1.25; border-radius: var(--radius-lg); object-fit: cover; background: var(--surface-raised); }
 .titleBlock { grid-area: title; display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; min-width: 0; }
 .typeLine { margin: 0; color: var(--detail); font-size: 0.75rem; line-height: 1rem; font-weight: 700; }
@@ -230,7 +231,7 @@
 @media (min-width: 768px) { .relatedGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); } }
 @media (min-width: 1024px) {
   .moreText { display: none; }
-  .detailPage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "back back" "hero title" "make make" "pairing pairing" "reviews reviews" "source source" "related related" "foot foot"; }
+  .detailPage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-areas: "back back" "hero title" "make make" "pairing pairing" "reviews reviews" "source source" "collection collection" "related related" "foot foot"; }
   .heroImage { aspect-ratio: 4 / 5; max-height: 640px; }
   .titleBlock { align-self: center; margin: 0; }
   .making { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-8); }

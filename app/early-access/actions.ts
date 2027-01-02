@@ -1,5 +1,6 @@
 'use server'
 
+import { allowRequest } from '../../server/rate-limit'
 import { addSubscriber } from '../../server/waitlist'
 
 const ALLOWED_INTERESTS = ['find-my-sip', 'party-planner', 'zero-percent', 'jaipur'] as const
@@ -10,7 +11,7 @@ const MAX_EMAIL_LENGTH = 254
 const CTA_SOURCE_PATTERN = /^[a-z0-9-]{1,40}$/
 
 export type EarlyAccessState = {
-  status: 'idle' | 'invalid' | 'error' | 'duplicate' | 'success'
+  status: 'idle' | 'limited' | 'invalid' | 'error' | 'duplicate' | 'success'
   fieldErrors?: { email?: string; interests?: string; consent?: string }
   values?: { email?: string; interests?: string[]; preference?: string }
 }
@@ -56,6 +57,7 @@ export async function submitEarlyAccess(
     }
   }
 
+  if (!(await allowRequest('waitlist'))) return { status: 'limited', values: { email, interests, preference: preference ?? undefined } }
   const result = await addSubscriber({ email, source: 'early-access', cta_source: ctaSource, interests, preference, consent_version: 'early-access-v1' })
   return { status: result === 'added' ? 'success' : result === 'duplicate' ? 'duplicate' : 'error' }
 }

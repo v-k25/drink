@@ -1,5 +1,6 @@
 'use server'
 
+import { allowRequest } from '../../server/rate-limit'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { AUTH_MESSAGES, CODE_PATTERN, CONSENT_VERSION, afterSignIn, authErrorFrom, checkAddress, isSociferAccount, maskAddress, type AuthError, type Method, type Mode } from './rules'
@@ -17,7 +18,7 @@ export type AuthState = {
   message?: string
 }
 
-// Wrong codes allowed per code sent from this browser, on top of Supabase's own limits (the server's calls share one IP).
+// Wrong codes allowed per browser until success or cookie expiry, on top of Supabase's own limits (the server's calls share one IP).
 const TRIES = 'sf_code_tries'
 const MAX_TRIES = 5
 
@@ -43,6 +44,7 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
   if (intent === 'change') return { ...base, address: previous.address }
 
   if (intent === 'verify') {
+    if (mode === 'sign-up' && !formData.get('consent')) return fail(base, 'consent_required', 'consent')
     const codeState: AuthState = { ...previous, step: 'code', method, error: undefined, field: undefined, message: undefined }
     const checked = checkAddress(method, String(formData.get('address') ?? ''))
     if (!checked.ok) return fail(base, checked.error, 'address')
@@ -50,13 +52,14 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
     if (!CODE_PATTERN.test(token)) return fail(codeState, 'invalid_code', 'code')
     const jar = await cookies()
     const tries = Number(jar.get(TRIES)?.value ?? 0)
-    if (tries >= MAX_TRIES) return fail(codeState, 'too_many', 'code')
+    if (tries >= MAX_TRIES || !(await allowRequest('verify', checked.address))) return fail(codeState, 'too_many', 'code')
     let tokens: Tokens
     try {
       const response = await verifyCode(contactFor(method, checked.address), token)
       if (!response.ok) {
         jar.set(TRIES, String(tries + 1), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 15 })
-        return fail(codeState, await supabaseError(response), 'code')
+        const error = await supabaseError(response)
+        return fail(codeState, error === 'no_account' ? 'code_expired' : error, 'code')
       }
       tokens = await response.json() as Tokens
     } catch {
@@ -87,22 +90,24 @@ export async function authStep(previous: AuthState, formData: FormData): Promise
   const company = formData.get('company')
   if (typeof company === 'string' && company.trim() !== '') return sent
 
+  if (!(await allowRequest('send', checked.address))) return sent
   try {
     // Supabase's "create" also signs existing accounts in without saying so, so Create account checks first and sends nothing to an existing account.
     if (mode === 'sign-up' && intent !== 'resend') {
       const exists = await accountExists(checked.address)
       if (exists === null) return fail(retry, 'unavailable')
-      if (exists) return fail(retry, 'account_exists', 'address')
+      if (exists) return sent
     }
-    const response = await sendCode(contactFor(method, checked.address), mode === 'sign-up' ? consentRecord() : null)
+    const response = await sendCode(contactFor(method, checked.address), mode === 'sign-up' && intent !== 'resend' ? consentRecord() : null)
     if (!response.ok) {
       const error = await supabaseError(response)
-      return intent === 'resend' ? fail({ ...previous, step: 'code' }, error) : fail(retry, error, error === 'no_account' ? 'address' : undefined)
+      // Delivery and per-address throttling must not reveal membership.
+      if (error === 'no_account' || error === 'too_many') return sent
+      return intent === 'resend' ? fail({ ...previous, step: 'code' }, error) : fail(retry, error)
     }
   } catch {
     return fail(intent === 'resend' ? { ...previous, step: 'code' } : retry, 'unavailable')
   }
-  ;(await cookies()).delete(TRIES)
   return sent
 }
 

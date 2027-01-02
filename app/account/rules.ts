@@ -8,7 +8,7 @@ export type Method = 'email' | 'phone'
 export type Mode = 'sign-in' | 'sign-up'
 
 export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-export const CODE_PATTERN = /^\d{6}$/
+export const CODE_PATTERN = /^\d{6}(?:\d{2})?$/
 export const RESEND_SECONDS = 60
 export const CONSENT_VERSION = 'account-v1'
 
@@ -39,18 +39,17 @@ export function maskAddress(method: Method, address: string): string {
 }
 
 export type AuthError =
-  | 'invalid_email' | 'invalid_phone' | 'invalid_code' | 'consent_required' | 'no_account' | 'account_exists'
+  | 'invalid_email' | 'invalid_phone' | 'invalid_code' | 'consent_required' | 'no_account'
   | 'code_expired' | 'too_many' | 'phone_off' | 'unavailable'
 
 export const AUTH_MESSAGES: Record<AuthError, string> = {
   invalid_email: 'Enter a valid email address.',
   invalid_phone: 'Enter a 10-digit Indian mobile number.',
-  invalid_code: 'Enter the 6-digit code.',
+  invalid_code: 'Enter the 6 or 8 digits from your email.',
   consent_required: 'Tick the box to create an account.',
-  no_account: 'There’s no account with this email.',
-  account_exists: 'You already have an account with this email.',
+  no_account: 'We couldn’t sign you in. Try creating an account.',
   code_expired: 'That code didn’t work. Check it, or send a new one.',
-  too_many: 'Too many tries. Wait a minute and try again.',
+  too_many: 'Too many tries. Wait 15 minutes, then request a new code.',
   phone_off: 'Phone sign-in isn’t on yet. Use your email.',
   unavailable: 'That didn’t go through. Try again.',
 }

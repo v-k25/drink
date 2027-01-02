@@ -2,7 +2,7 @@ import 'server-only'
 
 import { supabase, supabaseReady } from './supabase'
 
-// Venue partnership enquiries. Insert only, like server/waitlist.ts: the anon key can add a row and never read one.
+// Only the trusted server can submit these columns. Never request the inserted row.
 
 export type VenueEnquiry = {
   venue_name: string
@@ -14,12 +14,12 @@ export type VenueEnquiry = {
 }
 
 export async function addVenueEnquiry(enquiry: VenueEnquiry): Promise<boolean> {
-  if (!supabaseReady('public')) {
-    console.error('venues: missing SUPABASE_URL or SUPABASE_ANON_KEY')
+  if (!supabaseReady('secret')) {
+    console.error('venues: missing SUPABASE_URL or SUPABASE_SECRET_KEY')
     return false
   }
   try {
-    const response = await supabase('public', '/rest/v1/venue_enquiries', {
+    const response = await supabase('secret', '/rest/v1/venue_enquiries', {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(enquiry),
@@ -29,8 +29,8 @@ export async function addVenueEnquiry(enquiry: VenueEnquiry): Promise<boolean> {
     // The code only: Postgres puts the rejected row, name and phone included, in the message.
     const { code } = await response.json().catch(() => ({})) as { code?: string }
     console.error(`venues: insert refused: HTTP ${response.status} ${code ?? ''}`)
-  } catch (error) {
-    console.error(`venues: insert failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+  } catch {
+    console.error('venues: insert failed')
   }
   return false
 }

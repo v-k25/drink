@@ -120,6 +120,27 @@ const PORT = 3153, origin = 'http://127.0.0.1:' + PORT, root = path.resolve(__di
       await box.waitFor({ state: 'detached' })
       await context.close()
     }))
+    // Both links used to share the same grid cell even when the page had no overflow.
+    const recipes = require('./fixtures/guided-discovery/recipes.json')
+    const { page, context, wall } = await open(pages[1][1])
+    await wall.getByRole('checkbox').check()
+    await wall.getByRole('button', { name: 'Continue' }).click()
+    await wall.waitFor({ state: 'detached' })
+    for (const recipe of recipes) {
+      await page.goto(origin + '/find-my-drink/' + recipe.id, { waitUntil: 'domcontentloaded' })
+      const back = page.getByRole('link', { name: /Back to results/ })
+      const collection = page.locator('article > a[href="/recipes/' + recipe.alcoholType + 's"]')
+      await back.waitFor()
+      await collection.waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 844 })
+        const a = await back.boundingBox(), b = await collection.boundingBox()
+        assert.ok(a && b && a.y + a.height <= b.y && b.x >= 0 && b.x + b.width <= width + 1, recipe.id + ' at ' + width)
+      }
+    }
+    console.log(recipes.length + ' recipes passed at four widths')
+    await context.close()
     // No thanks goes home. Without JavaScript the check works too.
     const leave = await open(pages[1][1])
     await leave.wall.getByRole('link', { name: 'No thanks, take me home' }).click()

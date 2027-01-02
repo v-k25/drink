@@ -7,7 +7,7 @@ import { authStep, type AuthState } from './actions'
 import { AUTH_MESSAGES, CODE_PATTERN, PHONE_CODES_ENABLED, RESEND_SECONDS, checkAddress, type AuthError, type Method, type Mode } from './rules'
 import styles from './account.module.css'
 
-// Sign in and sign up share one form: address (email, or phone once PHONE_CODES_ENABLED) → 6-digit code → `next`. `keep` carries it to the other form.
+// Sign in and sign up share one form: address (email, or phone once PHONE_CODES_ENABLED) → One-time code → `next`. `keep` carries it to the other form.
 // The client runs the same checks as the server action for instant errors; the server still checks everything.
 export default function AuthForm({ mode, next, keep }: { mode: Mode; next: string; keep: string }) {
   const [method, setMethod] = useState<Method>(PHONE_CODES_ENABLED ? 'phone' : 'email')
@@ -46,7 +46,7 @@ export default function AuthForm({ mode, next, keep }: { mode: Mode; next: strin
   const errorFor = (field: AuthState['field']) => error && error.field === field ? error : null
   const fieldError = (field: AuthState['field'], id: string) => {
     const found = errorFor(field)
-    return found && <p id={id} className="err"><AlertIcon size={18} /><span>{AUTH_MESSAGES[found.error]}{found.error === 'no_account' && <> <Link href={'/sign-up' + keep}>Create an account</Link></>}{found.error === 'account_exists' && <> <Link href={'/sign-in' + keep}>Sign in</Link></>}</span></p>
+    return found && <p id={id} className="err"><AlertIcon size={18} /><span>{AUTH_MESSAGES[found.error]}{found.error === 'no_account' && <> <Link href={'/sign-up' + keep}>Create an account</Link></>}</span></p>
   }
   const general = error && !error.field ? error : null
 
@@ -57,10 +57,11 @@ export default function AuthForm({ mode, next, keep }: { mode: Mode; next: strin
       <input type="hidden" name="next" value={next} />
       <div role="status" aria-live="polite" aria-atomic="true" className={styles.status}>
         {general && <p className={styles.alert}><AlertIcon size={18} />{AUTH_MESSAGES[general.error]}</p>}
-        {onCode && !general && <p className={styles.sent}>Code sent to <b>{state.masked}</b>.</p>}
+        {onCode && !general && <p className={styles.sent}>If eligible, you’ll receive a code at <b>{state.masked}</b>.</p>}
       </div>
 
       {onCode ? <>
+        {mode === 'sign-up' && <input type="hidden" name="consent" value="on" />}
         <input type="hidden" name="address" value={state.address ?? ''} />
         <CodeField key={state.sentAt} error={fieldError('code', 'code-error')} invalid={Boolean(errorFor('code'))} />
         <button className="sf-btn sf-btn--primary sf-btn--block" type="submit" name="intent" value="verify" disabled={pending} aria-busy={pending}>
@@ -110,8 +111,8 @@ function CodeField({ error, invalid }: { error: ReactNode; invalid: boolean }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => { ref.current?.focus() }, [])
   return <div className={`sf-field${invalid ? ' sf-field--error' : ''}`}>
-    <label htmlFor="code">6-digit code</label>
-    <input ref={ref} id="code" name="code" className={`sf-input ${styles.code}`} inputMode="numeric" autoComplete="one-time-code" maxLength={7}
+    <label htmlFor="code">One-time code</label>
+    <input ref={ref} id="code" name="code" className={`sf-input ${styles.code}`} inputMode="numeric" autoComplete="one-time-code" maxLength={9}
       aria-invalid={invalid} aria-describedby={error ? 'code-error code-hint' : 'code-hint'} />
     <p id="code-hint" className="hint">It can take a minute to arrive. Check spam too.</p>
     {error}

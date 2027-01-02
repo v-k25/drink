@@ -17,7 +17,7 @@ export default async function AuthPage({ mode, searchParams }: { mode: Mode; sea
     <main id="main" tabIndex={-1} className={styles.stage}>
       <div className={styles.panel}>
         <h1 className={styles.title}>{signUp ? 'Create an account' : 'Sign in'}</h1>
-        <p className={styles.copy}>We’ll send you a 6-digit code. No password.</p>
+        <p className={styles.copy}>We’ll send you a one-time code. No password.</p>
         <AuthForm mode={mode} next={next} keep={keep} />
         <p className={styles.switch}>
           {signUp ? <>Have an account? <Link href={'/sign-in' + keep}>Sign in</Link></> : <>New here? <Link href={'/sign-up' + keep}>Create an account</Link></>}

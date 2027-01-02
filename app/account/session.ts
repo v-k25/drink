@@ -52,15 +52,20 @@ export const currentAccount = cache(async (): Promise<Account | 'refresh' | null
 })
 
 // Server actions and route handlers only.
-export async function refreshSession(): Promise<boolean> {
+export async function refreshSession(): Promise<'ok' | 'invalid' | 'retry'> {
   const refresh = (await cookies()).get(REFRESH)?.value
-  if (!refresh) return false
+  if (!refresh) return 'invalid'
   try {
     const response = await refreshTokens(refresh)
-    if (!response.ok) return false
-    return setSession(await response.json() as Tokens)
+    if (!response.ok) {
+      if (![400, 401, 403].includes(response.status)) return 'retry'
+      const body = await response.json()
+      const code = body.error_code ?? body.code
+      return ['refresh_token_not_found', 'refresh_token_already_used', 'session_not_found', 'session_expired', 'user_not_found', 'user_banned'].includes(code) ? 'invalid' : 'retry'
+    }
+    return await setSession(await response.json() as Tokens) ? 'ok' : 'retry'
   } catch {
-    return false
+    return 'retry'
   }
 }
 
@@ -68,7 +73,9 @@ export async function refreshSession(): Promise<boolean> {
 export async function actionToken(): Promise<string | null> {
   const account = await currentAccount(), jar = await cookies()
   if (account === 'refresh') {
-    if (!(await refreshSession())) { await clearSession(); return null }
+    const result = await refreshSession()
+    if (result === 'retry') throw new Error('the account refresh failed')
+    if (result === 'invalid') { await clearSession(); return null }
   } else if (!account) {
     if (jar.get(REFRESH)?.value) throw new Error('the account check failed')
     return null

@@ -15,7 +15,8 @@ const cookies = async () => ({
 const redirect = to => { throw Object.assign(new Error('redirect'), { to }) }
 const load = require('./fixtures/load-ts.cjs')({ 'next/headers': { cookies }, 'next/navigation': { redirect } })
 const { authStep, signOut } = load('app/account/actions.ts')
-const { currentAccount, refreshSession } = load('app/account/session.ts')
+const { GET } = load('app/account/refresh/route.ts')
+const { currentAccount, actionToken, refreshSession } = load('app/account/session.ts')
 
 let calls = [], replies = {}
 global.fetch = async (url, init = {}) => {
@@ -64,19 +65,31 @@ const tokens = consent => ({ access_token: 'A1', refresh_token: 'R1', user: { id
   assert.equal(calls[0].headers.Authorization, undefined)
   assert.equal(calls[1].body.create_user, true)
   assert.equal(calls[1].body.data.consent, 'account-v1')
-  for (const [reply, error] of [[[200, true], 'account_exists'], [[500], 'unavailable'], ['offline', 'unavailable'], [[200, 'yes'], 'unavailable']]) {
+  for (const [reply, error] of [[[500], 'unavailable'], ['offline', 'unavailable'], [[200, 'yes'], 'unavailable']]) {
     start({ [EXISTS]: reply })
     assert.equal((await authStep(idle, form({ mode: 'sign-up', address: 'a@b.co', consent: 'on' }))).error, error)
     assert.deepEqual(calls.map(call => call.path), [EXISTS], 'no code is sent')
   }
 
-  // Supabase's errors become plain ones; a failed resend stays on the code screen.
-  for (const [reply, error] of [[[422, { error_code: 'otp_disabled' }], 'no_account'], [[429, {}], 'too_many'], [[500, {}], 'unavailable'], ['offline', 'unavailable']]) {
-    start({ [OTP]: reply })
-    assert.equal((await authStep(idle, form({ mode: 'sign-in', address: 'a@b.co' }))).error, error)
+  const neutral = async data => {
+    const result = await authStep(sent, form({ address: 'a@b.co', ...data }))
+    assert.deepEqual({ ...result, sentAt: sent.sentAt }, sent)
   }
-  start({ [OTP]: [429, {}] })
-  assert.deepEqual((({ step, error }) => ({ step, error }))(await authStep(sent, form({ intent: 'resend', mode: 'sign-in', address: 'a@b.co' }))), { step: 'code', error: 'too_many' })
+  start({ [EXISTS]: [200, true] })
+  await neutral({ mode: 'sign-up', consent: 'on' })
+  assert.deepEqual(calls.map(call => call.path), [EXISTS])
+  start({ [OTP]: [200] })
+  await neutral({ mode: 'sign-up', consent: 'on', intent: 'resend' })
+  assert.equal(calls[0].body.create_user, false)
+  for (const reply of [[422, { error_code: 'otp_disabled' }], [404, { code: 'user_not_found' }], [429, {}]]) {
+    start({ [OTP]: reply })
+    await neutral({ mode: 'sign-in' })
+    await neutral({ mode: 'sign-in', intent: 'resend' })
+  }
+  for (const reply of [[500], 'offline']) {
+    start({ [OTP]: reply })
+    assert.equal((await authStep(idle, form({ mode: 'sign-in', address: 'a@b.co' }))).error, 'unavailable')
+  }
 
   // Codes: five wrong tries, then stop asking Supabase.
   const code = (value = '123456', mode = 'sign-in') => form({ intent: 'verify', mode, address: 'a@b.co', code: value })
@@ -86,6 +99,16 @@ const tokens = consent => ({ access_token: 'A1', refresh_token: 'R1', user: { id
   for (let i = 0; i < 5; i++) assert.equal((await authStep(sent, code())).error, 'code_expired')
   assert.equal((await authStep(sent, code())).error, 'too_many')
   assert.equal(calls.length, 5)
+  start({ [OTP]: [200] })
+  await neutral({ mode: 'sign-in', intent: 'resend' })
+  assert.equal((await authStep(sent, code())).error, 'too_many')
+  assert.equal((await authStep(sent, code('123456', 'sign-up'))).error, 'consent_required')
+  jar.clear()
+
+  // A longer code is still checked by the provider.
+  start({ [VERIFY]: [403, { error_code: 'otp_expired' }] })
+  assert.equal((await authStep(sent, code('1234 5678'))).error, 'code_expired')
+  assert.equal(calls[0].body.token, '12345678')
   jar.clear()
 
   // A right code starts a session in httpOnly cookies.
@@ -108,7 +131,7 @@ const tokens = consent => ({ access_token: 'A1', refresh_token: 'R1', user: { id
   assert.equal(calls[1].headers.Authorization, 'Bearer A1')
   assert.equal(jar.has('sf_access'), false)
   start({ [VERIFY]: [200, tokens(false)], [USER]: [200, {}] })
-  assert.equal(await landing(authStep(sent, code('123456', 'sign-up'))), '/account')
+  assert.equal(await landing(authStep(sent, form({ intent: 'verify', mode: 'sign-up', address: 'a@b.co', code: '123456', consent: 'on' }))), '/account')
   assert.deepEqual([calls[1].method, calls[1].path, calls[1].body.data.consent, calls[1].headers.Authorization], ['PUT', USER, 'account-v1', 'Bearer A1'])
 
   // Reading the account, refreshing and signing out.
@@ -117,10 +140,20 @@ const tokens = consent => ({ access_token: 'A1', refresh_token: 'R1', user: { id
   assert.equal(calls[0].headers.Authorization, 'Bearer A1')
   for (const [reply, expected] of [[[401, {}], 'refresh'], [[500, {}], null], ['offline', null]]) { start({ [USER]: reply }); assert.equal(await currentAccount(), expected) }
   start({ [REFRESH]: [200, { access_token: 'A2', refresh_token: 'R2' }] })
-  assert.equal(await refreshSession(), true)
+  assert.equal(await refreshSession(), 'ok')
   assert.deepEqual([calls[0].body, jar.get('sf_access').value, jar.get('sf_refresh').value], [{ refresh_token: 'R1' }, 'A2', 'R2'])
-  start({ [REFRESH]: [400, {}] })
-  assert.equal(await refreshSession(), false)
+  for (const reply of ['offline', [429], [503], [400, {}], [200, {}]]) {
+    start({ [USER]: [401], [REFRESH]: reply })
+    assert.equal((await GET()).status, 503)
+    await assert.rejects(actionToken(), /refresh failed/)
+    assert.equal(jar.get('sf_refresh').value, 'R2')
+    assert.equal(jar.get('sf_access').value, 'A2')
+  }
+  const saved = new Map(jar)
+  start({ [REFRESH]: [400, { error_code: 'refresh_token_not_found' }] })
+  assert.equal(await landing(GET()), '/sign-in')
+  assert.equal(jar.get('sf_refresh').value, '')
+  for (const [key, value] of saved) jar.set(key, value)
   start({ [LOGOUT]: 'offline' })
   assert.equal(await landing(signOut()), '/', 'signing out works even when Supabase is down')
   assert.equal(calls[0].headers.Authorization, 'Bearer A2')

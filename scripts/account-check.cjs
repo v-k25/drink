@@ -26,7 +26,8 @@ assert.equal(maskAddress('email', 'name@example.com'), 'na•••@example.com'
 
 // --- codes
 assert.ok(CODE_PATTERN.test('123456'))
-for (const value of ['12345', '1234567', '12a456', '']) assert.ok(!CODE_PATTERN.test(value), value)
+assert.ok(CODE_PATTERN.test('12345678'))
+for (const value of ['12345', '1234567', '123456789', '12a456', '']) assert.ok(!CODE_PATTERN.test(value), value)
 
 // --- Supabase errors map to plain messages
 assert.equal(authErrorFrom(429, undefined), 'too_many')

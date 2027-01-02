@@ -94,7 +94,10 @@ const good = { rating: 4, name: ' Asha  R ', comment: ' Easy to drink. ' }
   assert.equal(calls.at(-1).headers.Authorization, 'Bearer A2')
   start({ [USER]: () => { throw new Error('offline') } })
   assert.equal((await openReview('bottle:' + alone.id)).status, 'error')
-  start({ [USER]: json({}, 401), [REFRESH]: json({}, 400) })
+  start({ [USER]: json({}, 401), [REFRESH]: json({}, 503) })
+  assert.equal((await openReview('bottle:' + alone.id)).status, 'error')
+  assert.ok(jar.get('sf_refresh') && jar.get('sf_signed_in'))
+  start({ [USER]: json({}, 401), [REFRESH]: json({ error_code: 'refresh_token_not_found' }, 400) })
   assert.equal((await openReview('bottle:' + alone.id)).status, 'signed-out')
   assert.ok(!jar.get('sf_access') && !jar.get('sf_signed_in'))
   // A refused write says so, and no name or comment reaches the logs.

@@ -93,7 +93,7 @@ async function main() {
     await page.waitForTimeout(500)
     await page.getByLabel('Email').fill('a@example.com')
     await button('Send code').click()
-    await page.getByLabel('6-digit code').fill('123456')
+    await page.getByLabel('One-time code').fill('123456')
     // Before the redirect is followed the session cookies are marked secure; put them back as plain ones for http.
     await context.addCookies([cookie('sf_access', 'person-1'), cookie('sf_refresh', 'R1'), cookie('sf_signed_in', '1')])
     await button('Continue').click()

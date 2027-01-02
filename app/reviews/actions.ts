@@ -1,5 +1,6 @@
 'use server'
 
+import { allowRequest } from '../../server/rate-limit'
 import { eligibilityAccepted } from '../../server/age-gate'
 import { readCatalogue } from '../../server/catalogue'
 import { loadRecipe } from '../../server/recipes'
@@ -41,9 +42,11 @@ export async function openReview(key: string): Promise<Failed | { status: 'ready
 export async function sendReview(key: string, sent: unknown): Promise<Failed | { status: 'invalid'; errors: Errors } | { status: 'sent' }> {
   const values = cleanValues(sent), errors = checkReview(values)
   if (Object.keys(errors).length) return { status: 'invalid', errors }
+  if (!(await allowRequest('review'))) return { status: 'error' }
   return writing(key, async (token, { kind, id }, ids) => { await saveReview(token, kind, ids, id, values); return { status: 'sent' as const } })
 }
 
 export async function removeReview(key: string): Promise<Failed | { status: 'removed' }> {
+  if (!(await allowRequest('review'))) return { status: 'error' }
   return writing(key, async (token, { kind }, ids) => { await deleteReview(token, kind, ids); return { status: 'removed' as const } })
 }

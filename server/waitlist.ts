@@ -2,7 +2,7 @@ import 'server-only'
 
 import { supabase, supabaseReady } from './supabase'
 
-// Early access sign-ups. Insert only: the anon key can add a row and nothing else, so the list can't be read from the site.
+// Only the trusted server can submit these columns. Never request the inserted row.
 
 export type Subscriber = {
   email: string
@@ -14,12 +14,12 @@ export type Subscriber = {
 }
 
 export async function addSubscriber(subscriber: Subscriber): Promise<'added' | 'duplicate' | 'failed'> {
-  if (!supabaseReady('public')) {
-    console.error('early-access: missing SUPABASE_URL or SUPABASE_ANON_KEY')
+  if (!supabaseReady('secret')) {
+    console.error('early-access: missing SUPABASE_URL or SUPABASE_SECRET_KEY')
     return 'failed'
   }
   try {
-    const response = await supabase('public', '/rest/v1/waitlist_subscribers', {
+    const response = await supabase('secret', '/rest/v1/waitlist_subscribers', {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(subscriber),
@@ -31,8 +31,8 @@ export async function addSubscriber(subscriber: Subscriber): Promise<'added' | '
     const { code } = await response.json().catch(() => ({})) as { code?: string }
     console.error(`early-access: insert refused: HTTP ${response.status} ${code ?? ''}`)
     return 'failed'
-  } catch (error) {
-    console.error(`early-access: insert failed: ${error instanceof Error ? error.message : 'unknown error'}`)
+  } catch {
+    console.error('early-access: insert failed')
     return 'failed'
   }
 }

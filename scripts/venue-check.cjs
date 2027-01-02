@@ -1,6 +1,6 @@
 // The venue form's server action and rules. No network or real credentials: node scripts/venue-check.cjs
 const assert = require('node:assert/strict')
-Object.assign(process.env, { SUPABASE_URL: 'https://example.invalid', SUPABASE_ANON_KEY: 'test-only' })
+Object.assign(process.env, { SUPABASE_URL: 'https://ojptrukzildmkilwponx.supabase.co', SUPABASE_ANON_KEY: 'public-test', SUPABASE_SECRET_KEY: 'sb_secret_fixture' })
 const load = require('./fixtures/load-ts.cjs')()
 const { submitVenueEnquiry: submit } = load('app/venues/actions.ts')
 const { cleanPhone, checkEnquiry } = load('app/venues/enquiry.ts')
@@ -29,13 +29,19 @@ const form = (changes = {}) => { const data = new FormData(); for (const [key, v
 
   assert.deepEqual(await submit({}, form()), { status: 'success' })
   const { url, options } = calls[0]
-  assert.equal(url, 'https://example.invalid/rest/v1/venue_enquiries')
-  assert.deepEqual([options.method, options.headers.Prefer, options.headers.apikey, options.cache], ['POST', 'return=minimal', 'test-only', 'no-store'])
+  assert.equal(options.headers.Authorization, undefined)
+  assert.equal(options.redirect, 'error')
+  assert.equal(url, 'https://ojptrukzildmkilwponx.supabase.co/rest/v1/venue_enquiries')
+  assert.deepEqual([options.method, options.headers.Prefer, options.headers.apikey, options.cache], ['POST', 'return=minimal', 'sb_secret_fixture', 'no-store'])
   assert.deepEqual(JSON.parse(options.body), { venue_name: 'Test Bar', area: 'C-Scheme', contact_name: 'Asha, manager', phone: '+919829012345', note: null, consent_version: 'venue-v1' })
   status = 400
   assert.equal((await submit({}, form())).status, 'error')
   offline = true
   assert.equal((await submit({}, form())).values.phone, good.phone)
   assert.ok(logged.length === 2 && logged.every(line => !/Asha|98290/.test(line)), 'no name or phone reaches the logs')
+  const before = calls.length
+  delete process.env.SUPABASE_SECRET_KEY
+  assert.equal((await submit({}, form())).status, 'error')
+  assert.equal(calls.length, before, 'no fallback to anonymous inserts')
   console.log('venue-check: PASS')
 })().catch(error => { console.log(error); process.exitCode = 1 })

@@ -38,6 +38,7 @@ export default function VenueForm() {
   return <div className={styles.wrap}>
     <div role="status" aria-live="polite" aria-atomic="true">
       {state.status === 'success' && <div className={styles.done}><span className={styles.tick}><CheckIcon size={40} /></span><h3>Thank you</h3><p>We have your details and will be in touch.</p></div>}
+      {state.status === 'limited' && <p className={styles.note}>Too many submissions. Please try again in five minutes.</p>}
       {state.status === 'error' && <div className={`${styles.note} ${styles.noteError}`}><b><AlertIcon size={18} />That didn’t go through</b>Your details are still here. Try again, or email us.</div>}
     </div>
     {state.status !== 'success' && <form action={action} onSubmit={check} onReset={event => event.preventDefault()} noValidate className={styles.form} aria-busy={pending}>

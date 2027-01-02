@@ -44,6 +44,7 @@ export default function EarlyAccessForm() {
         )}
         {state.status === 'duplicate' && <div className={styles.note}><b>You&apos;re already on the list</b>{email ? <>We have <span className={styles.address}>{email}</span>. Nothing else to do.</> : 'Nothing else to do.'}</div>}
         {state.status === 'invalid' && <div className={`${styles.note} ${styles.noteError}`}><b><AlertIcon size={18} />Check the fields marked below</b></div>}
+        {state.status === 'limited' && <p className={styles.note}>Too many submissions. Please try again in five minutes.</p>}
         {state.status === 'error' && <div className={`${styles.note} ${styles.noteError}`}><b><AlertIcon size={18} />That didn&apos;t go through</b>Your details are still here. Try again.</div>}
       </div>
       {state.status !== 'success' && (

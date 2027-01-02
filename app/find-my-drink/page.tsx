@@ -90,7 +90,7 @@ export default async function FindMyDrinkPage({ searchParams }: { searchParams: 
     const bottles = await readBottles()
     return <Shell>{bottles?.length ? <Finder bottles={bottles} initial={parseSip(params)} /> : <div className={styles.finder}>
       <h1>Find a Drink</h1>
-      <p>Bottle prices aren’t loading right now. <a href="/find-my-drink">Try again</a>, or <a href="/find-my-drink?mode=browse">browse the recipes</a>.</p>
+      <p>Bottle prices aren’t loading right now. <a href="">Try again</a>, or <a href="/find-my-drink?mode=browse">browse the recipes</a>.</p>
     </div>}</Shell>
   }
   const [outcome, bottles] = await Promise.all([loadRecipes(), discovery.mode === 'random' || (filters.q && !cursor) ? readBottles() : null])

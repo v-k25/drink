@@ -81,7 +81,7 @@ export default function Catalogue({ bottles, recipes, initial }: { bottles: Bott
   return <section className={`${styles.finder} ${styles.catalogue}`}>
     <div className={styles.titleRow}><h1>Bottles</h1>{bottles && <ReviewADrink bottles={bottles} recipes={recipes} />}</div>
     <p className={styles.priceNote}>{PRICE_LABEL}. Shops may differ. Socifer doesn’t sell or deliver alcohol.</p>
-    {!matches ? <p>Prices aren’t loading right now. <a href="/find-my-drink?mode=bottles">Try again</a></p> : <>
+    {!matches ? <p>Prices aren’t loading right now. <a href="">Try again</a></p> : <>
       <input type="search" className="sf-input" placeholder="Search by brand or bottle" aria-label="Search by brand or bottle" value={query} onChange={e => update({ query: e.target.value })} />
       <div ref={categories} role="group" aria-label="Bottle category" className={`${styles.guideChoices} ${styles.kindRow}`}>
         {['', ...KINDS.filter(k => bottles?.some(b => b.kind === k))].map(k =>

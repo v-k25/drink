@@ -10,7 +10,7 @@ import type { PlannerInput } from './model'
 // Every type the catalogue has, the flowchart's five first. The page shows the ones in stock (user, 2026-12-29: no "Mix").
 export const CHIPS = ['beer', 'rum', 'whisky', 'vodka', 'gin', 'wine', 'brandy', 'tequila', 'rtd'] as const satisfies readonly Kind[]
 export type Chip = typeof CHIPS[number]
-export const CHIP_LABELS: Record<Chip, string> = { beer: 'Beer', rum: 'Rum', whisky: 'Whiskey', vodka: 'Vodka', gin: 'Gin', wine: 'Wine', brandy: 'Brandy', tequila: 'Tequila', rtd: 'Ready to drink' }
+export const CHIP_LABELS: Record<Chip, string> = { beer: 'Beer', rum: 'Rum', whisky: 'Whisky', vodka: 'Vodka', gin: 'Gin', wine: 'Wine', brandy: 'Brandy', tequila: 'Tequila', rtd: 'Ready to drink' }
 export const inStock = (bottles: readonly Bottle[]): Chip[] => CHIPS.filter(chip => bottles.some(bottle => bottle.kind === chip))
 export const toggleChip = (chips: readonly Chip[], chip: Chip): Chip[] => CHIPS.filter(item => item === chip ? !chips.includes(chip) : chips.includes(item))
 

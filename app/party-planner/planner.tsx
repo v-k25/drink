@@ -15,10 +15,10 @@ import { PriceSlider } from '../price-slider'
 import { Sheet, useSheet } from '../sheet'
 import AgeCheck from '../age-check'
 import { ToolFooter, ToolHeader, toolFonts, toolRoot } from '../tool-shell'
-import { LoadingScreen, Wordmark } from '../logo'
+import { Wordmark } from '../logo'
 import styles from './planner.module.css'
 
-// Party Planner, from the owner's flowchart (2026-12-28): number of people, total budget, drink type, Generate. On a phone the plan takes
+// Party Planner, from the owner's flowchart (2026-12-28): number of people, total budget, drink type, build the list. On a phone the plan takes
 // the place of the questions, so it is on screen at once; Edit brings them back in a sheet. From 1024px both show side by side.
 // The host's own bottles and counts stay put; ours move to keep the total inside the budget, and the page says which and lets the
 // host undo it. The list itself is list.ts; Share, Copy and Print are checked on the server (validatePlan).
@@ -79,10 +79,13 @@ function readDraft(): Draft {
 }
 
 function PlannerLoading() {
-  return <div className="sf-nav-loading sf-nav-loading--now">
-    <LoadingScreen />
-    <p className={`${styles.hint} ${styles.srOnly}`} role="status">Loading planner…</p>
-  </div>
+  return <>
+    <div className={styles.loading}>
+      <p role="status"><span className="sf-spinner" aria-hidden="true" /> Loading planner…</p>
+      <p className={styles.slow}>Taking longer than expected? <a href="">Reload the planner</a></p>
+    </div>
+    <noscript><p className={styles.notice}>Enable JavaScript to build and edit a list. You can still use the budget examples below or <a href="/find-my-drink/directory">browse Jaipur prices</a>.</p></noscript>
+  </>
 }
 
 function Receipt({ plan }: { plan: Plan }) {
@@ -218,12 +221,13 @@ export default function Planner() {
     const loaded = await loadCatalogue()
     setRetrying(false)
     if (!loaded) setRetryFailures(count => count + 1)
+    else requestAnimationFrame(() => (title.current ?? heading.current)?.focus())
   }
   async function run(action: () => Promise<void>) {
     if (pending.current) return
     pending.current = true; setBusy(true); setMessage(''); setCopyText('')
     try { await action() }
-    catch { setMessage('Connection interrupted. Your list is still here; please try again.') }
+    catch { setMessage('Connection interrupted. Please try again. Your choices are still here.') }
     finally { pending.current = false; setBusy(false) }
   }
 
@@ -256,8 +260,15 @@ export default function Planner() {
   function generate(event: FormEvent) {
     event.preventDefault()
     if (draft.made) return
-    if (!chips.length) { setTypeMissing(true); return }
-    if (!guestsValid || budgetPaise === null) return
+    if (!guestsValid || budgetPaise === null) {
+      document.getElementById(!guestsValid ? 'planner-guests' : 'planner-budget')?.focus()
+      return
+    }
+    if (!chips.length) {
+      setTypeMissing(true)
+      event.currentTarget.querySelector<HTMLButtonElement>('fieldset button')?.focus()
+      return
+    }
     window.history.pushState(null, '', '/party-planner?list')
     patch({ made: true })
     setMoved(true)
@@ -280,14 +291,22 @@ export default function Planner() {
     picks: id ? { ...draft.picks, [line.chip]: id } : without(draft.picks, line.chip),
     quantities: id && bottles.find(bottle => bottle.id === id)?.sizeMl === line.bottle.sizeMl ? draft.quantities : without(draft.quantities, line.chip),
   })
-  const setQuantity = (line: ListLine, quantity: number) => change(line.chip, { picks: { ...draft.picks, [line.chip]: line.bottle.id }, quantities: { ...draft.quantities, [line.chip]: Math.min(1000, Math.max(1, quantity)) } })
+  const setQuantity = (line: ListLine, quantity: number) => change(line.chip, { picks: { ...draft.picks, [line.chip]: line.bottle.id }, quantities: { ...draft.quantities, [line.chip]: Math.min(1000, Math.max(1, quantity)) } }, `${line.label}: ${quantity} ${quantity === 1 ? 'bottle' : 'bottles'}.`)
   const setGuests = (value: string) => patch({ guests: value, quantities: {} })
   const stepGuests = (by: number) => setGuests(String(Math.min(1000, Math.max(1, (guestsValid ? guests : 0) + by))))
 
   async function checkedPlan(): Promise<Plan | null> {
     if (!list || !list.lines.length || budgetPaise === null) return null
     const result = await validatePlan(toPlannerInput(list, guests, budgetPaise, categoryOf))
-    if (!result.ok) { setMessage(result.error === eligibilityError ? 'Confirm your age again to continue.' : 'We couldn’t check this list. Please try again.'); return null }
+    if (!result.ok) {
+      if (result.error === eligibilityError) {
+        setProducts(null)
+        setEligible(false)
+        setMessage('Confirm your age again to continue.')
+        requestAnimationFrame(() => heading.current?.focus())
+      } else setMessage('We could not check this list. Please try again.')
+      return null
+    }
     return result.plan
   }
   async function copyPlan(plan: Plan) {
@@ -309,10 +328,9 @@ export default function Planner() {
   // One line, only when the numbers above need a reason.
   const own = list?.lines.some(line => line.kept)
   const remark = !list ? '' : over ? (least > (budgetPaise ?? 0) ? `One of each needs ${shortMoney(least)}.` : 'Your picks cost more than the budget.')
-    : !own && list.totalPaise < (budgetPaise ?? 0) * 0.9 ? `That’s the most we’d buy for ${guests === 1 ? 'one person' : guests + ' people'}.` : ''
-  const people = `${guests} ${guests === 1 ? 'person' : 'people'}`
+    : !own && list.totalPaise < (budgetPaise ?? 0) * 0.9 ? 'The suggested bottles cost less than your budget.' : ''
   const noType = !chips.length && (typeMissing || draft.made)
-  const undo = note && <button type="button" className={styles.link} onClick={() => patch(note.before)}>Undo</button>
+  const undo = note && <button type="button" className={styles.link} onClick={() => { patch(note.before); title.current?.focus() }}>Undo</button>
   const swapping = swap.open && list?.lines.find(line => line.chip === swap.open)
   // The same questions sit on the page, in the desktop side panel and in the phone's Edit sheet; `at` keeps their ids apart.
   const questions = (at: string) => <>
@@ -329,7 +347,7 @@ export default function Planner() {
       {!guestsValid || budgetPaise === null ? '' : least > budgetPaise ? `One of each needs ${shortMoney(least)}` : `${perGuestMoney(budgetPaise / guests)} a person`}
     </PriceSlider>
     <fieldset className={styles.group} aria-describedby={noType ? at + '-type-error' : undefined}>
-      <legend><GlassIcon />Drinks <span className={styles.hint}>pick any</span></legend>
+      <legend><GlassIcon />Drinks <span className={styles.hint}>{chips.length ? `${chips.length} selected` : 'Choose one or more'}</span></legend>
       <div className={styles.types}>
         {stock.map(chip => <button type="button" key={chip} className={styles.type} aria-pressed={chips.includes(chip)} onClick={() => setType(chip)}>
           <img src={`/images/drinks/${chip}.svg`} alt="" width={34} height={38} />{CHIP_LABELS[chip]}
@@ -382,14 +400,14 @@ export default function Planner() {
         {checkingGate && <PlannerLoading />}
         {!checkingGate && unavailable && <div className={styles.gateCard}>
           <h2 ref={unavailableHeading} tabIndex={-1}>Drinks are temporarily unavailable</h2>
-          <p className={`${styles.hint} ${retrying ? styles.srOnly : ''}`.trim()} role="status">{retrying ? 'Trying again…' : retryFailures ? 'Still unavailable. Please try again in a moment.' : ''}</p>
+          <p className={`${styles.hint} ${retrying ? styles.srOnly : ''}`.trim()} role="status">{retrying ? 'Trying again…' : retryFailures ? 'Still unavailable. Please try again in a moment.' : 'Check your connection and try again.'}</p>
           <div className={styles.actions}><button type="button" className={styles.primary} disabled={retrying} aria-busy={retrying} onClick={() => void retryCatalogue()}>{retrying && <span className="sf-spinner" aria-hidden="true" />}Try again{retrying && <span className={styles.srOnly}> (trying again…)</span>}</button></div>
         </div>}
         {!checkingGate && !unavailable && !products && <div className={styles.gate}>
           <AgeCheck title="Party planner" headingRef={heading} checked={eligible} onCheckedChange={setEligible} continueLabel="Continue to planner" busy={busy} busyLabel="loading…" message={message || undefined} onContinue={() => void run(async () => {
             const confirmation = await confirmEligibility(eligible)
             if (!confirmation.ok) { setMessage(confirmation.error || 'Please confirm eligibility.'); return }
-            if (!(await loadCatalogue())) setMessage('The drinks catalogue could not load. Try again; your choices are safe.')
+            if (await loadCatalogue()) setMoved(true)
           })} />
         </div>}
 
@@ -399,7 +417,7 @@ export default function Planner() {
             <h1 ref={title} tabIndex={-1}>{draft.made ? 'Your drink plan' : 'Party Planner'}</h1>
             {draft.made && <div className={styles.introTools}>
               <button type="button" className={styles.iconButton} aria-label="Start again" title="Start again" onClick={startAgain}><RestartIcon /></button>
-              <button type="button" className={`${styles.iconButton} ${styles.edit}`} aria-label="Edit" title="Edit" aria-haspopup="dialog" onClick={() => edit.show(true)}><EditIcon /></button>
+              <button type="button" className={`${styles.iconButton} ${styles.edit}`} aria-label="Edit" title="Edit guests, budget and drinks" aria-haspopup="dialog" onClick={() => edit.show(true)}><EditIcon />Edit</button>
             </div>}
           </header>
           <div className={`${styles.layout} ${draft.made ? styles.made : ''}`.trim()}>
@@ -407,7 +425,7 @@ export default function Planner() {
               <h2 id="party-title" className={styles.srOnly}>Your party</h2>
               <form className={styles.form} noValidate onSubmit={generate}>
                 {questions('planner')}
-                {!draft.made && <button type="submit" className={`${styles.primary} ${styles.make}`}>Generate</button>}
+                {!draft.made && <button type="submit" className={`${styles.primary} ${styles.make}`}>Build my list</button>}
               </form>
             </section>
 
@@ -422,13 +440,19 @@ export default function Planner() {
                     <BudgetBar list={list} />
                     <ul className={styles.stats}>
                       <li><PeopleIcon /><b>{guests}</b> {guests === 1 ? 'person' : 'people'}</li>
-                      <li><GlassIcon /><b>{list.drinks}</b> {list.drinks === 1 ? 'drink' : 'drinks'}</li>
+                      <li><GlassIcon /><b>{list.drinks}</b> {list.drinks === 1 ? 'serving' : 'servings'}</li>
                       <li><WalletIcon /><b>{perGuestMoney(list.perGuestPaise)}</b> each</li>
                     </ul>
                   </div>
+                  <details className={styles.assumptions}>
+                    <summary>How we estimate quantities</summary>
+                    <p>We split the estimate evenly across your drink types. We start with two servings per guest and adjust for your budget, up to three before rounding to whole bottles.</p>
+                    <p>For shopping, we count 330 ml of beer, 150 ml of wine, 60 ml of spirits or 275 ml of a ready-to-drink beverage as one serving. These are planning units, not drinking advice.</p>
+                    <p>Changing a quantity keeps that bottle and count. Other suggestions can change to fit your budget. Changing guests or drink types resets quantities.</p>
+                  </details>
                   {remark && <p className={styles.hint}>{remark}</p>}
                   {note && <p className={`${styles.changed} ${styles.changedWide}`}><span>{note.text}</span>{undo}</p>}
-                  <p className={styles.srOnly} role="status">{note ? `${note.text} Total ${shortMoney(list.totalPaise)}, ${status}.` : ''}</p>
+                  <p className={styles.srOnly} role="status" aria-atomic="true">{note?.text} Total {shortMoney(list.totalPaise)}, {status}.</p>
                   <ul className={styles.lines}>{list.lines.map(line => {
                     const swapped = !line.kept && line.bottle.id !== line.first.id
                     return <li key={line.chip} className={styles.line} style={colour(line.chip)} data-swapped={swapped || undefined}>
@@ -438,7 +462,7 @@ export default function Planner() {
                       <div className={styles.lineTools}>
                         <div className={styles.qty}>
                           <button type="button" aria-label={`One fewer ${line.label} bottle`} disabled={line.quantity <= 1} onClick={() => setQuantity(line, line.quantity - 1)}>−</button>
-                          <span aria-live="polite"><span className={styles.srOnly}>{line.label}: </span>{line.quantity}</span>
+                          <span><span className={styles.srOnly}>{line.label}: </span>{line.quantity}</span>
                           <button type="button" aria-label={`One more ${line.label} bottle`} disabled={line.quantity >= 1000} onClick={() => setQuantity(line, line.quantity + 1)}>+</button>
                         </div>
                         <button type="button" className={styles.iconButton} aria-label={`Change ${line.label}, now ${line.bottle.name}`} title="Change" aria-haspopup="dialog" onClick={() => swap.show(line.chip)}><SwapIcon /></button>

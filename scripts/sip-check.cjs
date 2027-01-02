@@ -13,7 +13,7 @@ const bottles = toBottles(require('./fixtures/catalogue.json'))
 assert.deepEqual([...s.STEPS], ['vibe', 'drinks', 'taste', 'budget', 'notes'])
 assert.deepEqual(s.VIBE_KEYS.map(key => s.VIBES[key].label), ['Chill Scenes', 'House Party', 'Golden Hour', 'Night Out', 'Date Night'])
 // Every bottle type, as in the planner, and no cocktail or mocktail (user, 2026-12-29).
-assert.deepEqual(s.DRINKS.map(s.drinkLabel), ['Beer', 'Rum', 'Whiskey', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
+assert.deepEqual(s.DRINKS.map(s.drinkLabel), ['Beer', 'Rum', 'Whisky', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
 assert.deepEqual(planner.inStock(bottles), [...s.DRINKS])
 assert.deepEqual(new Set(bottles.map(b => b.kind)), new Set(s.DRINKS), 'nothing in the catalogue is left out')
 assert.deepEqual(s.TASTE_KEYS.map(capitalize), ['Strong', 'Mild', 'Smooth', 'Crisp', 'Rich', 'Balanced'])

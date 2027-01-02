@@ -44,7 +44,7 @@ async function main() {
     const title = name => page.getByRole('heading', { name, level: 1, exact: true })
     await title('Party Planner').waitFor()
     const lines = page.locator('main ul[class*="lines"] > li'), bar = page.getByRole('region', { name: 'List total' })
-    const make = page.getByRole('button', { name: 'Generate', exact: true }), edit = page.getByRole('button', { name: 'Edit', exact: true })
+    const make = page.getByRole('button', { name: 'Build my list', exact: true }), edit = page.getByRole('button', { name: 'Edit', exact: true })
     // The questions are on the page, or in the phone's Edit sheet once there is a list.
     const party = page.getByRole('region', { name: 'Your party' }), sheet = page.getByRole('dialog')
     const people = at => at.getByRole('textbox', { name: 'People' }), budget = at => at.getByRole('textbox', { name: 'Total budget' })
@@ -57,7 +57,7 @@ async function main() {
     assert.ok((await people(party).boundingBox()).width > 70, 'the number of guests can be seen')
     assert.equal(await budget(party).inputValue(), '10,000')
     await party.getByText('₹500 a person', { exact: true }).waitFor()
-    assert.deepEqual(await party.getByRole('group', { name: 'Drinks' }).getByRole('button').allTextContents(), ['Beer', 'Rum', 'Whiskey', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
+    assert.deepEqual(await party.getByRole('group', { name: 'Drinks' }).getByRole('button').allTextContents(), ['Beer', 'Rum', 'Whisky', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
     await type(party, 'Beer').click()
     for (const [count, total, each] of [[10, '3,000', 300], [50, '20,000', 400], [20, '10,000', 500]]) {
       await examples.getByRole('button', { name: new RegExp(count + ' guests') }).click()
@@ -72,8 +72,9 @@ async function main() {
     assert.equal(await party.locator('input').count(), 3, 'people, budget and its slider')
     await make.click()
     await page.getByText('Pick at least one.', { exact: true }).waitFor()
+    assert.ok(await type(party, 'Beer').evaluate(el => el === document.activeElement))
     assert.equal(await lines.count(), 0, 'no list yet')
-    await type(party, 'Whiskey').click()
+    await type(party, 'Whisky').click()
     assert.equal(await page.getByText('Pick at least one.', { exact: true }).count(), 0)
     // The slider and its buttons move between round amounts; a budget that can't work says so first.
     await party.getByRole('button', { name: 'Higher', exact: true }).click()
@@ -101,7 +102,7 @@ async function main() {
     assert.equal(await lines.count(), 1)
     await page.goBack()
     await title('Party Planner').waitFor()
-    assert.ok(await pressed(type(party, 'Whiskey')), 'Back keeps the answers')
+    assert.ok(await pressed(type(party, 'Whisky')), 'Back keeps the answers')
     await make.click()
     await title('Your drink plan').waitFor()
 
@@ -121,6 +122,10 @@ async function main() {
       return { total, list, kind: name => list.find(row => row.kind === name) }
     }
     await read(10000)
+    const assumptions = page.getByText('How we estimate quantities', { exact: true })
+    await assumptions.press('Enter')
+    await page.getByText(/For shopping, we count/).waitFor()
+    await assumptions.press('Enter')
     // Bottles only: nothing else is suggested. Most of the budget is used.
     const onlyBottles = async () => assert.doesNotMatch(await page.locator('main').innerText(), /mixer|water|\bice\b|soda|juice/i)
     await onlyBottles()
@@ -128,8 +133,8 @@ async function main() {
 
     // Edit opens the same questions in a sheet; the plan follows. More than one drink type gives bottles for each.
     await change(async at => {
-      for (const name of ['Whiskey', 'Beer', 'Rum', 'Vodka']) await type(at, name).click()
-      assert.equal(await pressed(type(at, 'Whiskey')), false, 'a second tap takes it off')
+      for (const name of ['Whisky', 'Beer', 'Rum', 'Vodka']) await type(at, name).click()
+      assert.equal(await pressed(type(at, 'Whisky')), false, 'a second tap takes it off')
       await page.screenshot({ path: path.join(output, 'edit-390.png') })
     })
     let now = await read(10000)
@@ -138,7 +143,7 @@ async function main() {
     await onlyBottles()
     const stats = () => page.locator('main [class*="stats"] li').allTextContents()
     assert.deepEqual([(await stats())[0], (await stats())[2]], ['20 people', '₹' + Math.round(now.total / 20).toLocaleString('en-IN') + ' each'])
-    assert.match((await stats())[1], /^\d+ drinks$/)
+    assert.match((await stats())[1], /^\d+ servings$/)
     // The host's own bottle stays when another type is added, and no type at all says so.
     await lines.filter({ hasText: 'Beer · ' }).getByRole('button', { name: /^Change Beer/ }).click()
     await sheet.locator('ul[class*="swaps"] button').first().click()
@@ -214,6 +219,13 @@ async function main() {
     assert.deepEqual((await read(25000)).list, saved.list, 'the same list after a reload')
     assert.ok(saved.kind('Rum').kept)
 
+    await context.clearCookies()
+    await page.getByRole('button', { name: 'Copy', exact: true }).click()
+    await page.getByText('Confirm your age again to continue.').waitFor()
+    await page.getByLabel(/I meet the legal drinking-age/).check()
+    await page.getByRole('button', { name: 'Continue to planner', exact: true }).click()
+    await title('Your drink plan').waitFor()
+    assert.deepEqual((await read(25000)).list, saved.list, 'the same list after reconfirming')
     // Exports go through the server check: Copy, Share (falls back to copy without the share sheet) and Print.
     await page.getByRole('button', { name: 'Copy', exact: true }).click()
     await page.getByText('List copied. Paste it into WhatsApp or notes.', { exact: true }).waitFor()

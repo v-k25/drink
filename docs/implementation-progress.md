@@ -1,5 +1,14 @@
 # Implementation progress
 
+### Week 3 — Party Planner and Find a Drink, local only
+
+Acceptance criteria were to keep calculations and eligibility intact, make choices and totals easier to edit, explain estimates and closest matches, and provide keyboard access and recovery from loading and catalogue failures.
+
+- Planner now shows selected types, a compact mobile total and labelled Edit control, shopping assumptions, quantity feedback with Undo, and a way to reconfirm eligibility on export without losing the list.
+- Finder wraps editable answers, explains how picks are ranked and keeps the query on retry. Both tools provide no-script alternatives and focus invalid inputs.
+- Local fixture production build, standalone TypeScript, whitespace and SEO checks passed (239 pages). Planner calculation, backend, suggestion and list checks passed, including 2,670 in-budget cases and 567 insufficient budgets. Finder passed 20,790 single-type and 9,600 multi-type cases.
+- Production Chromium checks passed for planner, guided finder, discovery, age wall (79 recipes at four widths), keyboard, 200% text, delayed loading, failed retries, preserved filters, no-script alternatives and eligibility reconfirmation with identical list contents. No live service or physical device verification. No deployment.
+
 ### Production recipe metadata and language help — 99fbaca
 
 Vercel deployed main. The live 239-page SEO crawl passed including 79 recipe data checks. Chromium opened 89 distinct Hindi answers by keyboard and checked four widths after waiting for the planner form to finish loading. Age checks, three budget presets and plan generation passed. Google confirmed sitemap submission with 239 discovered URLs. IndexNow accepted all 89 updated URLs (HTTP 200). Search indexing and ranking changes remain unverified.

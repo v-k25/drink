@@ -230,3 +230,21 @@
 .shell :is(.stepper, .qty) button:focus-visible { outline-offset:-3px; box-shadow:none; }
 .empty, .copyBox { border-radius:var(--radius-md); }
 .meter, .meter span { border-radius:var(--radius-pill); }
+
+.loading p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.loading a, .notice a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+.slow { visibility: hidden; animation: offerReload 0s 7s forwards; }
+@keyframes offerReload { to { visibility: visible; } }
+@media (scripting: none) { .loading { display: none; } }
+.intro { flex-wrap: wrap; }
+.introTools .edit { width: auto; padding-inline: 12px; grid-auto-flow: column; gap: 6px; border-radius: var(--radius-pill); font-size: .875rem; font-weight: 700; }
+.assumptions { color: var(--text-muted); font-size: .875rem; line-height: 1.5; }
+.assumptions summary { cursor: pointer; color: var(--accent); padding-block: 12px; font-weight: 700; }
+.assumptions p { margin: 0 0 10px; }
+.lineTools button, .type { scroll-margin-block: 12px 10rem; }
+@media (max-width: 1023px) {
+  .party { gap: 12px; }
+  .listPanel { gap: 8px; }
+  .totals { padding: 9px 12px; }
+  .total b { font-size: 1.25rem; }
+}

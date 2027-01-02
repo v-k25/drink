@@ -77,7 +77,11 @@ export default function Finder({ bottles, initial }: { bottles: Bottle[]; initia
   const typed = Number(amount)
   function submitAmount(event: FormEvent) {
     event.preventDefault()
-    if (!(typed >= 1 && typed <= MAX_BUDGET)) { setAmountError(true); return }
+    if (!(typed >= 1 && typed <= MAX_BUDGET)) {
+      setAmountError(true)
+      document.getElementById('sip-amount')?.focus()
+      return
+    }
     answer({ budget: typed })
   }
 
@@ -89,7 +93,7 @@ export default function Finder({ bottles, initial }: { bottles: Bottle[]; initia
   given.push(['notes', 'sensory keywords', notes?.length ? notes.map(capitalize).join(', ') : 'No keywords'])
 
   const question = (title: string, hint: string | null, children: ReactNode) => <section className={styles.sipQuestion} aria-labelledby="question-title">
-    <h2 id="question-title" ref={heading} tabIndex={-1}>{title}</h2>
+    <h2 id="question-title" aria-describedby="quiz-progress" ref={heading} tabIndex={-1}>{title}</h2>
     {hint && <p className={styles.hint}>{hint}</p>}
     {children}
   </section>
@@ -99,22 +103,23 @@ export default function Finder({ bottles, initial }: { bottles: Bottle[]; initia
   const none = result?.none.map(drink => drinkLabel(drink).toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1')
 
   return <div className={`${styles.finder} ${styles.sip}`}>
-    <noscript><p className={styles.notice}>The questions need JavaScript. Browse all recipes, below them, works without it.</p></noscript>
+    <noscript><p className={styles.notice}>Enable JavaScript to take the quiz, or <a href="/find-my-drink?mode=browse">search recipes by ingredient</a>.</p></noscript>
     <header className={styles.finderHead}>
       {step ? <h1 className={styles.srOnly}>Find a Drink</h1> : <>
-        <div className={styles.sipTop}><h1 ref={heading} tabIndex={-1}>{top === 1 ? 'Your top pick' : top ? `Your top ${top}` : 'Nothing in stock'}</h1><button type="button" className={styles.backLink} onClick={() => go(NO_ANSWERS)}>Start again</button></div>
+        <div className={styles.sipTop}><h1 ref={heading} tabIndex={-1}>{top === 1 ? 'Your top pick' : top ? `Your top ${top}` : 'No matching bottles'}</h1><button type="button" className={styles.backLink} onClick={() => go(NO_ANSWERS)}>Start again</button></div>
+        <p className={styles.hint}>Choose an answer to change your picks.</p>
         <section className={styles.sipRow} aria-label="Your answers. Tap one to change it.">{given.map(([key, name, label]) =>
           <button type="button" key={key} className={styles.filter} onClick={() => go(answers, key)}><span className={styles.srOnly}>Change {name}: </span>{label}</button>)}</section>
       </>}
       {step && <div className={styles.sipProgress}>
         {number > 1 && <button type="button" className={styles.backLink} onClick={() => go(answers, STEPS[number - 2])}><ArrowLeftIcon size={18} />Back</button>}
-        <p className={styles.stepCount}>Step {number} of {STEPS.length}</p>
+        <p id="quiz-progress" className={styles.stepCount}>Step {number} of {STEPS.length}</p>
         <span className={styles.sipBar} aria-hidden="true">{STEPS.map((item, index) => <span key={item} data-on={index < number || undefined} />)}</span>
       </div>}
     </header>
 
-    {step === 'vibe' && question('Choose your vibe', null, <Choices list={VIBE_KEYS} label={key => VIBES[key].label} picture={key => VIBE_ICONS[key]} chosen={[vibe]} onPick={vibe => answer({ vibe })} />)}
-    {step === 'drinks' && question('Choose your drink type', 'Pick any', <form className={styles.sipBudget} onSubmit={event => { event.preventDefault(); if (picked.length) answer({ drinks: picked }); else setPickError(true) }}>
+    {step === 'vibe' && question('Choose your vibe', 'Find bottles by taste and budget in five questions.', <Choices list={VIBE_KEYS} label={key => VIBES[key].label} picture={key => VIBE_ICONS[key]} chosen={[vibe]} onPick={vibe => answer({ vibe })} />)}
+    {step === 'drinks' && question('Choose your drink type', picked.length ? `${picked.length} selected` : 'Choose one or more.', <form className={styles.sipBudget} onSubmit={event => { event.preventDefault(); if (picked.length) answer({ drinks: picked }); else { setPickError(true); event.currentTarget.querySelector('button')?.focus() } }}>
       <Choices three list={stock} label={drinkLabel} picture={drink => <img src={`/images/drinks/${drink}.svg`} alt="" width={34} height={38} />} chosen={picked} onPick={drink => { setPickError(false); setPicked(toggleChip(picked, drink)) }} />
       {pickError && <p className={styles.fieldError} role="alert">Pick at least one.</p>}
       <button type="submit" className={styles.primary}>Next</button>
@@ -125,20 +130,26 @@ export default function Finder({ bottles, initial }: { bottles: Bottle[]; initia
         error={amountError ? `Enter an amount from ₹1 to ₹${MAX_BUDGET.toLocaleString('en-IN')}.` : null}>per bottle</PriceSlider>
       <button type="submit" className={styles.primary}>Next</button>
     </form>)}
-    {step === 'notes' && question('Any sensory keywords?', null, <form className={styles.sipBudget} onSubmit={event => { event.preventDefault(); answer({ notes: draft }) }}>
+    {step === 'notes' && question('Any sensory keywords?', 'Optional. Choose flavours you like or leave Skip selected.', <form className={styles.sipBudget} onSubmit={event => { event.preventDefault(); answer({ notes: draft }) }}>
       <div className={styles.guideChoices}>
         <button type="button" className={styles.filter} aria-pressed={!draft.length} onClick={() => setDraft([])}>Skip</button>
         {KEYWORD_KEYS.map(key => <button type="button" key={key} className={styles.filter} aria-pressed={draft.includes(key)}
           onClick={() => setDraft(KEYWORD_KEYS.filter(item => item === key ? !draft.includes(key) : draft.includes(item)))}>{capitalize(key)}</button>)}
       </div>
-      <button type="submit" className={styles.primary}>Search</button>
+      <button type="submit" className={styles.primary}>Show my picks</button>
     </form>)}
 
     {result && <>
       {result.matching < result.picks.length && <p className={styles.hint} role="status">{result.matching ? `${result.matching} exact, then the closest` : 'No exact match. The closest:'}</p>}
       {none && <p className={styles.hint} role="status">No {none} fits</p>}
-      <ul className={`${styles.bottleGrid} ${styles.sipPicks}`}>{result.picks.map(pick => <BottleCard key={pick.item.id} bottle={pick.bottle} tags={pick.tags} />)}</ul>
-      <p className={styles.hint}>{PRICE_LABEL}, per bottle</p>
+      {!top && <a className={styles.secondary} href="/find-my-drink?mode=bottles">Browse all bottles</a>}
+      {top > 0 && <p className={styles.hint}>{PRICE_LABEL}, per bottle.</p>}
+      {top > 0 && <ul className={`${styles.bottleGrid} ${styles.sipPicks}`}>{result.picks.map(pick => <BottleCard key={pick.item.id} bottle={pick.bottle} tags={pick.tags} />)}</ul>}
+      {top > 0 && <details className={styles.matchHelp}>
+        <summary>Why these bottles?</summary>
+        <p>We compare bottle prices with your budget, then check taste and any flavours you picked. Matching one flavour is enough. Your vibe helps rank similar options.</p>
+        <p>Check the labels for differences, including any amount over budget.</p>
+      </details>}
     </>}
 
     {(!step || step === 'vibe') && <nav className={styles.moreWays} aria-label="More ways to find a drink">

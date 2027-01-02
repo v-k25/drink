@@ -29,7 +29,7 @@ const categoryOf = id => catalogue.find(p => p.id === id)?.category
 const rupees = n => n * 100
 
 // Every type in the catalogue can be picked, the flowchart's five first, and there is no "Mix" (user, 2026-12-29).
-assert.deepEqual(l.CHIPS.map(chip => l.CHIP_LABELS[chip]), ['Beer', 'Rum', 'Whiskey', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
+assert.deepEqual(l.CHIPS.map(chip => l.CHIP_LABELS[chip]), ['Beer', 'Rum', 'Whisky', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
 assert.deepEqual(l.inStock(bottles), [...l.CHIPS])
 assert.deepEqual(new Set(bottles.map(bottle => bottle.kind)), new Set(l.CHIPS), 'nothing in the catalogue is left out')
 assert.deepEqual(l.inStock(bottles.filter(bottle => bottle.kind !== 'tequila')).includes('tequila'), false, 'only what is in stock')

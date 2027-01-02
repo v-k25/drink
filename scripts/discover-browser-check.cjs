@@ -79,7 +79,7 @@ async function check() {
         await page.locator('#planner-guests').fill('12')
         await page.locator('#planner-budget').fill('8000')
         for (const name of ['Beer', 'Rum', 'Vodka']) await page.getByRole('button', { name, exact: true }).click()
-        await page.getByRole('button', { name: 'Generate', exact: true }).click()
+        await page.getByRole('button', { name: 'Build my list', exact: true }).click()
       }
       await page.getByRole('heading', { name: 'Your drink plan', level: 1 }).waitFor()
       await page.locator('main li', { hasText: /^12 people$/ }).waitFor()

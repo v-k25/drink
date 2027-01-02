@@ -469,3 +469,13 @@
   .listing .pantryToggle { font-size: .875rem; }
   .listing .resetFilters { text-decoration: none; color: var(--accent); }
 }
+
+.matchHelp { font-size: .875rem; line-height: 1.5; color: var(--text-muted); }
+.matchHelp summary { min-height: 44px; cursor: pointer; padding-block: 12px; font-weight: 700; color: var(--accent); }
+.matchHelp p { margin: 0 0 10px; }
+.sip .sipRow { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+.sipRow .filter { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.sip .backLink { color: var(--accent); text-decoration: none; }
+@media (scripting: none) {
+  .sip .sipQuestion, .sipProgress, .sipRow, .sipTop button { display: none; }
+}

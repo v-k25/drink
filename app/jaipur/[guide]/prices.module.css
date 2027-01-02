@@ -1,3 +1,6 @@
+.local { margin-top: 12px; }
+.local summary { padding-block: 12px; color: var(--accent); font-weight: 700; cursor: pointer; }
+.local p { margin: 0; line-height: 1.7; }
 .links, .filter, .links a, .group li a { display: flex; align-items: center; min-height: 44px; gap: .75rem; flex-wrap: wrap; }
 .links { margin: 1rem 0; gap: 0 1.5rem; }
 .filter { padding: .75rem; border-radius: var(--radius-md); background: var(--surface); cursor: pointer; }

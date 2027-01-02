@@ -35,9 +35,16 @@ export default async function PriceGuide(props: Props) {
   const bottles = toBottles(products ?? []).filter(bottle => bottle.kind === kind)
   const sizes = [...new Set(bottles.map(bottle => bottle.sizeMl))].sort((a, b) => b - a)
   const under = bottles.filter(bottle => bottle.pricePaise < limit).length
+  const prices = bottles.map(item => item.pricePaise)
   const page = <InfoPage title={`${title} prices in Jaipur`}>
     {bottles.length ? <>
       <p>{bottles.length === 1 ? 'One option is currently listed.' : `Compare ${bottles.length} options by size, lowest price first.`} Prices are estimates from Socifer’s Jaipur catalogue. Shops may differ in price and availability.</p>
+      <details className={styles.local}>
+        <summary lang="hi-Latn">Jaipur mein {title.toLowerCase()} ki keemat kya hai?</summary>
+        <p lang="hi">जयपुर में {bottles.length === 1
+          ? `${bottles[0].name} की ${sizeLabel(bottles[0].sizeMl)} बोतल की अनुमानित कीमत ${formatMoney(bottles[0].pricePaise)} है।`
+          : `अलग-अलग ब्रांड और साइज़ की अनुमानित कीमतें ${formatMoney(Math.min(...prices))} से ${formatMoney(Math.max(...prices))} तक हैं। सही तुलना के लिए एक ही साइज़ चुनें।`} दुकान पर दाम अलग हो सकते हैं।</p>
+      </details>
       <nav className={styles.links} aria-label="Bottle sizes">
         {sizes.map(size => <a key={size} href={'#size-' + size}>{sizeLabel(size)}</a>)}
         <a href="/party-planner">Plan a party →</a>

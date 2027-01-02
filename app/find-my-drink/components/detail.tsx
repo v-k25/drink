@@ -1,3 +1,4 @@
+import { recipeNotes } from '../recipe-notes'
 import { guides, guideLabel, guidePath } from '../../jaipur/guides'
 import type { Bottle } from '../../catalogue/bottle'
 import { bottlesFor, standardDrinks, unlistedNames } from '../pairing'
@@ -32,6 +33,7 @@ export function DetailUnavailable() {
 }
 
 export default function Detail({ recipe, related, bottles, reviews, returnTo }: { bottles: Bottle[]; reviews: Review[] | null; recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
+  const note = recipeNotes[recipe.id]
   const resultsHref = safeResultsHref(returnTo)
   const pairs = bottlesFor(recipe, bottles), missing = unlistedNames(recipe), drinks = standardDrinks(recipe)
   const guide = guides.find(kind => kind === pairs[0]?.kind)
@@ -71,6 +73,10 @@ export default function Detail({ recipe, related, bottles, reviews, returnTo }: 
         </div>
         <section className={styles.makeSection} aria-labelledby="making-title">
           <h2 id="making-title" className={styles.srOnly}>Make it</h2>
+          {note && <details className={styles.recipeTip}>
+            <summary><span lang="hi-Latn">{note[0]}</span> <span lang="hi">हिंदी में</span></summary>
+            <p lang="hi">{note[1]}</p>
+          </details>}
           <Making name={recipe.name} ingredients={metric.lines.map(line => line.display)} steps={recipe.preparation} />
         </section>
         <RecipeImage key={`${recipe.id}:${recipe.imageUrl}`} row={recipe} width={1200} height={750} className={styles.heroImage} />

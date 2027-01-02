@@ -37,8 +37,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (outcome.state !== 'ok' || !outcome.data) return GENERIC_METADATA
   const recipe = outcome.data
   return {
-    title: `${recipe.name} recipe: ingredients and steps | Socifer`,
-    description: `${recipe.name} ${recipe.alcoholType} recipe with measures and steps. ${recipe.description ?? ''}`.trim(),
+    title: `${recipe.name} recipe${recipe.name.length <= 24 ? ' – How to make it at home' : ''} | Socifer`,
+    description: [
+      recipe.description || `Make ${recipe.name} at home with measured ingredients.`,
+      recipe.ingredients.some(line => /\boptional\b/i.test(line)) ? 'Optional extras included' : `${recipe.ingredients.length} ingredients`,
+      `· ${recipe.preparation.length} ${recipe.preparation.length === 1 ? 'step' : 'steps'}`,
+      recipe.prepTimeMin ? `· ${recipe.prepTimeMin} min prep` : '',
+    ].filter(Boolean).join(' '),
   }
 }
 

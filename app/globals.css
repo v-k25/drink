@@ -4,6 +4,7 @@ body { margin: 0; background: var(--cream); color: var(--ink); font-family: Aria
 a { color: inherit; }
 button, input, select, textarea { font: inherit; }
 button, summary { cursor: pointer; }
+details > p[lang="hi"] { padding-top: 8px; }
 button:disabled { cursor: wait; opacity: .7; }
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { color: var(--plum); }

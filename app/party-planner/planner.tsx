@@ -364,6 +364,10 @@ export default function Planner() {
       <summary>What if the shopping list costs less than my budget?</summary>
       <p>Divide the list total by your guest count to get the estimated cost per person. A ₹9,600 list for 20 guests comes to ₹480 each, leaving ₹400 from a ₹10,000 budget.</p>
     </details>
+    <details>
+      <summary lang="hi-Latn">20 logon ki house party ka drinks budget kaise nikalein?</summary>
+      <p lang="hi">कुल बजट में से पहले खाने, बर्फ़ और मिक्सर का खर्च घटाएँ। अगर ₹10,000 में से ₹2,000 इन पर खर्च होंगे, तो ड्रिंक्स के लिए ₹8,000 बचेंगे। इसे 20 से बाँटें तो प्रति व्यक्ति ₹400 का बजट बनता है।</p>
+    </details>
     <a href="/recipes/mocktails">Explore easy mocktails for the party →</a>
   </section>
   return <>

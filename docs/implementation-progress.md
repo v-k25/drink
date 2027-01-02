@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production bottle and planner release — 04f0a4a
+
+Vercel deployed main. All 239 production URLs passed the SEO crawl including 141 bottle pages. Verified size switching, keyboard FAQs, responsive layouts, three planner presets and list generation. The age suite passed with a 35-second timeout after one 10-second navigation timeout on JPR_001. Google accepted the sitemap (239 discovered) and queued the planner. JPR_053 was unindexed and Google declined its separate request due to daily quota. IndexNow accepted all 142 changed URLs (HTTP 200). Search refresh pending.
+
 ### Party Planner search expansion — local verification
 
 Expanded /party-planner with three illustrative budgets, questions about costs and quantities, a mocktail collection link and revised description. Examples are readable before eligibility and editable afterwards. Applying one keeps drink types and resets quantity overrides like a guest-count change. Generated plans retain their existing layout. Fixture production build, TypeScript, 239-page SEO crawl, planner suites (including 2,670 plans), retry and browser tests passed. Checked keyboard disclosures and narrow layouts before and after eligibility. Existing pnpm warnings remain. Pending deployment alongside bottle updates.

@@ -340,6 +340,32 @@ export default function Planner() {
   </>
 
   const ready = !checkingGate && !unavailable && products
+  const examples = <section className={styles.examples} aria-labelledby="budget-examples">
+    <h2 id="budget-examples">House party drinks budgets</h2>
+    <p className={styles.hint}>{ready ? 'Choose an example to fill in People and Total budget. You can edit both.' : 'Divide your drinks budget by the number of guests. These examples use estimated budgets, not shop quotes.'}</p>
+    <ul>{[[10, 3000], [20, 10000], [50, 20000]].map(([count, total]) => {
+      const amounts = <><strong>{count} guests</strong><span>{shortMoney(total * 100)} total</span><span>{shortMoney(total * 100 / count)} each</span></>
+      return <li key={count}>{ready
+        ? <button type="button" onClick={() => {
+          patch({ guests: String(count), budget: String(total), quantities: {} })
+          title.current?.focus()
+        }}>{amounts}<b>Use →</b></button>
+        : <div>{amounts}</div>}</li>
+    })}</ul>
+    <details>
+      <summary>How much should I budget for 20 guests?</summary>
+      <p>At ₹500 per person, set aside ₹10,000 for drinks. If ₹2,000 of that is for snacks, ice and mixers, enter ₹8,000 in the calculator. That leaves ₹400 per guest for bottles.</p>
+    </details>
+    <details>
+      <summary>How does the calculator estimate quantities?</summary>
+      <p>It splits the estimate across your chosen drink types and fits whole bottles or packs to your budget using Jaipur prices. Quantities are shopping estimates. Adjust them for your guests and check the revised total.</p>
+    </details>
+    <details>
+      <summary>What if the shopping list costs less than my budget?</summary>
+      <p>Divide the list total by your guest count to get the estimated cost per person. A ₹9,600 list for 20 guests comes to ₹480 each, leaving ₹400 from a ₹10,000 budget.</p>
+    </details>
+    <a href="/recipes/mocktails">Explore easy mocktails for the party →</a>
+  </section>
   return <>
     <div className={`${styles.shell} ${toolRoot}`} data-theme="tools">
       <a href="#planner-content" className="skip-link">Skip to planner</a>
@@ -363,6 +389,7 @@ export default function Planner() {
           })} />
         </div>}
 
+        {!ready && examples}
         {ready && <>
           <header className={styles.intro}>
             <h1 ref={title} tabIndex={-1}>{draft.made ? 'Your drink plan' : 'Party Planner'}</h1>
@@ -380,10 +407,10 @@ export default function Planner() {
               </form>
             </section>
 
-            <div className={styles.results}>
+            {!draft.made ? examples : <div className={styles.results}>
               <section className={styles.listPanel} aria-labelledby="list-title">
                 <h2 id="list-title" className={styles.srOnly}>Bottles, quantities and cost</h2>
-                {!list && <p className={styles.empty}>{draft.made && !chips.length ? 'Pick a drink to see your plan.' : draft.made ? 'Add people and a budget to see your plan.' : 'Your plan shows here.'}</p>}
+                {!list && <p className={styles.empty}>{!chips.length ? 'Pick a drink to see your plan.' : 'Add people and a budget to see your plan.'}</p>}
                 {list && !list.lines.length && <p className={styles.empty}>Out of stock. Pick another drink.</p>}
                 {list && list.lines.length > 0 && <>
                   <div className={styles.totals}>
@@ -426,7 +453,7 @@ export default function Planner() {
                 {message && <p className={`${styles.notice} ${message === copiedMessage ? styles.noticeOk : ''}`.trim()} role="status">{message}</p>}
                 {copyText && <textarea className={styles.copyBox} aria-label="Your list" readOnly value={copyText} rows={8} onFocus={event => event.currentTarget.select()} />}
               </section>
-            </div>
+            </div>}
           </div>
         </>}
       </main>

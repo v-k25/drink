@@ -54,7 +54,17 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
       assert.match(found.html, /<div class="[^"]*behindWall[^"]*" inert=""/, address)
       assert.match(found.html, /role="dialog" aria-modal="true" aria-label="Age check"/, address)
       if (bottle && guides.includes(slug(bottle))) assert.ok(found.html.includes('href="/jaipur/' + slug(bottle) + '-prices"'))
-      if (bottle) { assert.ok(found.description.includes('₹' + (bottle.pricePaise / 100).toLocaleString('en-IN', { minimumFractionDigits: bottle.pricePaise % 100 ? 2 : 0 }) + ' in Jaipur') && /estimate/.test(found.description), `${address}: ${found.description}`); return }
+      if (bottle) {
+        const rupees = value => '₹' + value.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })
+        const unit = rupees(bottle.pricePaise / bottle.sizeMl) + ' per 100 ml'
+        assert.equal(found.title, bottle.name + ' ' + bottle.sizeMl + ' ml price in Jaipur | Socifer')
+        assert.ok(found.description.includes(rupees(bottle.pricePaise / 100) + ' in Jaipur (estimate)') && found.description.includes(unit), address)
+        assert.ok(found.html.includes(unit) && found.html.includes('id="price-questions"'), address)
+        const others = bottles.filter(row => row.id !== id && row.brand === bottle.brand && row.name === bottle.name)
+        assert.equal(found.html.includes('id="sizes"'), others.length > 0, address)
+        for (const row of others) assert.ok(found.html.includes('href="/find-my-drink/bottle/' + row.id + '"'), address)
+        return
+      }
       const [data] = found.data
       assert.deepEqual([data['@type'], data.name, data.recipeInstructions.length, data.recipeIngredient.length], ['Recipe', recipe.name, recipe.preparation.length, recipe.ingredients.length], address)
       const picture = await fetch(origin + new URL(data.image).pathname, { method: 'HEAD' })
@@ -87,7 +97,11 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
       for (const source of [home, directory]) assert.ok(source.html.includes('href="' + path + '"'))
       for (const row of bottles) assert.equal(guide.html.includes('href="/find-my-drink/bottle/' + row.id + '"'), slug(row) === kind)
     }
-    assert.match((await page('/party-planner')).html, /₹500 per person/)
+    const planner = await page('/party-planner')
+    assert.match(planner.html, /₹500 per person/)
+    assert.match(planner.html, /House party drinks budgets/)
+    assert.match(planner.html, /₹9,600 list for 20 guests/)
+    assert.ok(planner.html.includes('href="/recipes/mocktails"'))
     assert.match(directory.html, /role="dialog" aria-modal="true" aria-label="Age check"/)
     for (const path of wanted.filter(path => path.startsWith('/find-my-drink/') && path !== '/find-my-drink/directory')) {
       assert.ok(directory.html.includes('href="' + path + '"'), path)

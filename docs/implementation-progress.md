@@ -1,5 +1,13 @@
 # Implementation progress
 
+### Party Planner search expansion — local verification
+
+Expanded /party-planner with three illustrative budgets, questions about costs and quantities, a mocktail collection link and revised description. Examples are readable before eligibility and editable afterwards. Applying one keeps drink types and resets quantity overrides like a guest-count change. Generated plans retain their existing layout. Fixture production build, TypeScript, 239-page SEO crawl, planner suites (including 2,670 plans), retry and browser tests passed. Checked keyboard disclosures and narrow layouts before and after eligibility. Existing pnpm warnings remain. Pending deployment alongside bottle updates.
+
+### Bottle search and comparisons — local verification
+
+All 141 fixture listings now include pack size in the Jaipur price title, estimated cost per 100 ml and catalogue-based questions. Alternative cards show unit prices. Savings compare equal volumes only. Five drinks have more than one listed size. Existing URLs and age checks remain intact. Fixture production build, TypeScript, pairing, 239-page SEO crawl, age-wall suite and whitespace checks passed. Chromium checked five listings at 320, 390, 768 and 1440 px, keyboard disclosure controls and a 650 to 500 ml size switch. Existing pnpm drift warnings remain. Pending deployment.
+
 ### Production recipe collections — bd16ace
 
 Vercel deployed main. The live 239-page SEO crawl, 38 recipe card checks, responsive layouts and age checks with and without JavaScript passed. Google accepted the sitemap and reported 239 discovered pages. Cocktails entered the priority queue. Google declined the separate mocktails request due to its daily quota. Reinspect before retrying after reset. IndexNow accepted 83 updated URLs (HTTP 200). Neither collection was indexed at inspection.

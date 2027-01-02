@@ -13,6 +13,19 @@
 .page h1 { font-size: min(clamp(1.875rem, 1.4rem + 2vw, 3rem), 10vw); }
 .page h2 { font-size: min(1.125rem, 6vw); letter-spacing: .02em; }
 .page :is(h1, h2, h3):focus { outline: none; }
+.examples { width: 100%; max-width: 640px; margin-inline: auto; min-width: 0; }
+.examples h2 { margin-bottom: 8px; }
+.examples ul { display: grid; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.examples li > * { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px; width: 100%; border-radius: var(--radius-md); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; text-align: left; }
+.examples span { color: var(--text-muted); font-size: .875rem; }
+.examples button, .examples summary { cursor: pointer; }
+.examples button:is(:hover, :focus-visible) { border-color: var(--accent); }
+.examples b { margin-left: auto; color: var(--accent); }
+.examples details { border-bottom: 1px solid var(--line); }
+.examples summary { padding-block: 12px; font-weight: 700; }
+.examples details p { margin: 0 0 12px; color: var(--text-muted); }
+.examples a { display: inline-block; color: var(--accent); text-decoration: none; padding: 12px 0; font-weight: 700; }
+@media (max-width: 560px) { .examples strong { flex-basis: 100%; } }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .introTools { display: flex; flex: none; gap: var(--space-2); }
 .iconButton { display: inline-grid; place-items: center; flex: none; width: var(--target-min); height: var(--target-min); padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; }
@@ -157,7 +170,7 @@
 @media screen and (max-width: 1023.98px) {
   .page { gap: var(--space-4); padding-top: var(--space-3); }
   .page h1 { font-size: min(1.5rem, 8vw); }
-  .made .party, .layout:not(.made) .results { display: none; }
+  .made .party { display: none; }
   .party { gap: var(--space-4); max-width: 640px; width: 100%; margin-inline: auto; padding: 0; border: 0; background: transparent; }
   .results { max-width: 760px; width: 100%; margin-inline: auto; }
   .layout { animation: arrive .22s ease-out; }

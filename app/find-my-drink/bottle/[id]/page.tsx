@@ -23,17 +23,18 @@ import styles from '../../finder.module.css'
 const RECIPES = 4
 type Props = { params: Promise<{ id: string }> }
 const money = (paise: number) => formatMoney(paise).replace(/\.00$/, '')
+const unitPrice = (item: Bottle) => money(Math.round(item.pricePaise * 100 / item.sizeMl)) + ' per 100 ml'
 const readBottles = async (): Promise<Bottle[] | null> => { try { return toBottles(await readCatalogue()) } catch { return null } }
 
-// What people search for: the name and its price here. The size tells two packs of one drink apart.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const bottles = await readBottles(), bottle = bottles?.find(item => item.id === id)
   if (!bottles || !bottle) return { title: 'Explore bottles | Socifer' }
-  const size = sizeLabel(bottle.sizeMl), sizes = bottles.filter(item => sameDrink(item, bottle)).length
+  const size = sizeLabel(bottle.sizeMl)
+  const otherSize = bottles.some(item => item.id !== bottle.id && sameDrink(item, bottle))
   return {
-    title: `${bottle.name} price in Jaipur${sizes > 1 ? `, ${size}` : ''} | Socifer`,
-    description: `${bottle.name}, ${size}: about ${money(bottle.pricePaise)} in Jaipur (estimate). ${kindLabel(bottle.kind)}, ${bottle.abv}% alcohol. Compare similar bottles.`,
+    title: `${bottle.name} ${size} price in Jaipur | Socifer`,
+    description: `${bottle.name}, ${size}: about ${money(bottle.pricePaise)} in Jaipur (estimate). ${unitPrice(bottle)}. ${bottle.abv}% alcohol.${otherSize ? ' Compare sizes.' : ''}`,
   }
 }
 
@@ -44,6 +45,8 @@ export default async function BottlePage({ params }: Props) {
   const bottle = bottles.find(item => item.id === id)
   if (!bottle) notFound()
   const { less, similar, nearby, sizes } = similarBottles(bottles, bottle)
+  const size = sizeLabel(bottle.sizeMl)
+  const cheaper = less.find(item => item.sizeMl === bottle.sizeMl)
   const reviews = await readReviews('bottle', [bottle, ...sizes].map(item => item.id))
   const rows = recipes.state === 'ok' ? recipesFor(bottle, recipes.data) : []
   const kind = kindLabel(bottle.kind), flavour = flavourLabel(bottle.flavour, bottle.kind)
@@ -51,7 +54,7 @@ export default async function BottlePage({ params }: Props) {
   const group = (title: string, slug: string, list: Bottle[], saving = false) => list.length > 0 && <section className={styles.kindGroup} aria-labelledby={slug}>
     <h2 id={slug}>{title}</h2>
     <ul className={styles.bottleGrid}>{list.map(item => <BottleCard key={item.id} bottle={item}
-      note={saving && item.sizeMl === bottle.sizeMl ? `${money(bottle.pricePaise - item.pricePaise)} less` : undefined} />)}</ul>
+      note={saving && item.sizeMl === bottle.sizeMl ? `${unitPrice(item)} · ${money(bottle.pricePaise - item.pricePaise)} less` : unitPrice(item)} />)}</ul>
   </section>
   const guide = guides.find(item => item === bottle.kind)
   const page = <Shell current="bottles">
@@ -61,16 +64,33 @@ export default async function BottlePage({ params }: Props) {
       <div className={styles.bottleHero}>
         <BottlePicture bottle={bottle} className={styles.bottleLarge} />
         <div>
-          <p className={styles.typeLine}>{kind}</p>
+          <p className={styles.typeLine}>{kind} · {size}</p>
           <h1>{bottle.name}</h1>
           <p className={styles.bottleCost}>{money(bottle.pricePaise)}</p>
-          <p className={styles.hint}>{PRICE_LABEL}. Shops may differ.</p>
+          <p className={styles.hint}>{PRICE_LABEL} · {unitPrice(bottle)}</p>
           <Save id={'bottle:' + bottle.id} name={`${bottle.name}, ${sizeLabel(bottle.sizeMl)}`} />
         </div>
       </div>
       <ul className={styles.specChips} aria-label="Bottle details">{facts.map(([label, value]) => <li key={label} className={styles.specChip}><small>{label}</small> <span>{value}</span></li>)}</ul>
       <Reviews target={{ kind: 'bottle', id: bottle.id }} name={bottle.name} reviews={reviews} />
       {group('Other sizes', 'sizes', sizes)}
+      <section className={styles.priceQuestions} aria-labelledby="price-questions">
+        <h2 id="price-questions">Jaipur price questions</h2>
+        <details>
+          <summary>How much does {bottle.name} cost in Jaipur?</summary>
+          <p>Socifer’s Jaipur catalogue estimates {money(bottle.pricePaise)} for {size}. This is a planning estimate. Shop prices and availability can vary.</p>
+        </details>
+        <details>
+          <summary>Which sizes are listed?</summary>
+          {sizes.length ? <p>{[bottle, ...sizes].sort((a, b) => a.sizeMl - b.sizeMl)
+            .map(item => sizeLabel(item.sizeMl) + ' at ' + money(item.pricePaise)).join(' · ')}</p>
+            : <p>Our catalogue lists only the {size} size for this drink. Other sizes may be available in shops.</p>}
+        </details>
+        {cheaper && <details>
+          <summary>Is there a lower-priced option for {size}?</summary>
+          <p>{cheaper.name} has a similar flavour profile and costs an estimated {money(cheaper.pricePaise)} for {size}, or {money(bottle.pricePaise - cheaper.pricePaise)} less.</p>
+        </details>}
+      </section>
       {group('Similar flavour, for less', 'less', less, true)}
       {group('Similar flavour', 'similar', similar)}
       {group('Close in price', 'nearby', nearby)}

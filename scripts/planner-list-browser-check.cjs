@@ -36,6 +36,9 @@ async function main() {
 
     // Age check first, then the owner's three questions; nothing is worked out until Generate.
     await page.goto(origin + '/party-planner')
+    const examples = page.getByRole('region', { name: 'House party drinks budgets' })
+    await examples.waitFor()
+    assert.equal(await examples.getByRole('button').count(), 0)
     await page.getByLabel(/I meet the legal drinking-age/).check()
     await page.getByRole('button', { name: 'Continue to planner', exact: true }).click()
     const title = name => page.getByRole('heading', { name, level: 1, exact: true })
@@ -55,6 +58,15 @@ async function main() {
     assert.equal(await budget(party).inputValue(), '10,000')
     await party.getByText('₹500 a person', { exact: true }).waitFor()
     assert.deepEqual(await party.getByRole('group', { name: 'Drinks' }).getByRole('button').allTextContents(), ['Beer', 'Rum', 'Whiskey', 'Vodka', 'Gin', 'Wine', 'Brandy', 'Tequila', 'Ready to drink'])
+    await type(party, 'Beer').click()
+    for (const [count, total, each] of [[10, '3,000', 300], [50, '20,000', 400], [20, '10,000', 500]]) {
+      await examples.getByRole('button', { name: new RegExp(count + ' guests') }).click()
+      assert.equal(await people(party).inputValue(), String(count))
+      assert.equal(await budget(party).inputValue(), total)
+      await party.getByText('₹' + each + ' a person', { exact: true }).waitFor()
+      assert.ok(await pressed(type(party, 'Beer')))
+    }
+    await type(party, 'Beer').click()
     // Exactly the flowchart: nothing else is asked.
     assert.equal(await party.locator('fieldset, details, select, input[type="date"]').count(), 1, 'only the drink type group')
     assert.equal(await party.locator('input').count(), 3, 'people, budget and its slider')

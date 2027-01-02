@@ -304,6 +304,10 @@
 .bottleText strong a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .bottle > :last-child { position: relative; z-index: 1; }
 @media (hover: hover) { .bottle:hover { border-color: var(--line-strong); } }
+.priceQuestions details { border-bottom: 1px solid var(--line-strong); }
+.priceQuestions summary { padding: 14px 0; cursor: pointer; font-weight: 700; overflow-wrap: anywhere; }
+.priceQuestions summary:is(:hover, :focus-visible) { color: var(--accent); }
+.priceQuestions details p { margin: 0 0 16px; color: var(--text-muted); line-height: 1.55; }
 .bottlePage { display: grid; gap: var(--space-5); }
 .bottleHero { display: grid; grid-template-columns: minmax(110px, 2fr) 3fr; gap: var(--space-4); align-items: center; }
 .bottleHero > div { min-width: 0; overflow-wrap: anywhere; }

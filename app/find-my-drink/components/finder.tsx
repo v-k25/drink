@@ -108,7 +108,7 @@ export default function Finder({ bottles, initial }: { bottles: Bottle[]; initia
       </>}
       {step && <div className={styles.sipProgress}>
         {number > 1 && <button type="button" className={styles.backLink} onClick={() => go(answers, STEPS[number - 2])}><ArrowLeftIcon size={18} />Back</button>}
-        <p className={styles.srOnly}>Step {number} of {STEPS.length}</p>
+        <p className={styles.stepCount}>Step {number} of {STEPS.length}</p>
         <span className={styles.sipBar} aria-hidden="true">{STEPS.map((item, index) => <span key={item} data-on={index < number || undefined} />)}</span>
       </div>}
     </header>

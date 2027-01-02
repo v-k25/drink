@@ -44,7 +44,7 @@ export default function Discovery({ pool, initial, pageRows, returnTo, query }: 
   return <div className={styles.discovery}>
     {choices.length > 0 && <section aria-labelledby="choices-title">
       <div className={styles.sectionHeading}>
-        <h2 id="choices-title">A few good choices</h2>
+        <h2 id="choices-title">Top picks</h2>
         {ready && <button type="button" className={styles.pickButton} onClick={pick}><ShuffleIcon />Pick for me</button>}
       </div>
       <p className={`${styles.pickStatus} ${styles.srOnly}`} role="status">{message || 'Picked from your current matches.'}</p>

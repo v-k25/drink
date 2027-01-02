@@ -67,6 +67,11 @@ async function main() {
       const cards = await page.locator('article').evaluateAll(articles => articles.map(article => article.id))
       assert.equal(new Set(cards).size, cards.length, 'no duplicated initial recommendation or full-browse cards')
       assert.equal((await choiceIds()).length, 3)
+      if (width <= 390) {
+        const cards = page.locator('section[aria-labelledby="choices-title"] article')
+        const first = await cards.first().boundingBox(), second = await cards.nth(1).boundingBox()
+        assert.ok(first.y < 440 && first.y === second.y && first.x + first.width <= second.x, 'two recipes visible at ' + width)
+      }
       const searchBox = await page.getByLabel('Search by name or ingredient').boundingBox()
       if (width < 800) assert.ok(searchBox.y + searchBox.height < 600, 'compact entry keeps search above first substantial scroll')
       for (const element of await page.locator('main a, main button, summary').all()) {

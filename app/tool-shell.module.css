@@ -33,14 +33,14 @@
 .footer nav { display:flex; flex-wrap:wrap; gap:0 20px; color:var(--text) }
 .footer a:hover { text-decoration:underline }
 @media(max-width:850px){
-  .top { padding:12px 0; gap:10px }
+  .top { padding:5px 0; gap:5px 10px }
   .wordmark svg { width:clamp(90px,29vw,130px) }
   .city { font-size:.8125rem; padding-left:9px; gap:2px }
   .search { width:100%; order:1 }
   .account { font-size:.8125rem; margin-left:auto }
-  .nav { gap:0; justify-content:space-around }
-  .nav a { flex-direction:column; gap:5px; line-height:1.4; font-size:.75rem; padding:6px 2px 10px }
+  .nav { gap:0; justify-content:space-evenly }
+  .nav a { flex:1 0 auto; flex-direction:column; justify-content:center; min-width:44px; gap:2px; line-height:1.35; font-size:.75rem; padding:5px 3px 6px }
 }
 /* One row on the narrowest phones: the pin goes before anything useful does. */
-@media(max-width:359.98px){ .top { gap:8px } .city svg { display:none } }
+@media(max-width:359.98px){ .top { gap:5px } .city svg { display:none } }
 @media print { .header,.footer { display:none } .root { background:white } }

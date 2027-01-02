@@ -23,6 +23,16 @@ async function check() {
       await page.setViewportSize({ width, height: 844 })
       await page.goto(origin)
       await shot('home-' + width)
+      const tools = page.getByRole('region', { name: 'Free tools, no sign-up' }).getByRole('link')
+      assert.equal(await tools.count(), 2)
+      for (const tool of await tools.all()) {
+        const box = await tool.boundingBox()
+        assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 600, 'both tools visible at ' + width)
+      }
+      for (const tab of await page.locator('header nav a').all()) {
+        const box = await tab.boundingBox()
+        assert.ok(box.width >= 44 && box.height >= 44, 'navigation target at ' + width)
+      }
       await page.locator('a[href*="dn-mojito"]').first().click()
       if (width === 390) {
         await page.locator('[name="eligible"]').check()
@@ -35,6 +45,10 @@ async function check() {
       await shot('recipe-' + width)
       if (width === 390) await save.click()
       await link('Bottles').click()
+      const firstBottle = page.locator('main li:has(button[aria-label^="Save "])').first()
+      await page.getByPlaceholder('Search by brand or bottle').waitFor()
+      await firstBottle.waitFor()
+      if (width <= 390) assert.ok((await firstBottle.boundingBox()).y < 510, 'bottles visible without scrolling')
       await page.getByPlaceholder('Search by brand or bottle').fill('Smirnoff')
       const bottle = page.locator('main button[aria-label^="Save "]').first()
       await bottle.waitFor()
@@ -90,6 +104,10 @@ async function check() {
     await page.getByRole('dialog').waitFor({ state: 'detached' })
     await page.getByPlaceholder('Search by brand or bottle').fill('zz-no-such-bottle')
     await page.getByText(/No matches/).waitFor()
+    await page.getByRole('button', { name: 'Clear search and filters' }).click()
+    assert.equal(await page.getByPlaceholder('Search by brand or bottle').inputValue(), '')
+    assert.equal(new URL(page.url()).search, '?mode=bottles')
+    await page.locator('main li').first().waitFor()
     const sharp = require('sharp')
     for (const row of require('./fixtures/guided-discovery/recipes.json')) {
       const image = await sharp('public/images/discover/' + row.id + '.webp').metadata()

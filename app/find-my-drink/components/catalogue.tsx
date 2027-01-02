@@ -48,6 +48,14 @@ export default function Catalogue({ bottles, recipes, initial }: { bottles: Bott
     for (const [key, value] of [['q', next.query.trim()], ['kind', next.kind], ['flavour', next.flavour], ['strength', next.strength], ['upto', next.upTo]]) if (value) p.set(key, value)
     window.history.replaceState(null, '', '/find-my-drink?' + p.toString())
   }
+  const categories = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const strip = categories.current
+    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (strip && selected && strip.scrollWidth > strip.clientWidth) {
+      strip.scrollLeft = selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2
+    }
+  }, [kind])
   const needle = query.trim()
   const result = bottles && searchBottles(bottles, query)
   const found = result?.items.filter(b => !kind || b.kind === kind).sort((a,b) => a.pricePaise - b.pricePaise)
@@ -70,12 +78,12 @@ export default function Catalogue({ bottles, recipes, initial }: { bottles: Bott
   const pickKind = (next: string) => update({ kind: next, flavour: '', strength: '', upTo: '' })
   // One group per kind of drink until someone picks a kind or searches; then one plain list.
   const groups = !kind && !needle && matches ? KINDS.map(k => [k, matches.filter(b => b.kind === k)] as const).filter(([, list]) => list.length) : null
-  return <section className={styles.finder}>
-    <div className={styles.titleRow}><h1>Explore bottles</h1>{bottles && <ReviewADrink bottles={bottles} recipes={recipes} />}</div>
-    <p>{PRICE_LABEL}, lowest first. Shops may differ. Socifer doesn’t sell or deliver alcohol.</p>
+  return <section className={`${styles.finder} ${styles.catalogue}`}>
+    <div className={styles.titleRow}><h1>Bottles</h1>{bottles && <ReviewADrink bottles={bottles} recipes={recipes} />}</div>
+    <p className={styles.priceNote}>{PRICE_LABEL}. Shops may differ. Socifer doesn’t sell or deliver alcohol.</p>
     {!matches ? <p>Prices aren’t loading right now. <a href="/find-my-drink?mode=bottles">Try again</a></p> : <>
       <input type="search" className="sf-input" placeholder="Search by brand or bottle" aria-label="Search by brand or bottle" value={query} onChange={e => update({ query: e.target.value })} />
-      <div className={`${styles.guideChoices} ${styles.kindRow}`}>
+      <div ref={categories} role="group" aria-label="Bottle category" className={`${styles.guideChoices} ${styles.kindRow}`}>
         {['', ...KINDS.filter(k => bottles?.some(b => b.kind === k))].map(k =>
           <button key={k} type="button" className={styles.filter} aria-pressed={kind === k} onClick={() => pickKind(k)}>{k ? kindLabel(k as Kind) : 'All'}</button>)}
       </div>
@@ -95,7 +103,8 @@ export default function Catalogue({ bottles, recipes, initial }: { bottles: Bott
           {flavours.map(item => <button type="button" key={item.flavour} className={styles.filter} aria-pressed={flavour === item.flavour} onClick={() => update({ flavour: flavour === item.flavour ? '' : item.flavour })}>{flavourLabel(item.flavour, ofKind[0].kind)} <span className={styles.count}>{item.count}</span></button>)}
         </div></fieldset>}
       </Sheet>}
-      <p role="status" ref={status} tabIndex={-1}>{matches.length ? `${matches.length} ${matches.length === 1 ? 'bottle' : 'bottles'}${result?.close ? ' with a similar spelling' : ''}` : 'No matches. Try another category or clear a filter.'}</p>
+      <p role="status" ref={status} tabIndex={-1}><span>{matches.length ? `${matches.length} ${matches.length === 1 ? 'bottle' : 'bottles'}${result?.close ? ' with a similar spelling' : ''}` : 'No matches. Try another category or clear a filter.'}</span>{matches.length > 0 && (groups ? ' · Lowest first by category' : ' · Lowest price first')}</p>
+      {!matches.length && <button type="button" className={styles.secondary} onClick={() => { update({ query: '', kind: '', flavour: '', strength: '', upTo: '' }); status.current?.focus() }}>Clear search and filters</button>}
       {!matches.length && needle && <p><Link href={'/find-my-drink?mode=browse&q=' + encodeURIComponent(needle)}>Search recipes for “{needle}”</Link></p>}
       {groups ? groups.map(([k, list]) => <section key={k} className={styles.kindGroup} aria-labelledby={'kind-' + k}>
         <div className={styles.kindHead}>

@@ -30,26 +30,25 @@ export default function Home() {
       <h1 className={styles.srOnly}>Discover drinks and plan a party in Jaipur</h1>
       <section className={styles.hero} aria-label="Free tools, no sign-up">
         <Link href="/party-planner">
-          <small>Party planner</small><strong>Hosting<br />in Jaipur?</strong><b>Build a shopping list　→</b>
+          <small>Party planner</small><strong>Hosting<br />in Jaipur?</strong><b>Build my list →</b>
         </Link>
         <Link href="/find-my-drink">
-          <small>Find a drink</small><strong>What’s your<br />drink?</strong><b>Take the quiz　→</b>
+          <small>Find a drink</small><strong>What’s your<br />drink?</strong><b>Take the quiz →</b>
         </Link>
       </section>
-      <div className={styles.heading}><h2>Recipes with 3 ingredients or fewer</h2></div>
-      <RecipeLinks />
-      <div className={styles.heading}><h2>Jaipur prices</h2><Link href="/find-my-drink/directory" prefetch={false}>All drinks →</Link></div>
-      <GuideLinks />
-      <Link className={styles.venues} href="/venues"><span>Run a venue in Jaipur?</span><b>Partner with us →</b></Link>
       <section aria-labelledby="picks">
         <div className={styles.heading}><h2 id="picks">Cocktail picks</h2><Link href={browse + '&drink=cocktail'}>See all →</Link></div>
         <div className={styles.shelf}>
           {picks.map(([id, name, base]) => <Link key={id} href={`/find-my-drink/${id}?from=${encodeURIComponent(browse)}`} prefetch={false}>
-            <img src={`/images/discover/${id}.webp`} alt="" width="412" height="390" />
+            <img src={`/images/discover/${id}.webp`} alt="" width="412" height="390" loading="lazy" />
             <strong>{name}</strong><small>{base} · Cocktail</small>
           </Link>)}
         </div>
       </section>
+      <div className={styles.heading}><h2>3 ingredients or fewer</h2></div>
+      <RecipeLinks />
+      <div className={styles.heading}><h2>Jaipur prices</h2><Link href="/find-my-drink/directory" prefetch={false}>All drinks →</Link></div>
+      <GuideLinks />
       <section aria-labelledby="ingredients">
         <div className={styles.heading}><h2 id="ingredients">What do you have?</h2><Link href={browse + '&pantry=open#use-what-i-have'}>Pantry →</Link></div>
         <div className={styles.fruit}>
@@ -63,6 +62,7 @@ export default function Home() {
         <div className={styles.heading}><h2 id="collections">Explore more</h2></div>
         <div className={styles.collections}>{collections.map(([name, href]) => <Link className="sf-btn sf-btn--secondary" key={name} href={href}>{name}</Link>)}</div>
       </section>
+      <Link className={styles.venues} href="/venues"><span>Run a venue in Jaipur?</span><b>Partner with us →</b></Link>
       <section className={styles.join} id="early-access" aria-labelledby="early-title">
         <div><h2 id="early-title">Jaipur table bookings</h2><p>Bookings aren’t open yet. Get one email when they launch.</p></div>
         <EarlyAccessForm />

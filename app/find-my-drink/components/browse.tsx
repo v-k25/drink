@@ -5,7 +5,7 @@ import Pantry from './pantry'
 import { NothingPublished, Unavailable } from './states'
 import Shell from './shell'
 import { SearchIcon } from './icons'
-import { ArrowLeftIcon, ArrowRightIcon, CloseIcon } from '../../icons'
+import { ArrowRightIcon, CloseIcon } from '../../icons'
 import { capitalize, type RecipeRow } from '../recipe'
 import type { Bottle } from '../../catalogue/bottle'
 import { BottleCard } from './bottle-card'
@@ -44,8 +44,7 @@ export default function Browse({ state, data, filters, cursor, eligibleRows, bot
   </div>
   return <Shell current="recipes">
     <div className={styles.listingHead}>
-      <Link className={styles.backLink} href="/find-my-drink"><ArrowLeftIcon size={18} />All ways to find a drink</Link>
-      <h1>{hasLibrary && data ? `All ${data.eligibleTotal} recipes` : 'All recipes'}</h1>
+      <h1>{hasLibrary && data && !activeCount ? `All ${data.eligibleTotal} recipes` : 'Recipes'}</h1>
     </div>
     {state === 'unavailable' && <div className={styles.listingState}><div className={styles.card}><Unavailable /></div></div>}
     {(state === 'not-ready' || (state === 'ok' && data?.eligibleTotal === 0)) && <div className={styles.listingState}><div className={styles.card}><NothingPublished /></div></div>}
@@ -55,15 +54,15 @@ export default function Browse({ state, data, filters, cursor, eligibleRows, bot
           <form method="get" action="/find-my-drink" className={styles.searchForm} role="search">
             <input type="hidden" name="mode" value="browse" />
             {filters.drinkType !== 'all' && <input type="hidden" name="drink" value={filters.drinkType} />}{filters.types.map(type => <input key={type} type="hidden" name="type" value={type} />)}{tastes.length > 0 && <input type="hidden" name="taste" value={tastes.join(',')} />}{filters.method && <input type="hidden" name="method" value={filters.method} />}{filters.maxIngredients !== null && <input type="hidden" name="max" value={String(filters.maxIngredients)} />}
-            <label className={styles.srOnly} htmlFor="recipe-search">Search by name or ingredient</label><div className={styles.searchField}><SearchIcon /><input id="recipe-search" type="search" name="q" defaultValue={filters.q} placeholder="Search by name or ingredient" /><button type="submit" className={styles.searchSubmit}><span className={styles.srOnly}>Search</span><ArrowRightIcon size={20} /></button></div>
+            <label className={styles.srOnly} htmlFor="recipe-search">Search by name or ingredient</label><div className={styles.searchField}><SearchIcon /><input id="recipe-search" type="search" name="q" defaultValue={filters.q} placeholder="Name or ingredient" /><button type="submit" className={styles.searchSubmit}><span className={styles.srOnly}>Search</span><ArrowRightIcon size={20} /></button></div>
           </form>
-          <nav className={styles.typeControl} aria-label="Drink type">{data.typeChips.map(chip => <FilterChoice key={chip.value} href={hrefWith(filters, { drinkType: chip.value })} className={filters.drinkType === chip.value ? styles.typeActive : styles.typeOption} current={filters.drinkType === chip.value}>{chip.value === 'all' ? 'All' : chip.value === 'mocktail' ? 'Mocktails' : 'Cocktails'} <span className={styles.count} aria-hidden="true">{chip.count}</span><span className={styles.srOnly}>({chip.count})</span></FilterChoice>)}</nav>
+          <nav className={styles.typeControl} aria-label="Drink type">{data.typeChips.map(chip => <FilterChoice key={chip.value} href={hrefWith(filters, { drinkType: chip.value })} className={filters.drinkType === chip.value ? styles.typeActive : styles.typeOption} current={filters.drinkType === chip.value}>{chip.value === 'all' ? 'All' : chip.value === 'mocktail' ? 'Mocktails' : 'Cocktails'} {chip.value !== 'all' && <span className={styles.count} aria-hidden="true">{chip.count}</span>}<span className={styles.srOnly}>({chip.count})</span></FilterChoice>)}</nav>
         </section>
         {activeCount > 0 && <div className={styles.activeFilters} aria-label="Active filters">{filters.q && <FilterChoice className={styles.filterActive} href={hrefWith(filters, { q: '' })}>Search: {filters.q}<CloseIcon size={16} /></FilterChoice>}{filters.drinkType !== 'all' && <FilterChoice className={styles.filterActive} href={hrefWith(filters, { drinkType: 'all' })}>{filters.drinkType === 'mocktail' ? 'Mocktails' : 'Cocktails'}<CloseIcon size={16} /></FilterChoice>}{filters.types.map(type => <FilterChoice key={type} className={styles.filterActive} href={hrefWith(filters, { types: filters.types.filter(value => value !== type) })}>{capitalize(type)}<CloseIcon size={16} /></FilterChoice>)}{tastes.map(taste => <FilterChoice key={taste} className={styles.filterActive} href={hrefWith(filters, { tastes: tastes.filter(value => value !== taste) })}>{capitalize(taste)}<CloseIcon size={16} /></FilterChoice>)}{filters.method && <FilterChoice className={styles.filterActive} href={hrefWith(filters, { method: null })}>{capitalize(filters.method)}<CloseIcon size={16} /></FilterChoice>}{filters.maxIngredients !== null && <FilterChoice className={styles.filterActive} href={hrefWith(filters, { maxIngredients: null })}>Up to {filters.maxIngredients} ingredients<CloseIcon size={16} /></FilterChoice>}{activeCount > 0 && <FilterChoice className={styles.resetFilters} href="/find-my-drink?mode=browse">Clear all</FilterChoice>}</div>}
         <aside className={styles.filterPanel} aria-label="Recipe refinement"><FilterSheet count={activeCount} resultCount={data.total}>{facets}</FilterSheet>{facets}</aside>
         <div className={styles.resultsPanel}>
           <Pantry eligibleRows={eligibleRows} matchingRows={data.matchingRows} returnTo={returnTo} />
-          <div id="ordinary-results"><p className={styles.statusLine} role="status" aria-live="polite" aria-atomic="true">{data.total} {data.total === 1 ? 'recipe' : 'recipes'}{data.close && data.total > 0 ? ' with a similar spelling' : ''}</p>
+          <div id="ordinary-results"><p className={activeCount ? styles.statusLine : styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{data.total} {data.total === 1 ? 'recipe' : 'recipes'}{data.close && data.total > 0 ? ' with a similar spelling' : ''}</p>
           {/* The search box covers bottles too: a link when recipes match, the bottles themselves when none do. */}
           {bottles.length > 0 && data.total > 0 && <Link className={styles.bottleHits} href={bottleSearch}>{bottles.length} {bottles.length === 1 ? 'bottle' : 'bottles'} for “{filters.q}” <ArrowRightIcon size={18} /></Link>}
           {bottles.length > 0 && data.total === 0 && <section className={styles.kindGroup} aria-labelledby="bottle-hits">

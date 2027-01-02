@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production recipe metadata and language help — 99fbaca
+
+Vercel deployed main. The live 239-page SEO crawl passed including 79 recipe data checks. Chromium opened 89 distinct Hindi answers by keyboard and checked four widths after waiting for the planner form to finish loading. Age checks, three budget presets and plan generation passed. Google confirmed sitemap submission with 239 discovered URLs. IndexNow accepted all 89 updated URLs (HTTP 200). Search indexing and ranking changes remain unverified.
+
 ### Recipe metadata and Hindi / Hinglish help — local verification
 
 Updated titles and descriptions for 79 recipes. Recorded preparation times exist for 15. Added expandable Hinglish questions and Hindi answers to 79 recipes, nine Jaipur guides and Party Planner. Keep the ID-based notes aligned with future recipe edits. Existing English instructions, eligibility and URLs remain. Fixture production build, standalone TypeScript, whitespace, 239-page SEO and structured data checks, age checks and planner browser tests passed. Chromium opened 89 distinct answers by keyboard and checked 320, 390, 768 and 1440 px. Metric unit checks passed, live metric reads skipped without credentials. Existing pnpm warnings remain. Pending deployment.

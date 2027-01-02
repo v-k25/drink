@@ -1,5 +1,11 @@
 # Implementation progress
 
+### Internal linking — local verification
+
+Related recipes now link to neighbours grouped by drink type and base, ordered by method and name. Direct visits use canonical recipe links while filtered return paths remain intact. Cocktail collections and paired recipes link to relevant price guides. Bottles with matching short recipes link to the cocktail collection. No URLs added.
+
+Compared with 11 single-source recipes in the live audit, a local rendered HTML crawl found zero across 239 pages, with at least three distinct incoming sources per recipe and two per bottle. Fixture build, TypeScript, SEO, pairing, server checks, browse unit tests, age wall and Chromium navigation at 320–1440 px passed. Full live browse and legacy detail scripts lacked .env.local and recipe-curation snapshots respectively. Existing pnpm warnings remain. Pending deployment.
+
 ### Production bottle and planner release — 04f0a4a
 
 Vercel deployed main. All 239 production URLs passed the SEO crawl including 141 bottle pages. Verified size switching, keyboard FAQs, responsive layouts, three planner presets and list generation. The age suite passed with a 35-second timeout after one 10-second navigation timeout on JPR_001. Google accepted the sitemap (239 discovered) and queued the planner. JPR_053 was unindexed and Google declined its separate request due to daily quota. IndexNow accepted all 142 changed URLs (HTTP 200). Search refresh pending.

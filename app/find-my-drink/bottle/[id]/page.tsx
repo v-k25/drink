@@ -97,6 +97,7 @@ export default async function BottlePage({ params }: Props) {
       {rows.length > 0 && <section className={styles.kindGroup} aria-labelledby="recipes">
         <div className={styles.kindHead}><h2 id="recipes">{kind} recipes</h2>{rows.length > RECIPES && <Link href={`/find-my-drink?mode=browse&type=${bottle.kind}`}>See all<span className={styles.srOnly}> {kind.toLowerCase()} recipes</span></Link>}</div>
         <div className={styles.relatedGrid}>{rows.slice(0, RECIPES).map(row => <RecipeCard key={row.id} row={row} asHeading showType={false} />)}</div>
+        {rows.some(row => row.ingredients.length <= 3) && <Link className={styles.backLink} href="/recipes/cocktails" prefetch={false}>Easy cocktails with 3 ingredients or fewer →</Link>}
       </section>}
     </div>
   </Shell>

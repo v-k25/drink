@@ -230,6 +230,7 @@ async function unitChecks() {
     assert.deepEqual([detail.state, detail.data.id], ['ok', 'gin-2'])
     assert.deepEqual((await loadRecipe('negroni')), { state: 'ok', data: null }, 'an absent id must read ok with null (404)')
     assert.deepEqual((await loadRelated(detail.data)).data.map(row => row.id), ['gin-1', 'gin-3', 'gin-4', 'gin-5'], 'same spirit, without the recipe itself')
+    assert.deepEqual((await loadRelated((await loadRecipe('gin-5')).data)).data.map(row => row.id), ['gin-2', 'gin-3', 'gin-4', 'gin-6'], 'later recipes get links too')
     assert.deepEqual((await loadRelated((await loadRecipe('zero-1')).data)).data.map(row => row.id), ['zero-2'], 'mocktails go with mocktails')
     for (const url of requestedUrls) { assertEligibleParams(url); assert.equal(new URL(url).searchParams.get('id'), null, 'the id never reaches the query') }
 

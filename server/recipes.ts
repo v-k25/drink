@@ -151,6 +151,10 @@ export async function loadRecipe(id: string): Promise<ReadOutcome<RecipeRow | nu
 export async function loadRelated(recipe: RecipeRow, limit = 4): Promise<ReadOutcome<RecipeRow[]>> {
   const all = await loadRecipes()
   if (all.state !== 'ok') return all
-  const alike = (row: RecipeRow) => recipe.baseSpirit !== null ? row.baseSpirit === recipe.baseSpirit : row.alcoholType === recipe.alcoholType
-  return { state: 'ok', data: all.data.filter(row => row.id !== recipe.id && alike(row)).slice(0, limit) }
+  // Keep neighbours in both directions so the first four recipes don't get every link.
+  const group = all.data.filter(row => row.alcoholType === recipe.alcoholType && row.baseSpirit === recipe.baseSpirit)
+    .sort((a, b) => (a.preparationMethod ?? '').localeCompare(b.preparationMethod ?? '') || a.name.localeCompare(b.name, 'en-IN'))
+  const index = group.findIndex(row => row.id === recipe.id)
+  const start = Math.max(0, Math.min(index - Math.floor(limit / 2), group.length - limit - 1))
+  return { state: 'ok', data: group.slice(start, start + limit + 1).filter(row => row.id !== recipe.id).slice(0, limit) }
 }

@@ -34,6 +34,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     assert.deepEqual([...listed].sort(), wanted.map(address => SITE + address).sort(), 'the sitemap lists every page')
 
     const titles = new Map(), descriptions = new Map()
+    const relatedSources = new Map(recipes.map(row => [row.id, new Set()]))
     async function check(address) {
       const found = await page(address.slice(SITE.length) || '/'), id = address.split('/').at(-1), own = address.split('/').length === 4
       const recipe = recipes.find(row => row.id === id), bottle = bottles.find(row => row.id === id)
@@ -65,6 +66,15 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
         for (const row of others) assert.ok(found.html.includes('href="/find-my-drink/bottle/' + row.id + '"'), address)
         return
       }
+      for (const row of recipes) {
+        if (!found.html.includes('href="/find-my-drink/' + row.id + '"')) continue
+        assert.notEqual(row.id, recipe.id)
+        assert.equal(row.alcoholType, recipe.alcoholType)
+        assert.equal(row.baseSpirit, recipe.baseSpirit)
+        relatedSources.get(row.id).add(recipe.id)
+      }
+      if (recipe.alcoholType === 'mocktail') assert.doesNotMatch(found.html, /href="\/(jaipur\/|find-my-drink\/bottle\/)/)
+      else if (found.html.includes('href="/find-my-drink/bottle/')) assert.ok(found.html.includes('href="/jaipur/' + recipe.baseSpirit + '-prices"'), address)
       const [data] = found.data
       assert.deepEqual([data['@type'], data.name, data.recipeInstructions.length, data.recipeIngredient.length], ['Recipe', recipe.name, recipe.preparation.length, recipe.ingredients.length], address)
       const picture = await fetch(origin + new URL(data.image).pathname, { method: 'HEAD' })
@@ -73,6 +83,7 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     const queue = [...listed]
     await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await check(queue.shift()) }))
 
+    for (const [id, sources] of relatedSources) assert.ok(sources.size, id + ' missing related recipe links')
     // A filtered copy counts as the page itself, and so does a page opened from a list.
     for (const query of ['?mode=browse&q=lime', '?mode=bottles&kind=gin']) assert.ok(same((await page('/find-my-drink' + query)).canonical, SITE + '/find-my-drink'), query)
     assert.ok(same((await page('/find-my-drink/dn-negroni?from=%2Ffind-my-drink')).canonical, SITE + '/find-my-drink/dn-negroni'))
@@ -88,6 +99,8 @@ const same = (a, b) => a?.replace(/\/$/, '') === b.replace(/\/$/, '')
     for (const type of ['cocktail', 'mocktail']) {
       const path = '/recipes/' + type + 's'
       const collection = await page(path)
+      for (const kind of guides) assert.equal(collection.html.includes('href="/jaipur/' + kind + '-prices"'),
+        recipes.some(row => row.alcoholType === type && row.ingredients.length <= 3 && row.baseSpirit === kind), path + ' ' + kind)
       for (const source of [home, directory]) assert.ok(source.html.includes('href="' + path + '"'))
       for (const row of recipes) assert.equal(collection.html.includes('href="/find-my-drink/' + row.id + '"'), row.alcoholType === type && row.ingredients.length <= 3, row.id)
     }

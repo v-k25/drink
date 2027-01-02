@@ -3,6 +3,8 @@ import { eligibilityAccepted } from '../../server/age-gate'
 import { loadRecipes } from '../../server/recipes'
 import { AgeWall } from '../find-my-drink/gate'
 import { metricIngredients } from '../find-my-drink/metric'
+import GuideLinks from '../jaipur/guide-links'
+import { guides } from '../jaipur/guides'
 import InfoPage from '../info-page'
 import styles from './collection.module.css'
 
@@ -13,6 +15,7 @@ export default async function Collection({ type }: { type: 'cocktail' | 'mocktai
     .sort((a, b) => a.name.localeCompare(b.name, 'en-IN'))
   if (!drinks.length) notFound()
   const cocktail = type === 'cocktail'
+  const kinds = guides.filter(kind => drinks.some(row => row.baseSpirit === kind))
   const page = <InfoPage title={cocktail ? 'Easy cocktail recipes' : 'Easy mocktail recipes'}>
     <p>Each recipe lists three ingredients or fewer. Check the steps for extras like ice, garnishes or a salted rim.</p>
     <p>{cocktail
@@ -37,6 +40,10 @@ export default async function Collection({ type }: { type: 'cocktail' | 'mocktai
         </div>
       </section>
     })}
+    {cocktail && kinds.length > 0 && <>
+      <h2>Compare Jaipur prices for these cocktails’ base drinks</h2>
+      <GuideLinks kinds={kinds} />
+    </>}
   </InfoPage>
   return eligible ? page : <AgeWall>{page}</AgeWall>
 }

@@ -1,3 +1,4 @@
+import { guides, guideLabel, guidePath } from '../../jaipur/guides'
 import type { Bottle } from '../../catalogue/bottle'
 import { bottlesFor, standardDrinks, unlistedNames } from '../pairing'
 import { BottleCard } from './bottle-card'
@@ -33,6 +34,7 @@ export function DetailUnavailable() {
 export default function Detail({ recipe, related, bottles, reviews, returnTo }: { bottles: Bottle[]; reviews: Review[] | null; recipe: RecipeRow; related: RecipeRow[] | null; returnTo?: string }) {
   const resultsHref = safeResultsHref(returnTo)
   const pairs = bottlesFor(recipe, bottles), missing = unlistedNames(recipe), drinks = standardDrinks(recipe)
+  const guide = guides.find(kind => kind === pairs[0]?.kind)
   // Licensed photos must name the photographer and the licence.
   const photo = (credits as Record<string, PhotoCredit>)[recipe.id]
   // Metric display lines: each source line rewritten metric-first where it can be safely converted; stored quantities are never rewritten.
@@ -76,6 +78,7 @@ export default function Detail({ recipe, related, bottles, reviews, returnTo }: 
           <div className={styles.kindHead}><h2 id="pairing-title">Bottles that work</h2>{pairs.length > 0 && <Link href={`/find-my-drink?mode=bottles&kind=${pairs[0].kind}`}>See all</Link>}</div>
           {missing.length > 0 && <p className={styles.hint}>You also need {new Intl.ListFormat('en', { type: 'conjunction' }).format(missing)}, which we don’t list.</p>}
           {pairs.length > 0 && <ul className={styles.bottleGrid}>{pairs.map(bottle => <BottleCard key={bottle.id} bottle={bottle} />)}</ul>}
+          {guide && <Link className={styles.backLink} href={guidePath(guide)} prefetch={false}>Compare {guideLabel(guide).toLowerCase()} prices in Jaipur →</Link>}
         </section>}
         <Reviews target={{ kind: 'recipe', id: recipe.id }} name={recipe.name} reviews={reviews} />
         <details className={styles.sourceContext}>
@@ -88,7 +91,7 @@ export default function Detail({ recipe, related, bottles, reviews, returnTo }: 
         <a className={styles.backLink} href={`/recipes/${recipe.alcoholType}s`}>Easy {recipe.alcoholType}s with 3 ingredients or fewer →</a>
         {related !== null && related.length > 0 && <section className={styles.related} aria-labelledby="related-title">
           <h2 id="related-title">More like this</h2>
-          <div className={styles.relatedGrid}>{related.map(row => <RecipeCard key={row.id} row={row} returnTo={resultsHref} preserveAnchor />)}</div>
+          <div className={styles.relatedGrid}>{related.map(row => <RecipeCard key={row.id} row={row} returnTo={returnTo ? resultsHref : undefined} preserveAnchor />)}</div>
         </section>}
       </article>
     </div>

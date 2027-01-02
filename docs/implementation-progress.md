@@ -1,5 +1,9 @@
 # Implementation progress
 
+### Production internal linking — 3707aec
+
+Vercel deployed main. All 239 live pages passed SEO checks and had links from at least two other sitemap pages. All 79 recipes had at least three sources. The prior 11 single-source pages fell to zero. Chromium navigation across four widths and age checks passed. Google confirmed sitemap submission with 239 discovered pages. IndexNow accepted 212 URLs (HTTP 200). Indexing changes remain unverified.
+
 ### Internal linking — local verification
 
 Related recipes now link to neighbours grouped by drink type and base, ordered by method and name. Direct visits use canonical recipe links while filtered return paths remain intact. Cocktail collections and paired recipes link to relevant price guides. Bottles with matching short recipes link to the cocktail collection. No URLs added.

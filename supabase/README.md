@@ -4,7 +4,9 @@ The database behind Socifer, on the existing EkQuarter Supabase project. How it 
 
 The migration history was reconciled with production on 2026-12-25. Never edit an applied migration. Add a later one.
 
-### Pending release of private form inserts
+### Private form inserts — applied 2027-01-02
+
+Release sequence for reference. Do not reapply the migration.
 
 1. Check other EkQuarter clients for direct form writes or service-role reads, edits or deletes on these two tables. Those permissions will be removed. Confirm the existing server secret and service-role insert grants for both tables before switching writers.
 2. Deploy the server writers first. Verify both form paths with approved test data. The secret-key origin guard must remain enabled. Confirm the application is using the new writers before closing anonymous access.
@@ -28,7 +30,7 @@ The migration history was reconciled with production on 2026-12-25. Never edit a
 | `20261226000003_venue_enquiries` | `venue_enquiries`, insert only |
 | `20261228000001_catalogue_taste` | Taste in the `catalogue` view |
 | `20261229000001_reviews` | `reviews`, approved before they show |
-| `20270102000001_private_form_inserts` | Server-only venue and waitlist inserts (pending) |
+| `20270102000001_private_form_inserts` | Server-only venue and waitlist inserts (applied) |
 
 The baselines describe tables that existed before the repo did. Two things are in the database and its backup but in no file: the 50
 older recipe rows, and 12 column comments on `drinks`.
